@@ -85,7 +85,8 @@ class PersonaClusterer:
         fallback_k = valid_k_min
         fallback_score = -1.0
         fallback_kmeans: Optional[KMeans] = None
-        min_cluster_size = max(2, min(4, n_samples // 15))
+        # Minimum cluster size: at least 5% of signals (or 2, whichever is larger)
+        min_cluster_size = max(2, int(n_samples * 0.05))
 
         for k in range(valid_k_min, valid_k_max + 1):
             km = KMeans(n_clusters=k, n_init=10, random_state=self.random_state)
