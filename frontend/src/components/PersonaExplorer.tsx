@@ -7,6 +7,7 @@ import {
   ClassifyVisitorResponse,
   PersonaDiscoveryResponse,
   SignalPoint,
+  toResearchSnapshot,
 } from "@/lib/api";
 import { seriesColor, SURFACE } from "@/lib/palette";
 import { SectionHeader, Stat, Swatch, formatInr } from "./ui";
@@ -72,7 +73,7 @@ export default function PersonaExplorer({ data }: Props) {
     setClassifyError(null);
     try {
       const budget = visitorBudget ? Number(visitorBudget) : undefined;
-      setVisitorResult(await api.classifyVisitor(visitorQuery.trim(), budget));
+      setVisitorResult(await api.classifyVisitor(visitorQuery.trim(), budget, toResearchSnapshot(data)));
     } catch (err) {
       setClassifyError(err instanceof Error ? err.message : "Classification failed.");
     } finally {
