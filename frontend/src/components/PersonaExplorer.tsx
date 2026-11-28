@@ -10,6 +10,7 @@ import {
 } from "@/lib/api";
 import { seriesColor, SURFACE } from "@/lib/palette";
 import { SectionHeader, Stat, Swatch, formatInr } from "./ui";
+import ResearchSources from "./ResearchSources";
 
 interface Props {
   data: PersonaDiscoveryResponse;
@@ -101,8 +102,10 @@ export default function PersonaExplorer({ data }: Props) {
         }
       />
 
+      {data.research_meta && <ResearchSources meta={data.research_meta} />}
+
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-        <Stat label="Signals read" value={data.total_signals} sub={`${data.cluster_dim}D → 2D UMAP`} />
+        <Stat label="Signals read" value={data.total_signals} sub={`${data.cluster_dim}D → 2D ${data.research_meta ? "PCA" : "UMAP"}`} />
         <Stat
           label="Best K"
           value={`K = ${data.best_k}`}
