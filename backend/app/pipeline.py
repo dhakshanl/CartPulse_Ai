@@ -110,6 +110,21 @@ class CartPulsePipeline:
         self._persona_names: dict[int, str] = {}
         self._persona_map: dict[int, PersonaCluster] = {}
         self._last_discovery: Optional[PersonaDiscoveryResponse] = None
+        self.active_preset: str = "d2c_curated"
+
+    def load_preset(self, preset: str, use_gemini: bool = True) -> PersonaDiscoveryResponse:
+        """Switch between curated D2C demo data and real public Amazon e-commerce datasets."""
+        if preset == "amazon_public":
+            cat_path = self.data_dir / "public_amazon_catalog.json"
+            sig_path = self.data_dir / "public_amazon_signals.csv"
+            self.products = [Product.model_validate(item) for item in json.loads(cat_path.read_text(encoding="utf-8"))]
+            self.signals = parse_uploaded_signals(sig_path.read_bytes(), sig_path.name)
+            self.active_preset = "amazon_public"
+        else:
+            self.products = load_json_catalog(self.data_dir)
+            self.signals = load_json_signals(self.data_dir)
+            self.active_preset = "d2c_curated"
+        return self.discover_personas(use_gemini=use_gemini)
 
     def discover_personas(
         self,

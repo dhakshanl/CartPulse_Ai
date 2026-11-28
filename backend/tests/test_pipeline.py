@@ -16,6 +16,7 @@ from app.main import (
     discover_personas,
     get_catalog,
     health,
+    load_preset,
 )
 from app.pipeline import CartPulsePipeline, parse_uploaded_signals
 from app.schemas import ClassifyVisitorRequest, CopilotRequest, PersonaDiscoveryRequest
@@ -118,3 +119,8 @@ def test_fastapi_routes_and_openapi() -> None:
     )
     parsed = parse_uploaded_signals(csv_bytes, "sample.csv")
     assert len(parsed) == 6
+
+    amazon_res = load_preset("amazon_public", use_gemini=False)
+    assert amazon_res.total_signals == 120
+    assert 3 <= amazon_res.best_k <= 8
+    assert len(get_catalog()) == 80
