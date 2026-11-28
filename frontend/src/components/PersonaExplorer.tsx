@@ -24,6 +24,8 @@ const SVG_W = 720;
 const SVG_H = 420;
 
 export default function PersonaExplorer({ data, importedCatalog = null }: Props) {
+  const storeCurrency = importedCatalog?.[0]?.currency;
+  const budgetSymbol = !storeCurrency || storeCurrency === "INR" ? "₹" : storeCurrency;
   const [selectedPoint, setSelectedPoint] = useState<SignalPoint | null>(data.points[0] ?? null);
   const [hoverPoint, setHoverPoint] = useState<SignalPoint | null>(null);
   const [filterCluster, setFilterCluster] = useState<number | null>(null);
@@ -475,13 +477,16 @@ export default function PersonaExplorer({ data, importedCatalog = null }: Props)
             />
             <div className="flex gap-2">
               <div className="relative w-full sm:w-32">
-                <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-fog-500">₹</span>
+                <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-fog-500">
+                  {budgetSymbol}
+                </span>
                 <input
                   type="number"
                   value={visitorBudget}
                   onChange={(e) => setVisitorBudget(e.target.value)}
                   placeholder="max"
-                  className="field pl-7"
+                  aria-label="Maximum budget"
+                  className={`field ${budgetSymbol.length > 1 ? "pl-11" : "pl-7"}`}
                 />
               </div>
               <button type="submit" disabled={classifying} className="btn-primary shrink-0">
