@@ -105,6 +105,23 @@ export interface PersonaDiscoveryResponse {
   demand_gaps: DemandGapItem[];
   top_sales_areas: AreaOpportunity[];
   geo_exclusions: string[];
+  research_meta?: ResearchMeta;
+}
+
+export interface ResearchSourceLink {
+  source: "reddit" | "youtube" | "sample";
+  title: string;
+  url: string;
+  count: number;
+}
+
+export interface ResearchMeta {
+  query: string;
+  mode: "live" | "demo";
+  counts: { reddit: number; youtube: number; sample: number };
+  links: ResearchSourceLink[];
+  notes: string[];
+  fetched_at: string;
 }
 
 export interface ClassifyVisitorResponse {

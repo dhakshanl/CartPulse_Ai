@@ -26,7 +26,7 @@ export interface CartPulseContext {
   customPrompt?: string;
 }
 
-interface RawSignal {
+export interface RawSignal {
   id: string;
   source?: string;
   category?: string;
@@ -36,8 +36,8 @@ interface RawSignal {
   text: string;
 }
 
-const D2C_CATALOG = catalogRaw as Product[];
-const D2C_SIGNALS = signalsRaw as RawSignal[];
+export const D2C_CATALOG = catalogRaw as Product[];
+export const D2C_SIGNALS = signalsRaw as RawSignal[];
 const AMAZON_CATALOG = amazonCatalogRaw as Product[];
 const AMAZON_SIGNALS = amazonSignalsRaw as RawSignal[];
 const SNAPSHOTS = precomputedRaw as unknown as Record<string, PersonaDiscoveryResponse>;
@@ -48,7 +48,7 @@ const STOPWORDS = new Set([
   "about", "only", "plus", "daily", "free", "combo", "pack", "inr", "looking", "please",
 ]);
 
-const REGION_BASE: Record<string, { cities: string[]; channels: string[]; why: string }> = {
+export const REGION_BASE: Record<string, { cities: string[]; channels: string[]; why: string }> = {
   "Mumbai & Coastal West": {
     cities: ["Mumbai", "Thane", "Navi Mumbai", "Goa", "Surat"],
     channels: ["Instagram Reels", "WhatsApp DM", "Meta Geo-Radius"],
@@ -188,7 +188,7 @@ export function getCatalog(ctx: CartPulseContext): Product[] {
   return getActiveCatalogForContext(ctx);
 }
 
-function rankCatalog(
+export function rankCatalog(
   catalog: Product[],
   query: string,
   budgetMaxInr?: number | null,
