@@ -162,6 +162,8 @@ export default function StorefrontCopilot({
             copilot_message: "",
             is_demand_gap: event.is_demand_gap || false,
             evidence: event.evidence || [],
+            budget_inr: event.budget_inr ?? null,
+            budget_source: event.budget_source ?? null,
           });
         } else if (event.type === "message_chunk" && event.content) {
           messageRef.current += event.content;
@@ -343,6 +345,15 @@ export default function StorefrontCopilot({
                       </span>
                     )}
                   </div>
+
+                  {copilotRes?.budget_inr ? (
+                    <div className="flex items-center gap-1.5 px-1 text-[11px] text-fog-500">
+                      <span className="rounded-md bg-white/[0.05] px-1.5 py-0.5 font-mono text-fog-200">
+                        Budget {formatInr(copilotRes.budget_inr)}
+                      </span>
+                      {copilotRes.budget_source === "query" ? "read from the shopper's message" : "from the budget box"}
+                    </div>
+                  ) : null}
 
                   {copilotRes && copilotRes.bundle_products.length > 0 && (
                     <div className="rounded-2xl border border-white/[0.06] bg-ink-950/40 p-3">
