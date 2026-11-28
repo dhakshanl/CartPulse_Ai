@@ -477,9 +477,108 @@ export function parseUploadedSignals(filename: string, rawText: string): Persona
   return buildDynamicDiscoveryResponse(rows, D2C_CATALOG, "Uploaded Dataset", "Custom");
 }
 
+/**
+ * Researched personas sent back by the browser (research results are not stored server-side).
+ * Only used as text to score against; every field is type-checked and size-capped.
+ */
+export interface ResearchSnapshot {
+  personas: (Pick<
+    PersonaCluster,
+    "cluster_id" | "persona_name" | "tagline" | "top_keywords" | "pain_points" | "sample_signals" | "centroid_2d"
+  > & { ad_headline: string })[];
+  points: { text: string; umap_x: number; umap_y: number }[];
+}
+
+const cap = (v: unknown, max: number): string => (typeof v === "string" ? v.slice(0, max) : "");
+const capList = (v: unknown, n: number, max: number): string[] =>
+  Array.isArray(v) ? v.slice(0, n).map((x) => cap(x, max)).filter(Boolean) : [];
+const num = (v: unknown): number => (typeof v === "number" && Number.isFinite(v) ? v : 0);
+
+export function sanitizeResearchSnapshot(raw: unknown): ResearchSnapshot | null {
+  if (!raw || typeof raw !== "object") return null;
+  const r = raw as { personas?: unknown; points?: unknown };
+  if (!Array.isArray(r.personas) || r.personas.length === 0) return null;
+  const personas = r.personas.slice(0, 12).map((p, i) => {
+    const o = (p ?? {}) as Record<string, unknown>;
+    const c = Array.isArray(o.centroid_2d) ? o.centroid_2d : [];
+    return {
+      cluster_id: Number.isInteger(o.cluster_id) ? (o.cluster_id as number) : i,
+      persona_name: cap(o.persona_name, 80) || `Persona ${i + 1}`,
+      tagline: cap(o.tagline, 240),
+      top_keywords: capList(o.top_keywords, 8, 40),
+      pain_points: capList(o.pain_points, 6, 200),
+      sample_signals: capList(o.sample_signals, 6, 300),
+      centroid_2d: [num(c[0]), num(c[1])] as [number, number],
+      ad_headline: cap(o.ad_headline, 160),
+    };
+  });
+  const points = (Array.isArray(r.points) ? r.points : []).slice(0, 150).flatMap((p) => {
+    const o = (p ?? {}) as Record<string, unknown>;
+    const text = cap(o.text, 300);
+    return text ? [{ text, umap_x: num(o.umap_x), umap_y: num(o.umap_y) }] : [];
+  });
+  return { personas, points };
+}
+
+/** The persona set + catalog a request should score against. */
+interface ScoringContext {
+  discovery: Pick<PersonaDiscoveryResponse, "personas" | "points">;
+  catalog: Product[];
+  headlineFor: (clusterId: number) => string | undefined;
+  recommendedFor: (clusterId: number) => Product[];
+}
+
+function scoringContext(ctx: CartPulseContext, research?: ResearchSnapshot | null): ScoringContext {
+  if (research) {
+    const personas = research.personas.map((p) => ({
+      ...p,
+      signal_count: 0,
+      share_pct: 0,
+      buying_triggers: [],
+      dominant_price_bucket: "unspecified",
+      recommended_skus: [],
+      ad_kit: {
+        meta_google_keywords: [],
+        negative_exclusions: [],
+        ad_headlines: p.ad_headline ? [p.ad_headline] : [],
+        ad_primary_copy: "",
+        instagram_reel_hook: "",
+        whatsapp_recovery_msg: "",
+        recommended_bundle_angle: "",
+      },
+    })) as PersonaCluster[];
+    const points = research.points.map((p, i) => ({
+      id: `R-${i}`,
+      source: "research",
+      category: "Research",
+      price_bucket: "unspecified",
+      cluster_id: 0,
+      soft_memberships: [],
+      ...p,
+    })) as SignalPoint[];
+    return {
+      discovery: { personas, points },
+      // Research isn't tied to a domain, so match against the whole catalog.
+      catalog: D2C_CATALOG,
+      headlineFor: (id) => research.personas.find((p) => p.cluster_id === id)?.ad_headline || undefined,
+      recommendedFor: (id) => {
+        const p = research.personas.find((x) => x.cluster_id === id);
+        return p ? rankCatalog(D2C_CATALOG, p.top_keywords.join(" "), null, 3).map((r) => r.product) : [];
+      },
+    };
+  }
+  const discovery = getPersonas(ctx);
+  return {
+    discovery,
+    catalog: getActiveCatalogForContext(ctx),
+    headlineFor: (id) => discovery.personas.find((p) => p.cluster_id === id)?.ad_kit.ad_headlines[0],
+    recommendedFor: (id) => discovery.personas.find((p) => p.cluster_id === id)?.recommended_skus ?? [],
+  };
+}
+
 function computeSoftMemberships(
   query: string,
-  discovery: PersonaDiscoveryResponse
+  discovery: Pick<PersonaDiscoveryResponse, "personas">
 ): MembershipScore[] {
   const qTokens = tokenize(query);
   const rawScores = discovery.personas.map((p) => {
@@ -509,10 +608,11 @@ function computeSoftMemberships(
 export function classifyVisitor(
   ctx: CartPulseContext,
   query: string,
-  budgetMaxInr?: number | null
+  budgetMaxInr?: number | null,
+  research?: ResearchSnapshot | null
 ): ClassifyVisitorResponse {
-  const discovery = getPersonas(ctx);
-  const catalog = getActiveCatalogForContext(ctx);
+  const sc = scoringContext(ctx, research);
+  const { discovery, catalog } = sc;
   const softMemberships = computeSoftMemberships(query, discovery);
   const primaryId = softMemberships[0]?.cluster_id ?? 0;
   const primaryPersona =
@@ -535,7 +635,7 @@ export function classifyVisitor(
 
   let matched = rankCatalog(catalog, query, budgetMaxInr, 3).map((r) => r.product);
   if (matched.length === 0 && primaryPersona) {
-    matched = primaryPersona.recommended_skus.slice(0, 3);
+    matched = sc.recommendedFor(primaryPersona.cluster_id).slice(0, 3);
   }
 
   return {
@@ -550,7 +650,7 @@ export function classifyVisitor(
     soft_memberships: softMemberships,
     matched_products: matched,
     recommended_ad_angle:
-      primaryPersona?.ad_kit.ad_headlines[0] || "Personalized Value Bundle",
+      (primaryPersona && sc.headlineFor(primaryPersona.cluster_id)) || "Personalized Value Bundle",
   };
 }
 
@@ -558,10 +658,10 @@ function selectCopilotBundle(
   ctx: CartPulseContext,
   query: string,
   budgetMaxInr?: number | null,
-  utmPersonaId?: number | null
+  utmPersonaId?: number | null,
+  research?: ResearchSnapshot | null
 ) {
-  const discovery = getPersonas(ctx);
-  const catalog = getActiveCatalogForContext(ctx);
+  const { discovery, catalog } = scoringContext(ctx, research);
   const softMemberships = computeSoftMemberships(query, discovery);
 
   let detectedPersona = softMemberships[0]?.persona_name ?? null;
@@ -679,10 +779,11 @@ export async function copilotRecommend(
   query: string,
   budgetMaxInr?: number | null,
   utmPersonaId?: number | null,
-  useGemini = true
+  useGemini = true,
+  research?: ResearchSnapshot | null
 ): Promise<CopilotResponse> {
   const { detectedPersona, softMemberships, bundle, runningTotal, isDemandGap, evidence } =
-    selectCopilotBundle(ctx, query, budgetMaxInr, utmPersonaId);
+    selectCopilotBundle(ctx, query, budgetMaxInr, utmPersonaId, research);
 
   let message: string | null = null;
   if (!isDemandGap && useGemini) {
@@ -709,11 +810,12 @@ export function copilotRecommendStream(
   query: string,
   budgetMaxInr?: number | null,
   utmPersonaId?: number | null,
-  useGemini = true
+  useGemini = true,
+  research?: ResearchSnapshot | null
 ): ReadableStream<Uint8Array> {
   const encoder = new TextEncoder();
   const { detectedPersona, softMemberships, bundle, runningTotal, isDemandGap, evidence } =
-    selectCopilotBundle(ctx, query, budgetMaxInr, utmPersonaId);
+    selectCopilotBundle(ctx, query, budgetMaxInr, utmPersonaId, research);
 
   return new ReadableStream<Uint8Array>({
     async start(controller) {
