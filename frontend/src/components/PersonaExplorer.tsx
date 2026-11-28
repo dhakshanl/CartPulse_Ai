@@ -6,21 +6,24 @@ import {
   api,
   ClassifyVisitorResponse,
   PersonaDiscoveryResponse,
+  Product,
   SignalPoint,
   toResearchSnapshot,
 } from "@/lib/api";
 import { seriesColor, SURFACE } from "@/lib/palette";
-import { SectionHeader, Stat, Swatch, formatInr } from "./ui";
+import { SectionHeader, Stat, Swatch, formatPrice } from "./ui";
 import ResearchSources from "./ResearchSources";
 
 interface Props {
   data: PersonaDiscoveryResponse;
+  /** Seller's imported catalog (e.g. Shopify); replaces sample products when set. */
+  importedCatalog?: Product[] | null;
 }
 
 const SVG_W = 720;
 const SVG_H = 420;
 
-export default function PersonaExplorer({ data }: Props) {
+export default function PersonaExplorer({ data, importedCatalog = null }: Props) {
   const [selectedPoint, setSelectedPoint] = useState<SignalPoint | null>(data.points[0] ?? null);
   const [hoverPoint, setHoverPoint] = useState<SignalPoint | null>(null);
   const [filterCluster, setFilterCluster] = useState<number | null>(null);
@@ -73,7 +76,9 @@ export default function PersonaExplorer({ data }: Props) {
     setClassifyError(null);
     try {
       const budget = visitorBudget ? Number(visitorBudget) : undefined;
-      setVisitorResult(await api.classifyVisitor(visitorQuery.trim(), budget, toResearchSnapshot(data)));
+      setVisitorResult(
+        await api.classifyVisitor(visitorQuery.trim(), budget, toResearchSnapshot(data), importedCatalog)
+      );
     } catch (err) {
       setClassifyError(err instanceof Error ? err.message : "Classification failed.");
     } finally {
@@ -525,7 +530,7 @@ export default function PersonaExplorer({ data }: Props) {
                         <div className="truncate font-medium text-fog-50">{prod.name}</div>
                         <div className="text-xs text-fog-500">{prod.category}</div>
                       </div>
-                      <span className="font-mono text-fog-50">{formatInr(prod.price_inr)}</span>
+                      <span className="font-mono text-fog-50">{formatPrice(prod.price_inr, prod.currency)}</span>
                     </div>
                   ))}
                 </div>
