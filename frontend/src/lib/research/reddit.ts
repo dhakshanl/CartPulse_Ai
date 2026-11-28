@@ -45,8 +45,15 @@ interface RedditComment {
   stickied?: boolean;
 }
 
+/**
+ * Reddit is opt-in: its free Data API tier is for non-commercial use, so it only
+ * runs when REDDIT_ENABLED=true and keys are set. YouTube is the default live source.
+ */
 export function redditConfigured(): boolean {
-  return Boolean(process.env.REDDIT_CLIENT_ID?.trim() && process.env.REDDIT_CLIENT_SECRET?.trim());
+  return (
+    process.env.REDDIT_ENABLED?.trim().toLowerCase() === "true" &&
+    Boolean(process.env.REDDIT_CLIENT_ID?.trim() && process.env.REDDIT_CLIENT_SECRET?.trim())
+  );
 }
 
 async function getToken(): Promise<string> {
@@ -89,7 +96,7 @@ async function topComments(token: string, postId: string): Promise<RedditComment
 }
 
 export async function fetchReddit(query: string, maxSignals = 90): Promise<FetchResult> {
-  if (!redditConfigured()) return { signals: [], links: [], error: "Reddit keys not configured" };
+  if (!redditConfigured()) return { signals: [], links: [] };
   try {
     const token = await getToken();
     const [local, global] = await Promise.all([

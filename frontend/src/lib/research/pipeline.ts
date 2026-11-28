@@ -98,7 +98,7 @@ export async function runResearch(
     ({ signals, links } = demoSignals(query));
     mode_ = "demo";
     notes.push(
-      "Demo mode: Reddit/YouTube keys are not configured, so this ran on the bundled simulated sample signals."
+      "Demo mode: no live source is configured (YOUTUBE_API_KEY, or Reddit with REDDIT_ENABLED=true), so this ran on the bundled simulated sample signals."
     );
   }
 
