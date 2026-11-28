@@ -1,5 +1,6 @@
 // Product name → Reddit + YouTube posts → embeddings → K-Means/GMM → named personas.
 import type {
+  Product,
   AreaOpportunity,
   DemandGapItem,
   PersonaCluster,
@@ -68,7 +69,11 @@ function mode<T>(xs: T[], fallback: T): T {
   return [...counts.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? fallback;
 }
 
-export async function runResearch(rawQuery: string): Promise<PersonaDiscoveryResponse> {
+export async function runResearch(
+  rawQuery: string,
+  catalogOverride?: Product[] | null
+): Promise<PersonaDiscoveryResponse> {
+  const catalog = catalogOverride ?? D2C_CATALOG;
   const query = rawQuery.trim().slice(0, 80);
   if (query.length < 3) throw new ResearchError("Type a product name of at least 3 characters.", 400);
 
@@ -130,7 +135,7 @@ export async function runResearch(rawQuery: string): Promise<PersonaDiscoveryRes
   const personas: PersonaCluster[] = members.map((idx, c) => {
     const cx = idx.reduce((s, i) => s + cl.coords2d[i][0], 0) / idx.length;
     const cy = idx.reduce((s, i) => s + cl.coords2d[i][1], 0) / idx.length;
-    const skus = rankCatalog(D2C_CATALOG, `${query} ${briefs[c].keywords.join(" ")}`, null, 3)
+    const skus = rankCatalog(catalog, `${query} ${briefs[c].keywords.join(" ")}`, null, 3)
       .filter((r) => r.score > 0.12)
       .map((r) => r.product);
     return {
@@ -209,7 +214,7 @@ export async function runResearch(rawQuery: string): Promise<PersonaDiscoveryRes
   const demandGaps: DemandGapItem[] = [];
   signals.forEach((s) => {
     if (demandGaps.length >= 6 || intentScore(s.text) < 2) return;
-    const best = rankCatalog(D2C_CATALOG, s.text, null, 1)[0];
+    const best = rankCatalog(catalog, s.text, null, 1)[0];
     if (!best || best.score < 0.14) {
       demandGaps.push({
         signal_id: s.id,
