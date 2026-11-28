@@ -1,0 +1,336 @@
+[
+  {
+    "sku": "SKN-101",
+    "name": "CicaCalm Barrier Repair Gel Cleanser",
+    "category": "Skincare",
+    "sub_niche": "Sensitive Barrier Repair",
+    "price_inr": 449,
+    "stock": 85,
+    "rating": 4.7,
+    "tags": ["sensitive-skin", "fragrance-free", "gentle", "student-budget", "daily-cleanser"],
+    "highlights": "pH 5.5 amino-acid cleanser with Centella Asiatica; zero fragrance, zero sulfates."
+  },
+  {
+    "sku": "SKN-102",
+    "name": "ClearDrop 2% Salicylic + Zinc Acne Serum",
+    "category": "Skincare",
+    "sub_niche": "Humid Acne & Oil Control",
+    "price_inr": 549,
+    "stock": 62,
+    "rating": 4.6,
+    "tags": ["acne-prone", "oily-skin", "student-budget", "non-comedogenic", "breakout-control"],
+    "highlights": "Unclogs pores and calms active breakouts in humid weather without peeling."
+  },
+  {
+    "sku": "SKN-103",
+    "name": "HydraCloud 5% Niacinamide Matte Gel",
+    "category": "Skincare",
+    "sub_niche": "Humid Acne & Oil Control",
+    "price_inr": 499,
+    "stock": 94,
+    "rating": 4.8,
+    "tags": ["oil-control", "acne-safe", "humid-weather", "student-budget", "lightweight"],
+    "highlights": "Featherlight water-gel moisturizer that keeps T-zone shine away for 10 hours."
+  },
+  {
+    "sku": "SKN-104",
+    "name": "DewShield Invisible Gel Sunscreen SPF 50",
+    "category": "Skincare",
+    "sub_niche": "Humid Acne & Oil Control",
+    "price_inr": 599,
+    "stock": 110,
+    "rating": 4.7,
+    "tags": ["no-white-cast", "humid-weather", "acne-safe", "student-budget", "daily-spf"],
+    "highlights": "Zero white cast, zero grease, non-stinging formula built for humid Indian summers."
+  },
+  {
+    "sku": "SKN-105",
+    "name": "OatMilk Ceramide Soothing Barrier Cream",
+    "category": "Skincare",
+    "sub_niche": "Sensitive Barrier Repair",
+    "price_inr": 699,
+    "stock": 54,
+    "rating": 4.8,
+    "tags": ["sensitive-skin", "eczema-safe", "fragrance-free", "redness-relief", "ceramides"],
+    "highlights": "Colloidal oat + 5 essential ceramides to calm stinging, redness, and compromised skin."
+  },
+  {
+    "sku": "SKN-106",
+    "name": "Saffron & Peptide Bridal Radiance Kit",
+    "category": "Skincare",
+    "sub_niche": "Bridal & Festive Glow",
+    "price_inr": 1799,
+    "stock": 30,
+    "rating": 4.9,
+    "tags": ["bridal-glow", "gift-box", "vitamin-c", "dark-spots", "wedding"],
+    "highlights": "3-piece ribbon-wrapped radiance ritual for pre-wedding glow and dark-spot brightening."
+  },
+
+  {
+    "sku": "HLT-201",
+    "name": "GutBloom Daily Prebiotic + Probiotic 30B CFU",
+    "category": "Healthcare",
+    "sub_niche": "Gut & Immunity Daily Care",
+    "price_inr": 899,
+    "stock": 75,
+    "rating": 4.8,
+    "tags": ["gut-health", "bloating-relief", "immunity", "vegan-capsules", "daily-wellness"],
+    "highlights": "Delayed-release 30B CFU probiotic + chicory prebiotic for bloating and digestion."
+  },
+  {
+    "sku": "HLT-202",
+    "name": "CurcuFlex Nano-Turmeric + Collagen Joint Support",
+    "category": "Healthcare",
+    "sub_niche": "Joint & Senior Mobility",
+    "price_inr": 1299,
+    "stock": 48,
+    "rating": 4.8,
+    "tags": ["joint-pain", "knee-support", "senior-care", "anti-inflammatory", "mobility"],
+    "highlights": "High-absorption Curcumin + Type-II Collagen for stiff knees and morning mobility."
+  },
+  {
+    "sku": "HLT-203",
+    "name": "CalmNight Magnesium Glycinate + Ashwagandha",
+    "category": "Healthcare",
+    "sub_niche": "Sleep & Stress Recovery",
+    "price_inr": 799,
+    "stock": 90,
+    "rating": 4.9,
+    "tags": ["deep-sleep", "stress-relief", "tech-burnout", "non-habit-forming", "magnesium"],
+    "highlights": "Chelated Magnesium Glycinate + KSM-66 Ashwagandha for restorative sleep without grogginess."
+  },
+  {
+    "sku": "HLT-204",
+    "name": "OrthoWarm Herbal Knee & Back Relief Balm",
+    "category": "Healthcare",
+    "sub_niche": "Joint & Senior Mobility",
+    "price_inr": 499,
+    "stock": 66,
+    "rating": 4.7,
+    "tags": ["knee-pain", "senior-care", "fast-relief", "non-greasy", "ayurvedic"],
+    "highlights": "Wintergreen, Boswellia, and Nilgiri oil roll-on for fast soothing joint warmth."
+  },
+  {
+    "sku": "HLT-205",
+    "name": "AmlaZinc Effervescent Immunity & Energy Tabs",
+    "category": "Healthcare",
+    "sub_niche": "Gut & Immunity Daily Care",
+    "price_inr": 449,
+    "stock": 120,
+    "rating": 4.6,
+    "tags": ["immunity", "vitamin-c", "sugar-free", "daily-energy", "family-pack"],
+    "highlights": "Natural Amla Vitamin C + Zinc + Vitamin D3 fizzy tablets with zero added sugar."
+  },
+  {
+    "sku": "HLT-206",
+    "name": "L-Theanine Focus & Calm Gummies (Zero Sugar)",
+    "category": "Healthcare",
+    "sub_niche": "Sleep & Stress Recovery",
+    "price_inr": 699,
+    "stock": 58,
+    "rating": 4.7,
+    "tags": ["stress-relief", "focus", "work-from-home", "caffeine-free", "gummies"],
+    "highlights": "200mg Suntheanine + Lemon Balm for calm deep-work focus without afternoon jitters."
+  },
+
+  {
+    "sku": "EDU-301",
+    "name": "RankSprint UPSC & State PSC Current Affairs Vault",
+    "category": "Education",
+    "sub_niche": "Competitive Exam Prep",
+    "price_inr": 999,
+    "stock": 200,
+    "rating": 4.8,
+    "tags": ["upsc-prep", "mock-tests", "bilingual-notes", "affordable", "offline-pdf"],
+    "highlights": "12-month curated notes, 40 full-length mock tests, and Hindi/English audio summaries."
+  },
+  {
+    "sku": "EDU-302",
+    "name": "JEE/NEET Formula Flashcard & PYQ Mastery Box",
+    "category": "Education",
+    "sub_niche": "Competitive Exam Prep",
+    "price_inr": 749,
+    "stock": 140,
+    "rating": 4.9,
+    "tags": ["jee-neet", "flashcards", "kota-tested", "revision-kit", "student-budget"],
+    "highlights": "600 high-yield Physics, Chemistry & Bio flashcards with 15-year PYQ QR explanations."
+  },
+  {
+    "sku": "EDU-303",
+    "name": "GenAI & Full-Stack System Design Bootcamp",
+    "category": "Education",
+    "sub_niche": "AI & Coding Upskilling",
+    "price_inr": 2499,
+    "stock": 150,
+    "rating": 4.9,
+    "tags": ["ai-engineering", "coding-interview", "weekend-cohort", "portfolio-projects", "upskilling"],
+    "highlights": "8-week weekend live cohort building RAG apps, LLM agents, and mock FAANG interviews."
+  },
+  {
+    "sku": "EDU-304",
+    "name": "Python & SQL Data Analytics Career Track",
+    "category": "Education",
+    "sub_niche": "AI & Coding Upskilling",
+    "price_inr": 1499,
+    "stock": 180,
+    "rating": 4.7,
+    "tags": ["data-analytics", "python-sql", "job-switch", "placement-prep", "certificate"],
+    "highlights": "Self-paced + mentor code reviews with 6 real Indian e-commerce & fintech datasets."
+  },
+  {
+    "sku": "EDU-305",
+    "name": "RoboSpark DIY Robotics & Coding Kit (Ages 8-14)",
+    "category": "Education",
+    "sub_niche": "Kids STEM & Spoken English",
+    "price_inr": 1699,
+    "stock": 65,
+    "rating": 4.8,
+    "tags": ["kids-stem", "screen-free-play", "gift-box", "robotics", "cbse-aligned"],
+    "highlights": "Zero-soldering sensor kit + visual block-coding workbook for 12 working STEM projects."
+  },
+  {
+    "sku": "EDU-306",
+    "name": "SpeakFluent Kids Story & Phonics Audio Club",
+    "category": "Education",
+    "sub_niche": "Kids STEM & Spoken English",
+    "price_inr": 899,
+    "stock": 130,
+    "rating": 4.7,
+    "tags": ["spoken-english", "phonics", "kids-learning", "confidence", "parent-friendly"],
+    "highlights": "Interactive 15-minute daily reading + pronunciation club for ages 6–12."
+  },
+
+  {
+    "sku": "ETH-401",
+    "name": "Chanderi Zari Haldi Mustard Kurta Set",
+    "category": "Ethnic Wear",
+    "sub_niche": "Haldi & Wedding Guestwear",
+    "price_inr": 1799,
+    "stock": 38,
+    "rating": 4.8,
+    "tags": ["haldi-outfit", "festive-wear", "breathable-cotton-lining", "wedding-guest", "ethnic"],
+    "highlights": "Pure Chanderi silk-blend kurta with soft mulmul lining and scalloped organza dupatta."
+  },
+  {
+    "sku": "ETH-402",
+    "name": "Jaipuri Block-Print Cotton Co-ord Set",
+    "category": "Ethnic Wear",
+    "sub_niche": "Breathable Office Cotton",
+    "price_inr": 1299,
+    "stock": 55,
+    "rating": 4.7,
+    "tags": ["office-ethnic", "breathable-cotton", "summer-wear", "pockets", "daily-comfort"],
+    "highlights": "Hand-block printed 60s cambric cotton kurta-pant set with deep phone pockets."
+  },
+  {
+    "sku": "ETH-403",
+    "name": "MirrorWork Bandhani Festive Anarkali",
+    "category": "Ethnic Wear",
+    "sub_niche": "Festive Bridal Trousseau",
+    "price_inr": 2699,
+    "stock": 24,
+    "rating": 4.9,
+    "tags": ["sangeet-ready", "festive-wear", "bridal-trousseau", "handcrafted", "ethnic"],
+    "highlights": "Flared georgette Bandhani Anarkali with real hand-tacked mirror yoke."
+  },
+  {
+    "sku": "ETH-404",
+    "name": "Linen-Weave Pastel Everyday Kurti",
+    "category": "Ethnic Wear",
+    "sub_niche": "Breathable Office Cotton",
+    "price_inr": 899,
+    "stock": 70,
+    "rating": 4.6,
+    "tags": ["college-wear", "office-ethnic", "breathable", "under-1k", "minimalist"],
+    "highlights": "Wrinkle-resistant linen-cotton straight kurti ideal for humid daily commutes."
+  },
+  {
+    "sku": "ETH-405",
+    "name": "Banarasi Organza Pastel Saree + Stitched Blouse",
+    "category": "Ethnic Wear",
+    "sub_niche": "Festive Bridal Trousseau",
+    "price_inr": 2999,
+    "stock": 20,
+    "rating": 4.9,
+    "tags": ["bridal-trousseau", "reception-wear", "lightweight-saree", "zari", "wedding"],
+    "highlights": "Featherlight woven organza saree with ready-to-wear padded cotton-lined blouse."
+  },
+  {
+    "sku": "ETH-406",
+    "name": "Chikankari Ivory Straight Kurta + Palazzo",
+    "category": "Ethnic Wear",
+    "sub_niche": "Haldi & Wedding Guestwear",
+    "price_inr": 1599,
+    "stock": 44,
+    "rating": 4.8,
+    "tags": ["chikankari", "day-wedding", "breathable", "hand-embroidered", "festive"],
+    "highlights": "Hand-embroidered Lucknowi Chikankari modal-cotton set for daytime celebrations."
+  },
+
+  {
+    "sku": "JWL-501",
+    "name": "18K Gold-Plated Anti-Tarnish Croissant Hoops",
+    "category": "Jewelry & Gifting",
+    "sub_niche": "Anti-Tarnish Daily Gold",
+    "price_inr": 699,
+    "stock": 80,
+    "rating": 4.9,
+    "tags": ["anti-tarnish", "waterproof-jewelry", "daily-wear", "hypoallergenic", "office-chic"],
+    "highlights": "316L surgical steel base with PVD 18K gold plating — sweatproof & shower-safe."
+  },
+  {
+    "sku": "JWL-502",
+    "name": "Kundan & Pearl Chandbali Bridal Earrings",
+    "category": "Jewelry & Gifting",
+    "sub_niche": "Anti-Tarnish Daily Gold",
+    "price_inr": 1199,
+    "stock": 32,
+    "rating": 4.8,
+    "tags": ["wedding-guest", "haldi-outfit", "lightweight-earrings", "festive", "ethnic-jewelry"],
+    "highlights": "Featherlight meenakari-backed Kundan chandbalis that won't pull earlobes."
+  },
+  {
+    "sku": "JWL-503",
+    "name": "Anti-Tarnish Minimalist Snake Chain Necklace",
+    "category": "Jewelry & Gifting",
+    "sub_niche": "Anti-Tarnish Daily Gold",
+    "price_inr": 849,
+    "stock": 65,
+    "rating": 4.8,
+    "tags": ["anti-tarnish", "waterproof-jewelry", "layering", "gift-worthy", "under-1k"],
+    "highlights": "Tarnish-free PVD gold herringbone chain built for humid coastal weather."
+  },
+  {
+    "sku": "JWL-504",
+    "name": "Saffron & Oudh Hand-Poured Soy Candle Trio",
+    "category": "Jewelry & Gifting",
+    "sub_niche": "Handmade Candles & Decor",
+    "price_inr": 1299,
+    "stock": 42,
+    "rating": 4.9,
+    "tags": ["handmade-gift", "diwali-hamper", "soy-wax", "home-decor", "gift-box"],
+    "highlights": "Small-batch wooden-wick soy candles in reusable brass urli jars with gift ribbon."
+  },
+  {
+    "sku": "JWL-505",
+    "name": "Handcrafted Terracotta & Brass Table Lamp",
+    "category": "Jewelry & Gifting",
+    "sub_niche": "Handmade Candles & Decor",
+    "price_inr": 1899,
+    "stock": 20,
+    "rating": 4.8,
+    "tags": ["artisan-made", "housewarming-gift", "home-decor", "warm-lighting", "handcrafted"],
+    "highlights": "Artisan wheel-thrown terracotta base with warm linen shade for cozy living corners."
+  },
+  {
+    "sku": "JWL-506",
+    "name": "Festive Dry-Fruit & Soy Glow Gift Hamper",
+    "category": "Jewelry & Gifting",
+    "sub_niche": "Wedding & Corporate Hampers",
+    "price_inr": 1699,
+    "stock": 35,
+    "rating": 4.9,
+    "tags": ["wedding-return-gift", "corporate-gifting", "gift-box", "express-dispatch", "festive"],
+    "highlights": "Curated keepsake box with soy candle, roasted almonds, and custom handwritten gift card."
+  }
+]

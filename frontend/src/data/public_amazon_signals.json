@@ -1,0 +1,842 @@
+[
+  {
+    "id": "AMZ-REV-001",
+    "source": "review",
+    "category": "General Retail",
+    "price_bucket": "2500_to_5000",
+    "text": "I got the Saucony Men's Kinvara 13 Running Shoe, and I must say that it has exceeded my expectations in terms of comfort, lightness, fit, and stability. As an avid runner, finding the perfect pair of running shoes is crucial, and the Kinvara 13 has truly impre"
+  },
+  {
+    "id": "AMZ-REV-002",
+    "source": "review",
+    "category": "General Retail",
+    "price_bucket": "1000_to_2500",
+    "text": "Nice vest and comfort and great colors"
+  },
+  {
+    "id": "AMZ-REV-003",
+    "source": "review",
+    "category": "General Retail",
+    "price_bucket": "2500_to_5000",
+    "text": "These lovely solar lights not only light your space with a warm white light but the also cast elegant shadows. Super easy to install!"
+  },
+  {
+    "id": "AMZ-REV-004",
+    "source": "review",
+    "category": "Automotive",
+    "price_bucket": "under_1000",
+    "text": "My original Accutire MS-4021B worked well for a good 5+ years. Not sure if the batteries finally died or the electronics failed. Anyway, tried a number of cheepy (<$10) digital gauges. The readings varied wildly from tire to tire and brand to brand. Gave up an"
+  },
+  {
+    "id": "AMZ-REV-005",
+    "source": "review",
+    "category": "General Retail",
+    "price_bucket": "under_1000",
+    "text": "So best product for hair health."
+  },
+  {
+    "id": "AMZ-REV-006",
+    "source": "review",
+    "category": "General Retail",
+    "price_bucket": "1000_to_2500",
+    "text": "My problem was the tips that come with AirPods2 Pro are made of silicon and while sound is good, the pods kept on slipping out of my ears. These tips have a feeling of foam and so far secure the pods in my ears. Noise cancellation is improved."
+  },
+  {
+    "id": "AMZ-REV-007",
+    "source": "review",
+    "category": "General Retail",
+    "price_bucket": "1000_to_2500",
+    "text": "Using this for scars post surgery and have already seen results within 2 weeks. The oil seeps into my skin and I don't feel it throughout the day once I let it dry before putting clothes on. I find I like it best after I hop out of the shower and I am a bit da"
+  },
+  {
+    "id": "AMZ-REV-008",
+    "source": "review",
+    "category": "General Retail",
+    "price_bucket": "1000_to_2500",
+    "text": "I was looking for a box to store my hair products for my daughter in! I use it for rubber bands, and hair bow and beads"
+  },
+  {
+    "id": "AMZ-REV-009",
+    "source": "review",
+    "category": "General Retail",
+    "price_bucket": "1000_to_2500",
+    "text": "I was hoping this was a little thinner in diameter. This auger did unclog my pipe but still couldn\u2019t make it around the bend. However, with a little bit of effort, it seems to have worked. Time will tell."
+  },
+  {
+    "id": "AMZ-REV-010",
+    "source": "review",
+    "category": "General Retail",
+    "price_bucket": "1000_to_2500",
+    "text": "Well made, fabric works wonders!"
+  },
+  {
+    "id": "AMZ-REV-011",
+    "source": "review",
+    "category": "Grocery & Gourmet Food",
+    "price_bucket": "1000_to_2500",
+    "text": "Get these if you want a yummy snack when you're going on trips or just to have if you're in a rush. These are yummy! You can eat them straight out of the pack or spread them on whatever! This flavor is really delicious!"
+  },
+  {
+    "id": "AMZ-REV-012",
+    "source": "review",
+    "category": "General Retail",
+    "price_bucket": "5000_plus",
+    "text": "The Bluetooth headset that I tested is a good product overall, but I must say it is not the best for driving. When I used it inside an office, people told me that it sounded great and had no issues. I even tested it with background noise from a TV, and it succ"
+  },
+  {
+    "id": "AMZ-REV-013",
+    "source": "review",
+    "category": "Health & Household",
+    "price_bucket": "under_1000",
+    "text": "I brought these plates they are so nice and good quality. I brought these plates for a gathering and they are reusable that's how good the plates are. They are durable. They are good size plates. It was worth it. I will definitely buy them again if needed for "
+  },
+  {
+    "id": "AMZ-REV-014",
+    "source": "review",
+    "category": "General Retail",
+    "price_bucket": "5000_plus",
+    "text": "Hardness and strange of the wrench"
+  },
+  {
+    "id": "AMZ-REV-015",
+    "source": "review",
+    "category": "General Retail",
+    "price_bucket": "5000_plus",
+    "text": "The power of the Battery is Long Lasting"
+  },
+  {
+    "id": "AMZ-REV-016",
+    "source": "review",
+    "category": "General Retail",
+    "price_bucket": "under_1000",
+    "text": "Olfa blade with a holder. A cheapass box cutter is a cheapass box cutter"
+  },
+  {
+    "id": "AMZ-REV-017",
+    "source": "review",
+    "category": "General Retail",
+    "price_bucket": "1000_to_2500",
+    "text": "I use it with 2 other Daniel Smith to make a tiad that I use a lot of."
+  },
+  {
+    "id": "AMZ-REV-018",
+    "source": "review",
+    "category": "General Retail",
+    "price_bucket": "1000_to_2500",
+    "text": "Only thing I can say negative wise was that I had thought it was a built in screen protector, but it is a stand alone screen protector that you have to apply yourself. I bought this for my wife and that was one of the main reasons I had gotten this but it's al"
+  },
+  {
+    "id": "AMZ-REV-019",
+    "source": "review",
+    "category": "General Retail",
+    "price_bucket": "5000_plus",
+    "text": "Did not realize it comes with an electric razor head and facial brush. The facial brush is very weak so if you have sensitive skin it would probably be great. I do not feel it goes fast or hard enough to exfoliate my skin."
+  },
+  {
+    "id": "AMZ-REV-020",
+    "source": "review",
+    "category": "Patio",
+    "price_bucket": "under_1000",
+    "text": "These are a bit taller than the steps they are replacing, but still a good fit. And they are much sturdier than the old ones. Also, they dont require stones to hold them down and in place."
+  },
+  {
+    "id": "AMZ-REV-021",
+    "source": "review",
+    "category": "General Retail",
+    "price_bucket": "1000_to_2500",
+    "text": "I'm a younger woman (well, 30ish) and I have always had low estrogen. My whole life, it's always been this way, due to a defect with my adrenals. It's a very rare condition, that I won't get into here. But I have to say, I've tried the lotions, cohosh, soy, an"
+  },
+  {
+    "id": "AMZ-REV-022",
+    "source": "review",
+    "category": "General Retail",
+    "price_bucket": "5000_plus",
+    "text": "I like the fact that they have thick soles, I had to put some insoles in them for comfort, overall I am pleased with the Boots"
+  },
+  {
+    "id": "AMZ-REV-023",
+    "source": "review",
+    "category": "General Retail",
+    "price_bucket": "1000_to_2500",
+    "text": "THANK YOUJust right and it knocks me out like a light- seriously I sleep like a baby. Great for neck and joint pain too.I buy Natures Answer Echinacea to use any time I feel a sore throat or sinus problem coming. I get no alcohol because it doesn\u2019t have a bad "
+  },
+  {
+    "id": "AMZ-REV-024",
+    "source": "review",
+    "category": "General Retail",
+    "price_bucket": "1000_to_2500",
+    "text": "Got many lights for the price of one. Good deal"
+  },
+  {
+    "id": "AMZ-REV-025",
+    "source": "review",
+    "category": "General Retail",
+    "price_bucket": "1000_to_2500",
+    "text": "Would not work as advertised. Only color that would work was red and a very dim green."
+  },
+  {
+    "id": "AMZ-REV-026",
+    "source": "review",
+    "category": "General Retail",
+    "price_bucket": "5000_plus",
+    "text": "I was worried about this one. I've been spurned before. Overall I'm pretty happy with it, though.I've been PC gaming since middle school, but I broke my right arm when I was in high school. I can use a mouse in my right hand fine for day to day stuff but betwe"
+  },
+  {
+    "id": "AMZ-REV-027",
+    "source": "review",
+    "category": "General Retail",
+    "price_bucket": "5000_plus",
+    "text": "This 45-pound dumbbell is a solid addition to any home gym. It's well-made and feels durable, ensuring it can withstand regular use. The grip is comfortable and provides a secure hold, even during intense workouts. The weight is perfect for a variety of exerci"
+  },
+  {
+    "id": "AMZ-REV-028",
+    "source": "review",
+    "category": "Tools & Home Improvement",
+    "price_bucket": "under_1000",
+    "text": "It was good too see the samples,I would chose a different color than I thought. Super good quality and attractive wood."
+  },
+  {
+    "id": "AMZ-REV-029",
+    "source": "review",
+    "category": "Home & Kitchen",
+    "price_bucket": "under_1000",
+    "text": "Cute sign, I will be using on a wreath soon."
+  },
+  {
+    "id": "AMZ-REV-030",
+    "source": "review",
+    "category": "General Retail",
+    "price_bucket": "2500_to_5000",
+    "text": "I was going to return it but I really need it to keep my family safe so it\u2019s stayingUpdate this stuff is awesome and works greatThis product smells good and is easy to use. I just fill empty spray bottles using the hose.This stuff is the best for cleaning Mote"
+  },
+  {
+    "id": "AMZ-REV-031",
+    "source": "review",
+    "category": "General Retail",
+    "price_bucket": "5000_plus",
+    "text": "I bought this for my truck as a spare flashlight whenever I need it. It\u2019s super bright, has several different brightnesses so you can conserve battery power when needed. The only thing that wasn\u2019t 5 stars for me was the Velcro, the mount has a Velcro backside "
+  },
+  {
+    "id": "AMZ-REV-032",
+    "source": "review",
+    "category": "General Retail",
+    "price_bucket": "2500_to_5000",
+    "text": "I purchased this bean bag chair for my great-granddaughter bedroom and she is thrilled with it. Chose this fabric for the look as I was ordering and it did not disappoint, it\u2019s also a bit like sailcloth or canvas and looks like it will be very durable for year"
+  },
+  {
+    "id": "AMZ-REV-033",
+    "source": "review",
+    "category": "Patio",
+    "price_bucket": "under_1000",
+    "text": "Worked great be careful on how much you use it does great to reduce chlorine"
+  },
+  {
+    "id": "AMZ-REV-034",
+    "source": "review",
+    "category": "General Retail",
+    "price_bucket": "under_1000",
+    "text": "They fit ok but they do not have a plush waistband as the listing states. So you have elastic at the waist and leg opening. I was hoping the elastic would be covered which would be more comfortable. I\u2019m only giving 4 stars b/c they incorrectly called the waist"
+  },
+  {
+    "id": "AMZ-REV-035",
+    "source": "review",
+    "category": "General Retail",
+    "price_bucket": "2500_to_5000",
+    "text": "My husband put it together no problems. Looks great with the planter I bought. Now just waiting for my climbing rose tree to arrive."
+  },
+  {
+    "id": "AMZ-REV-036",
+    "source": "review",
+    "category": "General Retail",
+    "price_bucket": "1000_to_2500",
+    "text": "Ya cambi\u00e9 la pantalla de un iPhone Xs usando este kit y me parece que es muy bueno y completo.Lo bueno:Empaque: 100% seguro, cart\u00f3n fuerte por afuera y espuma ant\u00edgolpes por dentro. La pantalla de gran calidad. Ajuste perfecto al marco y con los tornillos. Bue"
+  },
+  {
+    "id": "AMZ-REV-037",
+    "source": "review",
+    "category": "General Retail",
+    "price_bucket": "1000_to_2500",
+    "text": "Great shade of green! Fresh looking, breathable fabric, warmer than expected. First time with thumb holes- I love them! The mesh cutout on sleeve adds just enough detail to make it interesting. Fabric very soft and comfortable! Not sure if it will be great for"
+  },
+  {
+    "id": "AMZ-REV-038",
+    "source": "review",
+    "category": "General Retail",
+    "price_bucket": "1000_to_2500",
+    "text": "Still need to use vinegar to de-scale"
+  },
+  {
+    "id": "AMZ-REV-039",
+    "source": "review",
+    "category": "General Retail",
+    "price_bucket": "5000_plus",
+    "text": "I'm actually so happy with these little elf booties. I personally think they run big. While in theory I'm a true 7 (like 20 yrs ago), in actuality I can't remember the last time I was able to squeeze my feet comfortably in anything but an 8 (except for Birkens"
+  },
+  {
+    "id": "AMZ-REV-040",
+    "source": "review",
+    "category": "General Retail",
+    "price_bucket": "under_1000",
+    "text": "Strong and so versatile. I use in kitchen and to safely secure heavy pots and lids. I create extra garage storage by affixing items on perimeter of shelving unit. Keep some in the car too. Does the trick."
+  },
+  {
+    "id": "AMZ-REV-041",
+    "source": "review",
+    "category": "General Retail",
+    "price_bucket": "5000_plus",
+    "text": "Good tread pattern doesn\u2019t slip on the tar snakes, waiting to see how many miles I get"
+  },
+  {
+    "id": "AMZ-REV-042",
+    "source": "review",
+    "category": "General Retail",
+    "price_bucket": "1000_to_2500",
+    "text": "I recently purchased the Case for iPad Pro 10.5-Inch, and I must say it has proven to be a reliable companion for my tablet. This case strikes a great balance between style and functionality, providing adequate protection while maintaining a sleek and professi"
+  },
+  {
+    "id": "AMZ-REV-043",
+    "source": "review",
+    "category": "Pet Supplies",
+    "price_bucket": "5000_plus",
+    "text": "We've been using the Seresto Large Dog Flea & Tick Treatment & Prevention Collar for our 80 lb chocolate lab, who loves exploring the countryside around our home. This collar has been a fantastic investment!Since putting the collar on, we've noticed a signific"
+  },
+  {
+    "id": "AMZ-REV-044",
+    "source": "review",
+    "category": "General Retail",
+    "price_bucket": "5000_plus",
+    "text": "I love this rug. It's perfect for the area and it's beautiful. It has a very soft, thick pile. The pattern is pretty.I am so happy with this purchase."
+  },
+  {
+    "id": "AMZ-REV-045",
+    "source": "review",
+    "category": "General Retail",
+    "price_bucket": "2500_to_5000",
+    "text": "This is the only toilet paper our bathrooms take. It is not charmin, however it works"
+  },
+  {
+    "id": "AMZ-REV-046",
+    "source": "review",
+    "category": "General Retail",
+    "price_bucket": "1000_to_2500",
+    "text": "I bought this and one other pair for my daughters for Christmas (shoe sizes 12.5 and 13) and was a little worried when they came in the mail, the fin part looks really short but they work amazing! Just as much pushpower as a longer fin! They fit perfectly, sta"
+  },
+  {
+    "id": "AMZ-REV-047",
+    "source": "review",
+    "category": "General Retail",
+    "price_bucket": "under_1000",
+    "text": "I was looking for something like this for long time. Great quality and affordable price . I used it to attach 2 different necklaces together and it\u2019s the perfect length."
+  },
+  {
+    "id": "AMZ-REV-048",
+    "source": "review",
+    "category": "General Retail",
+    "price_bucket": "under_1000",
+    "text": "We love the flag! The truck, the flowers! The quality, so far, is proving to be durable in the fabric and color fading from the sun. I recommend this sweet flag!"
+  },
+  {
+    "id": "AMZ-REV-049",
+    "source": "review",
+    "category": "General Retail",
+    "price_bucket": "1000_to_2500",
+    "text": "For adhesive mat it made it new again"
+  },
+  {
+    "id": "AMZ-REV-050",
+    "source": "review",
+    "category": "General Retail",
+    "price_bucket": "5000_plus",
+    "text": "The faux leather is soft and yet looks like worn leather. They are mid-century modern, taller than most dining chairs, and they keep your posture upright comfortably. Very satisfied customer."
+  },
+  {
+    "id": "AMZ-REV-051",
+    "source": "review",
+    "category": "General Retail",
+    "price_bucket": "under_1000",
+    "text": "the product was exactly what I was looking for.\u201d \u201cI was so pleased with the service I received from this business. They went above and beyond to help me find the perfect item.\u201d \u201cI was very impressed with the quality of the product I received."
+  },
+  {
+    "id": "AMZ-REV-052",
+    "source": "review",
+    "category": "General Retail",
+    "price_bucket": "2500_to_5000",
+    "text": "I recently purchased the Kaxiida Solar Spot Lights Outdoor Waterproof, and I must say, I am thoroughly impressed with their performance. These lights have completely transformed my outdoor landscape!First and foremost, the build quality is exceptional. The lig"
+  },
+  {
+    "id": "AMZ-REV-053",
+    "source": "review",
+    "category": "General Retail",
+    "price_bucket": "2500_to_5000",
+    "text": "This sturdy little pot is lovely, cleans up in an instant...brilliantly nonstick, and very well made."
+  },
+  {
+    "id": "AMZ-REV-054",
+    "source": "review",
+    "category": "Pet Supplies",
+    "price_bucket": "under_1000",
+    "text": "This thing is awesome, I had to use nails after a few days since the adhesive wasn't very strong but wow does this thing work well! My adult cats are able to climb it nd chew at it without the screen ripping, and it keeps them separated while allowing them to "
+  },
+  {
+    "id": "AMZ-REV-055",
+    "source": "review",
+    "category": "General Retail",
+    "price_bucket": "1000_to_2500",
+    "text": "I had gotten my MacBook Air, and had bought a clear plastic case for it, and the case just did not fit right. I eventually decided that I really needed to invest into another case! The clear one had cracked within 1 and 1/2 months of the purchase. I don't usua"
+  },
+  {
+    "id": "AMZ-REV-056",
+    "source": "review",
+    "category": "General Retail",
+    "price_bucket": "1000_to_2500",
+    "text": "Pretty big.. but good for the priceMore economical than paper towels in my shop. Have 2 nowGreat priceThe Georgia-Pacific towels I purchased are too large and cannot fit into my dispenser. The towels I need are the Sof-pul Junior Centerpull Premium Paper Towel"
+  },
+  {
+    "id": "AMZ-REV-057",
+    "source": "review",
+    "category": "Patio",
+    "price_bucket": "under_1000",
+    "text": "less expensive than pool store and works well ... a must have if your pool opened badly with algae or other particulates in the matter otherwise you'll spend weeks cleaning your filter over and over again"
+  },
+  {
+    "id": "AMZ-REV-058",
+    "source": "review",
+    "category": "General Retail",
+    "price_bucket": "1000_to_2500",
+    "text": "If there is a more iconic album cover in all of American West Coast jazz history, I have yet to come across it. A nattily dressed man in dark suit, thick rimmed eyeglasses, and an enormous handlebar mustache casually rests one foot on a children\u2019s piano while "
+  },
+  {
+    "id": "AMZ-REV-059",
+    "source": "review",
+    "category": "General Retail",
+    "price_bucket": "5000_plus",
+    "text": "Taylor made perfect gift! I have been using heir products for years, no disappointment. The one I replaced was five years old, but it probably would have lasted way longer had my wife were more careful with it. I have the same in my car for six years, and it s"
+  },
+  {
+    "id": "AMZ-REV-060",
+    "source": "review",
+    "category": "General Retail",
+    "price_bucket": "2500_to_5000",
+    "text": "These were exactly like the shoes I was already wearing. I looked high and low, and luckily I found them. The price was so good I bought two pair \u2014 same color, same size, lots of width, extremely comfortable and stylish."
+  },
+  {
+    "id": "AMZ-REV-061",
+    "source": "review",
+    "category": "General Retail",
+    "price_bucket": "1000_to_2500",
+    "text": "Buen producto, ser\u00eda ideal contar con cremallera en bolsillos delanteros y as\u00ed evitar que algunas pertenec\u00edas se extrav\u00eden."
+  },
+  {
+    "id": "AMZ-REV-062",
+    "source": "review",
+    "category": "General Retail",
+    "price_bucket": "2500_to_5000",
+    "text": "Supplied with insert tool DT-428 vs 500-3 as pictured. You cannot use the same tool to install 1/4-20 or M6 inserts like you could with the 500-3 tool. Otherwise kit is of good quality.Used inserts on a table top and worked greatTook some rolling feet off chai"
+  },
+  {
+    "id": "AMZ-REV-063",
+    "source": "review",
+    "category": "General Retail",
+    "price_bucket": "1000_to_2500",
+    "text": "I mean they are what you'd expect. Just wish they weren't so pricey for some hanging folders.DurableI don\u2019t find this to be gray at all. It\u2019s more of a beige. Maybe a mix of gray and beige. It works. It holds. It does the job. But this isn\u2019t grayI got a new de"
+  },
+  {
+    "id": "AMZ-REV-064",
+    "source": "review",
+    "category": "General Retail",
+    "price_bucket": "2500_to_5000",
+    "text": "The pen in all it's glory is amazing. Smooth, properly weighted for my liking. The only ting that I did not like is that I got delivered a pen with black ink, when the description clearly states blue ink. Couldn't even find an option to return and request for "
+  },
+  {
+    "id": "AMZ-REV-065",
+    "source": "review",
+    "category": "General Retail",
+    "price_bucket": "5000_plus",
+    "text": "They fit rather large on king bed. They are very soft right out of bag so I don\u2019t understand the bad reviews. The sheets are very well made. The only thing is I wish the company would sell 6 piece sheet set so you can get 4 pillowcases with set other than that"
+  },
+  {
+    "id": "AMZ-REV-066",
+    "source": "review",
+    "category": "General Retail",
+    "price_bucket": "1000_to_2500",
+    "text": "I bought these in the olive green and the blue/white stripe, and opted to size up since the linen/cotton has no stretch and I didn\u2019t want them ripping when I sat down. These have been soooo comfy to have this summer!! I\u2019m 5\u20195\u201d and these come to mid-thigh when "
+  },
+  {
+    "id": "AMZ-REV-067",
+    "source": "review",
+    "category": "General Retail",
+    "price_bucket": "under_1000",
+    "text": "My skin is glowing after using this product.Thank you bare peel"
+  },
+  {
+    "id": "AMZ-REV-068",
+    "source": "review",
+    "category": "General Retail",
+    "price_bucket": "under_1000",
+    "text": "Very nice folder for what I need it for. I use them as substitute teacher folders for their assignments. The only issue I had was putting in the cover on the front. I used regular paper and it's a bit difficult to slide in; maybe cardstock would be easier. Oth"
+  },
+  {
+    "id": "AMZ-REV-069",
+    "source": "review",
+    "category": "General Retail",
+    "price_bucket": "under_1000",
+    "text": "This mount was just what I needed to mount my back up camera. Only downside is it doesn't stay tight and the camera moves. I have to tighten it up every now and then."
+  },
+  {
+    "id": "AMZ-REV-070",
+    "source": "review",
+    "category": "General Retail",
+    "price_bucket": "5000_plus",
+    "text": "Bosch 18volt impact wrench hae a well-balanced feel even when using a 4.0 aH battery. Excellent power. Nioe control, with selectable speed in reverse. Surprisiing small gltch. A $1.35 plasric part called the Color Tag, a press-fit label on the back of the tool"
+  },
+  {
+    "id": "AMZ-REV-071",
+    "source": "review",
+    "category": "General Retail",
+    "price_bucket": "1000_to_2500",
+    "text": "- This is my second pair of Scrub Zone scrub pants; I got the first pair (white) for gardening, but ended up unable to garden and used them to go to physiotherapy and physician's visits. That first pair was long - I had deliberately ordered \"tall\" so I could t"
+  },
+  {
+    "id": "AMZ-REV-072",
+    "source": "review",
+    "category": "General Retail",
+    "price_bucket": "1000_to_2500",
+    "text": "My 3yr old wanted these cars. I had no clue who or what Tayo was but I did a quick search on Amazon and found these."
+  },
+  {
+    "id": "AMZ-REV-073",
+    "source": "review",
+    "category": "General Retail",
+    "price_bucket": "2500_to_5000",
+    "text": "I already owned a black pair and searched long to find these. They give good space across toe box and good arch support. Great for walking"
+  },
+  {
+    "id": "AMZ-REV-074",
+    "source": "review",
+    "category": "General Retail",
+    "price_bucket": "1000_to_2500",
+    "text": "I wear a lot of casual bright color shirts and more mostly solid colors. So these shoes go with my casual wardrobe well. They are comfortable and so brightly colored. The color is bright and brilliant color and the shoes are high quality. I don't like drab col"
+  },
+  {
+    "id": "AMZ-REV-075",
+    "source": "review",
+    "category": "General Retail",
+    "price_bucket": "5000_plus",
+    "text": "I love the numeric line of new balance for an alternative to Nike SB. These shoes are skate worthy. They have support AND style which I think the Nike line often lacks the support which is very important for skateboarding."
+  },
+  {
+    "id": "AMZ-REV-076",
+    "source": "review",
+    "category": "General Retail",
+    "price_bucket": "under_1000",
+    "text": "These are adorable, durable, and fun. I love the silicone grip. The cup is filled with a gel-like fluid and stays frozen long. I bought them for my 95-year-old client and myself to enjoy his non-alcohol Margarita."
+  },
+  {
+    "id": "AMZ-REV-077",
+    "source": "review",
+    "category": "General Retail",
+    "price_bucket": "2500_to_5000",
+    "text": "Exactly what I wanted. So cute. Slightly more narrow than other shoes."
+  },
+  {
+    "id": "AMZ-REV-078",
+    "source": "review",
+    "category": "General Retail",
+    "price_bucket": "5000_plus",
+    "text": "Tried 2 Keen safety toe shoes & these Tim Pro\u2019s & there\u2019s really no comparison. The Keen safety toe shoes (not boots) are awful and literally dig into the knuckles of your toes if you walk up a hill or get down on your knees. I\u2019ve had to check these shoes 3x l"
+  },
+  {
+    "id": "AMZ-REV-079",
+    "source": "review",
+    "category": "General Retail",
+    "price_bucket": "2500_to_5000",
+    "text": "Easy to assemble looks great too"
+  },
+  {
+    "id": "AMZ-REV-080",
+    "source": "review",
+    "category": "General Retail",
+    "price_bucket": "under_1000",
+    "text": "I was a little nervous the quality wasn't gonna be there with these towels for the price but I was looking for something to take for our beach trip and decided to take a gamble.I'm glad I did!They are so soft- I just love the material and although I've only us"
+  },
+  {
+    "id": "AMZ-REV-081",
+    "source": "review",
+    "category": "General Retail",
+    "price_bucket": "2500_to_5000",
+    "text": "Works like OEM for half the price. Used 20 hours this winter--no issues.Old belt was stretched and kept falling off. This one went on easy and stayed on! Working great so far!Reasonably priced replacement. Replaced at the beginning of the snow season on my Sea"
+  },
+  {
+    "id": "AMZ-REV-082",
+    "source": "review",
+    "category": "General Retail",
+    "price_bucket": "2500_to_5000",
+    "text": "We purchased these the beginning of the school year and our daughters have been using them for a month now and the zippers have already broken and will not zip shut anymore. They are definitely not worth the price we paid for them. The material is very thing a"
+  },
+  {
+    "id": "AMZ-REV-083",
+    "source": "review",
+    "category": "Patio",
+    "price_bucket": "under_1000",
+    "text": "This product is awesome. It allows me to get back down on my knees in the flower beds again AND, most important, I can get back up!! Having the bars on each side of me to use a leverage to get back up is wonderful. The extra padded kneeling pad attached makes "
+  },
+  {
+    "id": "AMZ-REV-084",
+    "source": "review",
+    "category": "General Retail",
+    "price_bucket": "5000_plus",
+    "text": "Love this. My old one had a slide out for the bottom tray, this doesn\u2019t. That\u2019s the only thing I miss.This heat press is not the one pictured or described. Yes it works and heats up. But I was very disappointed that the bottom base DOESN'T slide out like adver"
+  },
+  {
+    "id": "AMZ-REV-085",
+    "source": "review",
+    "category": "General Retail",
+    "price_bucket": "1000_to_2500",
+    "text": "I\u2019m the type of person that I love things are bright, I started wearing Oakley prescriptions glasses and they are plain, Matt black frames with gray nose piece and arms. So decided to spice it up and got the yellow ones. They made the glasses look good!! Feel "
+  },
+  {
+    "id": "AMZ-REV-086",
+    "source": "review",
+    "category": "General Retail",
+    "price_bucket": "1000_to_2500",
+    "text": "Muy buenos, para el diario y la monta\u00f1a. Ojal\u00e1 se pudieran conseguir m\u00e1s coloresSoy 32 y compre 33"
+  },
+  {
+    "id": "AMZ-REV-087",
+    "source": "review",
+    "category": "General Retail",
+    "price_bucket": "1000_to_2500",
+    "text": "Good fit. The reinforced knuckles are little further back than they should be, they don't cover your own knuckles in the front, just on top of them"
+  },
+  {
+    "id": "AMZ-REV-088",
+    "source": "review",
+    "category": "General Retail",
+    "price_bucket": "5000_plus",
+    "text": "Excelent product.This is the second time that we received a defective item from you guys, and what really peace me of is that you guys never are willing to fix the problem at the best convenience for us (your customers) I received a defective toner with a 30% "
+  },
+  {
+    "id": "AMZ-REV-089",
+    "source": "review",
+    "category": "General Retail",
+    "price_bucket": "2500_to_5000",
+    "text": "Nice, comfortable, a bit on the cheap side"
+  },
+  {
+    "id": "AMZ-REV-090",
+    "source": "review",
+    "category": "General Retail",
+    "price_bucket": "2500_to_5000",
+    "text": "Perfect fit prices was great but I could not get my old one off so I need to pay for my Mechanic to fit pay three times as much"
+  },
+  {
+    "id": "AMZ-REV-091",
+    "source": "review",
+    "category": "Sports & Outdoors",
+    "price_bucket": "under_1000",
+    "text": "This is an honest review after testing 2 other walking pads and having to return both because the quality was not up to par. The BA04 model did not disappoint! Such a good price, cute rose gold color, and not as heavy as some other walking pads (but still heav"
+  },
+  {
+    "id": "AMZ-REV-092",
+    "source": "review",
+    "category": "General Retail",
+    "price_bucket": "1000_to_2500",
+    "text": "I bought this item for my son because he is a huge golfer and he loved it"
+  },
+  {
+    "id": "AMZ-REV-093",
+    "source": "review",
+    "category": "General Retail",
+    "price_bucket": "1000_to_2500",
+    "text": "I recently bought the MusiBaby M77 Bluetooth Speaker and let me tell you, I used it at a pool party and it was a hit! The sound quality is fantastic. It fills the room (or backyard in my case) with strong, clear music. Bass? Deep and rich. Highs and mids? Crys"
+  },
+  {
+    "id": "AMZ-REV-094",
+    "source": "review",
+    "category": "General Retail",
+    "price_bucket": "2500_to_5000",
+    "text": "These black wire mesh organizers were so helpful when it came to organizing the file folders in the filing cabinet. They kept everything nice and neat while still keeping everything easily accessible. Would definitely buy these again."
+  },
+  {
+    "id": "AMZ-REV-095",
+    "source": "review",
+    "category": "General Retail",
+    "price_bucket": "1000_to_2500",
+    "text": "I like the color and stretch of fabric. They are not scratchy! I normally wear an 18, but recently lost a little weight so I ordered a 16 after reading mixed reviews. I am a true top heavy \u201capple shape\u201d I\u2019m 5.5 and weigh 200 lbs. these size 16 were a size too "
+  },
+  {
+    "id": "AMZ-REV-096",
+    "source": "review",
+    "category": "General Retail",
+    "price_bucket": "2500_to_5000",
+    "text": "Bought for my grandson, he loves the warmth and the close fit. Keeps him dry and warm."
+  },
+  {
+    "id": "AMZ-REV-097",
+    "source": "review",
+    "category": "General Retail",
+    "price_bucket": "1000_to_2500",
+    "text": "I like the product I received, but don\u2019t like how the delivery was placed where anyone could steal it, Amazon drivers need to use common sence"
+  },
+  {
+    "id": "AMZ-REV-098",
+    "source": "review",
+    "category": "General Retail",
+    "price_bucket": "1000_to_2500",
+    "text": "Cute and perfect for my enclosed patio!"
+  },
+  {
+    "id": "AMZ-REV-099",
+    "source": "review",
+    "category": "Tools & Home Improvement",
+    "price_bucket": "under_1000",
+    "text": "This LED lamp was the perfect addition to my condo which did not have any under cabinet lighting. I placed it dead center of the sink, whereu I had a small shelf and no cabinet of course), drilled 2 holes, bought a nice 3 wire black extension cord, hooked the "
+  },
+  {
+    "id": "AMZ-REV-100",
+    "source": "review",
+    "category": "General Retail",
+    "price_bucket": "2500_to_5000",
+    "text": "I have been searching for the 'perfect' beach tent for the past year. I ordered the WhiteFang Beach Tent Anti-UV Portable Sun Shade Shelter because it had high ratings. The comments which drew me to it were that the poles were thicker than the average poles. I"
+  },
+  {
+    "id": "AMZ-REV-101",
+    "source": "review",
+    "category": "General Retail",
+    "price_bucket": "5000_plus",
+    "text": "Beautiful light, however, it came chipped. Had to send back.I get so many compliments on this hammered pendent light. Works beautifully in my white and grey kitchen with black handles and faucets. Couldn't be happier!!!I purchased 2 of these lights. The look i"
+  },
+  {
+    "id": "AMZ-REV-102",
+    "source": "review",
+    "category": "General Retail",
+    "price_bucket": "5000_plus",
+    "text": "I gave her a toddler one but it wasn't very fast and she wanted to keep up with the kids the neighborhood. This one is sturdy, can go fast, she learn the brake system and is in love with it. Perfect for her age"
+  },
+  {
+    "id": "AMZ-REV-103",
+    "source": "review",
+    "category": "General Retail",
+    "price_bucket": "2500_to_5000",
+    "text": "I got the set so I could use the red, white, and black. However, I am new to the craft, so I used the gold to add a simple vinyl to my cricut explore 2. I had no problems with getting the vinyl out of the tube, transferring it over to the cricut, or anything, "
+  },
+  {
+    "id": "AMZ-REV-104",
+    "source": "review",
+    "category": "General Retail",
+    "price_bucket": "5000_plus",
+    "text": "Went together pretty easy, wear ear plugs and use a rubber mallet. I somehow managed to not need to cut these at all which was a huge relief and they have about a quarter inch gap on all sides. Very happy with their durability so far"
+  },
+  {
+    "id": "AMZ-REV-105",
+    "source": "review",
+    "category": "General Retail",
+    "price_bucket": "2500_to_5000",
+    "text": "I originally gave this player 5 stars. Now I'm not sure where I stand on it. When I first got it last week, all was well. Today I plugged it into the USB port on my laptop and my laptop doesn't even see that it's plugged into the USB port. There's no hope of i"
+  },
+  {
+    "id": "AMZ-REV-106",
+    "source": "review",
+    "category": "General Retail",
+    "price_bucket": "1000_to_2500",
+    "text": "Purchased for my daughter, as she and her friends have been doing stickers with the larger gems. I think it's nice - I did lightly tape the \"pattern\" to the clear piece, so it did not move around while she is working on it.It's a little different than traditio"
+  },
+  {
+    "id": "AMZ-REV-107",
+    "source": "review",
+    "category": "Arts",
+    "price_bucket": "under_1000",
+    "text": "I bought these hooks because my daughter had several swimsuits that needed repaired. The plastic hooks that come on her suits always end up breaking and of course it ends up being at the most inconvenient times. These metal ones are perfect to replace them wit"
+  },
+  {
+    "id": "AMZ-REV-108",
+    "source": "review",
+    "category": "Industrial & Scientific",
+    "price_bucket": "under_1000",
+    "text": "I highly recommend these spiral bulbs to anyone who wants to be bright, safe, and energy efficient. Thank you."
+  },
+  {
+    "id": "AMZ-REV-109",
+    "source": "review",
+    "category": "General Retail",
+    "price_bucket": "1000_to_2500",
+    "text": "I'm pear-shaped and prefer full coverage. The fabric is soft and well-layered. It also has just the right amount of stretch to be snug and comfortable. I added to my favorites and will be buying again."
+  },
+  {
+    "id": "AMZ-REV-110",
+    "source": "review",
+    "category": "General Retail",
+    "price_bucket": "2500_to_5000",
+    "text": "My wife wore this item a few times during her pregnancy and really liked it. Fits very well, and appears to be very durable fabric. As she got further along in her pregnancy, some areas of the dress became see through and she had to wear something underneath, "
+  },
+  {
+    "id": "AMZ-REV-111",
+    "source": "review",
+    "category": "General Retail",
+    "price_bucket": "5000_plus",
+    "text": "4/5 because it worked with our halo canless recessed lights and no buzzing BUT it appeared that the items were either returned, previously opened, or returned and we paid for new items."
+  },
+  {
+    "id": "AMZ-REV-112",
+    "source": "review",
+    "category": "General Retail",
+    "price_bucket": "under_1000",
+    "text": "Best grooming product in one.All the three product very good.The hair gel helps to make the hairstyle with keeping the hairs smoothThe hair spray works in fixing the hair after hair style for all day long.The body spray smells good"
+  },
+  {
+    "id": "AMZ-REV-113",
+    "source": "review",
+    "category": "General Retail",
+    "price_bucket": "1000_to_2500",
+    "text": "It is used for work on a daily basis, light to carry and can fit a water bottle, flower design looks nice."
+  },
+  {
+    "id": "AMZ-REV-114",
+    "source": "review",
+    "category": "Beauty & Personal Care",
+    "price_bucket": "under_1000",
+    "text": "These are the best lip pencils. I'm concerned, though, because I've never ordered or purchased a lip pencil new that was flat and needed sharpening. It's almost as if it's been used. Sold by Versure. I might not trust this Seller in the future."
+  },
+  {
+    "id": "AMZ-REV-115",
+    "source": "review",
+    "category": "General Retail",
+    "price_bucket": "5000_plus",
+    "text": "Nice lamp, but like others stated, they are smaller than expected. One thing to note, the LED bulbs it comes with aren't great. I replaced them with LED dimmable frosted bulbs and the lamps look better, and touch control seems to even work better"
+  },
+  {
+    "id": "AMZ-REV-116",
+    "source": "review",
+    "category": "General Retail",
+    "price_bucket": "1000_to_2500",
+    "text": "We use this on our battery powered pole saw. After installing the chain we cut down a 12' high 4-5\" dia dogwood,, limbed it and cut the pieces into apx. 3' lengths. Then we cut AN 8\" THICK branch off our live oak, a wood that is VERY dense, limbed it into 9-11"
+  },
+  {
+    "id": "AMZ-REV-117",
+    "source": "review",
+    "category": "General Retail",
+    "price_bucket": "under_1000",
+    "text": "The fabric on the bottom is already torn after one use. The bar where legs rest is uncomfortable. Do not recommend this product."
+  },
+  {
+    "id": "AMZ-REV-118",
+    "source": "review",
+    "category": "General Retail",
+    "price_bucket": "1000_to_2500",
+    "text": "These dock lines are strong and will hold a knot. The yellow color is bright enough to be a great safety factor, especially in low light, to help prevent tripping on the dock or deck. The 15 foot length allows multiple docking options. Great lines."
+  },
+  {
+    "id": "AMZ-REV-119",
+    "source": "review",
+    "category": "General Retail",
+    "price_bucket": "under_1000",
+    "text": "I recently purchased this Two-sided usb-c cable, and I am thrilled with its performance! This cable has proven to be a game changer in terms of data transfer and fast charging capabilities."
+  },
+  {
+    "id": "AMZ-REV-120",
+    "source": "review",
+    "category": "General Retail",
+    "price_bucket": "1000_to_2500",
+    "text": "My 3M Worktunes headset has seen better days, and to be honest, leaving it on my mower, dropping them, getting them wet has given the set a rough life. I've previously gotten a new headband cover, and it rained on my torn earpads and they were soaked with wate"
+  }
+]

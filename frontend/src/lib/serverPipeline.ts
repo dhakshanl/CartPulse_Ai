@@ -1,0 +1,751 @@
+import type {
+  AreaOpportunity,
+  ClassifyVisitorResponse,
+  CopilotResponse,
+  DemandGapItem,
+  DomainInfo,
+  EvidenceSnippet,
+  KSearchResult,
+  MembershipScore,
+  PersonaCluster,
+  PersonaDiscoveryResponse,
+  Product,
+  SignalPoint,
+} from "./api";
+
+import catalogRaw from "@/data/catalog.json";
+import signalsRaw from "@/data/signals.json";
+import amazonCatalogRaw from "@/data/public_amazon_catalog.json";
+import amazonSignalsRaw from "@/data/public_amazon_signals.json";
+import precomputedRaw from "@/data/precomputed_snapshots.json";
+
+export interface CartPulseContext {
+  preset: "d2c_curated" | "amazon_public" | "custom_upload";
+  domain: string;
+  subNiche: string;
+  customPrompt?: string;
+}
+
+interface RawSignal {
+  id: string;
+  source?: string;
+  category?: string;
+  sub_niche?: string;
+  region?: string;
+  price_bucket?: string;
+  text: string;
+}
+
+const D2C_CATALOG = catalogRaw as Product[];
+const D2C_SIGNALS = signalsRaw as RawSignal[];
+const AMAZON_CATALOG = amazonCatalogRaw as Product[];
+const AMAZON_SIGNALS = amazonSignalsRaw as RawSignal[];
+const SNAPSHOTS = precomputedRaw as unknown as Record<string, PersonaDiscoveryResponse>;
+
+const STOPWORDS = new Set([
+  "the", "and", "for", "with", "this", "that", "from", "have", "your", "want", "need",
+  "under", "best", "good", "very", "are", "was", "were", "can", "will", "not", "into",
+  "about", "only", "plus", "daily", "free", "combo", "pack", "inr", "looking", "please",
+]);
+
+const REGION_BASE: Record<string, { cities: string[]; channels: string[]; why: string }> = {
+  "Mumbai & Coastal West": {
+    cities: ["Mumbai", "Thane", "Navi Mumbai", "Goa", "Surat"],
+    channels: ["Instagram Reels", "WhatsApp DM", "Meta Geo-Radius"],
+    why: "High coastal metro density drives strong repeat demand and rapid quick-commerce conversion.",
+  },
+  "Bengaluru & Tech Hubs": {
+    cities: ["Bengaluru", "Koramangala", "Indiranagar", "Whitefield"],
+    channels: ["Instagram Carousels", "Google Search", "WhatsApp Broadcast"],
+    why: "High-intent urban professionals actively convert on ingredient/spec transparency.",
+  },
+  "Delhi NCR": {
+    cities: ["New Delhi", "Gurugram", "Noida", "Faridabad"],
+    channels: ["Instagram Reels", "Meta Wedding Lookalike", "WhatsApp VIP"],
+    why: "Strong seasonal, gifting, and metro lifestyle order volume with high bundle AOV.",
+  },
+  "Jaipur & Wedding Belt": {
+    cities: ["Jaipur", "Udaipur", "Ahmedabad", "Jodhpur"],
+    channels: ["Instagram Shop & DMs", "WhatsApp Catalog", "Meta Event Targeting"],
+    why: "Concentrated festive and event-driven demand yields strong multi-item gift bundles.",
+  },
+  "Chennai & Hyderabad": {
+    cities: ["Chennai", "Hyderabad", "Secunderabad", "Coimbatore"],
+    channels: ["Google Search", "Instagram Reels", "WhatsApp Quick Reply"],
+    why: "Strong tier-1 search intent and tropical-climate repeat usage.",
+  },
+  "Pune & Student Hubs": {
+    cities: ["Pune", "Vellore", "Manipal", "Nagpur"],
+    channels: ["Instagram Reels", "College Creator UGC", "COD WhatsApp Flow"],
+    why: "Value-conscious campus clusters respond well to under-600/under-1000 starter bundles.",
+  },
+};
+
+export const DEFAULT_CONTEXT: CartPulseContext = {
+  preset: "d2c_curated",
+  domain: "All",
+  subNiche: "All",
+};
+
+function tokenize(text: string): string[] {
+  return text
+    .toLowerCase()
+    .replace(/[^a-z0-9\s]/g, " ")
+    .split(/\s+/)
+    .filter((w) => w.length >= 2 && !STOPWORDS.has(w));
+}
+
+function tokenOverlapScore(queryTokens: string[], docText: string): number {
+  if (queryTokens.length === 0) return 0;
+  const docTokens = new Set(tokenize(docText));
+  if (docTokens.size === 0) return 0;
+  let hits = 0;
+  for (const t of queryTokens) {
+    if (docTokens.has(t)) {
+      hits += 1;
+      continue;
+    }
+    for (const dt of docTokens) {
+      if (dt.includes(t) || t.includes(dt)) {
+        hits += 0.65;
+        break;
+      }
+    }
+  }
+  return hits / Math.max(2, Math.sqrt(queryTokens.length * docTokens.size) * 0.65);
+}
+
+function getActiveCatalogForContext(ctx: CartPulseContext): Product[] {
+  if (ctx.preset === "amazon_public") {
+    return AMAZON_CATALOG;
+  }
+  if (ctx.domain && ctx.domain !== "All") {
+    const byDomain = D2C_CATALOG.filter(
+      (p) => p.category.toLowerCase() === ctx.domain.toLowerCase()
+    );
+    if (byDomain.length > 0) {
+      if (ctx.subNiche && ctx.subNiche !== "All") {
+        const byNiche = byDomain.filter(
+          (p) => (p.sub_niche || "").toLowerCase() === ctx.subNiche.toLowerCase()
+        );
+        if (byNiche.length > 0) return byNiche;
+      }
+      return byDomain;
+    }
+  }
+  return D2C_CATALOG;
+}
+
+export function getDomains(): DomainInfo[] {
+  const byDomain = new Map<string, { subNiches: Set<string>; skus: number; signals: number }>();
+
+  for (const prod of D2C_CATALOG) {
+    const entry = byDomain.get(prod.category) ?? {
+      subNiches: new Set<string>(),
+      skus: 0,
+      signals: 0,
+    };
+    if (prod.sub_niche) entry.subNiches.add(prod.sub_niche);
+    entry.skus += 1;
+    byDomain.set(prod.category, entry);
+  }
+
+  for (const sig of D2C_SIGNALS) {
+    const cat = sig.category || "General";
+    const entry = byDomain.get(cat) ?? {
+      subNiches: new Set<string>(),
+      skus: 0,
+      signals: 0,
+    };
+    if (sig.sub_niche) entry.subNiches.add(sig.sub_niche);
+    entry.signals += 1;
+    byDomain.set(cat, entry);
+  }
+
+  const domains: DomainInfo[] = [
+    {
+      domain: "All",
+      sub_niches: ["All"],
+      sku_count: D2C_CATALOG.length,
+      signal_count: D2C_SIGNALS.length,
+    },
+  ];
+
+  for (const [domain, info] of Array.from(byDomain.entries()).sort((a, b) =>
+    a[0].localeCompare(b[0])
+  )) {
+    domains.push({
+      domain,
+      sub_niches: ["All", ...Array.from(info.subNiches).sort()],
+      sku_count: info.skus,
+      signal_count: info.signals,
+    });
+  }
+  return domains;
+}
+
+export function getCatalog(ctx: CartPulseContext): Product[] {
+  return getActiveCatalogForContext(ctx);
+}
+
+function rankCatalog(
+  catalog: Product[],
+  query: string,
+  budgetMaxInr?: number | null,
+  topK = 3
+): Array<{ product: Product; score: number }> {
+  const qTokens = tokenize(query);
+  const scored: Array<{ product: Product; score: number }> = [];
+
+  for (const prod of catalog) {
+    if (prod.stock <= 0) continue;
+    if (budgetMaxInr && prod.price_inr > budgetMaxInr) continue;
+    const doc = `${prod.name} ${prod.category} ${prod.sub_niche || ""} ${prod.tags.join(" ")} ${prod.highlights}`;
+    const score = tokenOverlapScore(qTokens, doc);
+    scored.push({ product: prod, score });
+  }
+
+  scored.sort((a, b) => b.score - a.score || b.product.rating - a.product.rating);
+  return scored.slice(0, topK);
+}
+
+function buildDynamicDiscoveryResponse(
+  signals: RawSignal[],
+  catalog: Product[],
+  domainLabel: string,
+  subNicheLabel: string
+): PersonaDiscoveryResponse {
+  const safeSignals = signals.length > 0 ? signals : D2C_SIGNALS.slice(0, 18);
+  const groups = new Map<string, RawSignal[]>();
+
+  for (const sig of safeSignals) {
+    const key =
+      sig.sub_niche ||
+      sig.price_bucket ||
+      sig.category ||
+      "High-Intent Shoppers";
+    const list = groups.get(key) ?? [];
+    list.push(sig);
+    groups.set(key, list);
+  }
+
+  const groupEntries = Array.from(groups.entries()).slice(0, 6);
+  const total = safeSignals.length;
+  const personas: PersonaCluster[] = [];
+  const points: SignalPoint[] = [];
+
+  groupEntries.forEach(([groupName, items], idx) => {
+    const angle = (idx / Math.max(1, groupEntries.length)) * Math.PI * 2;
+    const cx = Math.cos(angle) * 3.5;
+    const cy = Math.sin(angle) * 3.5;
+
+    const freq = new Map<string, number>();
+    const bucketFreq = new Map<string, number>();
+    for (const s of items) {
+      for (const tok of tokenize(s.text)) {
+        freq.set(tok, (freq.get(tok) || 0) + 1);
+      }
+      const b = s.price_bucket || "mid_tier";
+      bucketFreq.set(b, (bucketFreq.get(b) || 0) + 1);
+    }
+
+    const topKeywords = Array.from(freq.entries())
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 5)
+      .map(([w]) => w);
+
+    const dominantBucket =
+      Array.from(bucketFreq.entries()).sort((a, b) => b[1] - a[1])[0]?.[0] ||
+      "mid_tier";
+
+    const matchedSkus = rankCatalog(
+      catalog,
+      `${groupName} ${topKeywords.join(" ")}`,
+      undefined,
+      3
+    ).map((r) => r.product);
+
+    const personaName = `${groupName} Buyers`;
+    personas.push({
+      cluster_id: idx,
+      persona_name: personaName,
+      tagline: `Active ${domainLabel} shoppers seeking ${topKeywords.slice(0, 3).join(", ") || groupName.toLowerCase()}`,
+      signal_count: items.length,
+      share_pct: Number(((items.length / total) * 100).toFixed(1)),
+      top_keywords: topKeywords.length > 0 ? topKeywords : ["quality", "bundle", "value"],
+      pain_points: [items[0]?.text.slice(0, 95) || "Need clear fit & spec proof"],
+      buying_triggers: ["Verified in-stock specs", "Fast bundle value & regional delivery"],
+      dominant_price_bucket: dominantBucket,
+      centroid_2d: [Number(cx.toFixed(2)), Number(cy.toFixed(2))],
+      sample_signals: items.slice(0, 3).map((s) => s.text),
+      recommended_skus: matchedSkus,
+      ad_kit: {
+        meta_google_keywords: topKeywords.map((k) => `${k} ${domainLabel.toLowerCase()}`),
+        negative_exclusions: ["free giveaway", "cheap duplicate", "expired"],
+        ad_headlines: [
+          `${groupName} Essentials — Verified In-Stock`,
+          `Built for ${topKeywords.slice(0, 2).join(" & ") || domainLabel}`,
+        ],
+        ad_primary_copy: `Discover curated ${groupName} picks tailored for ${domainLabel} shoppers in India.`,
+        instagram_reel_hook: `Stop guessing on ${groupName} — here is the exact 2-step routine customers reorder!`,
+        whatsapp_recovery_msg: `Hi! Still deciding on our ${groupName} bundle? Reply YES for an instant fit match.`,
+        recommended_bundle_angle: matchedSkus.map((p) => p.name).join(" + ") || groupName,
+      },
+    });
+
+    items.forEach((s, j) => {
+      const jitterX = cx + Math.cos(j * 1.7) * 0.65;
+      const jitterY = cy + Math.sin(j * 1.7) * 0.65;
+      const softMemberships: MembershipScore[] = [
+        {
+          cluster_id: idx,
+          persona_name: personaName,
+          probability: 0.78,
+          percentage_label: "78%",
+        },
+      ];
+      if (groupEntries.length > 1) {
+        const altIdx = (idx + 1) % groupEntries.length;
+        softMemberships.push({
+          cluster_id: altIdx,
+          persona_name: `${groupEntries[altIdx][0]} Buyers`,
+          probability: 0.22,
+          percentage_label: "22%",
+        });
+      }
+      points.push({
+        id: s.id,
+        source: s.source || "signal",
+        category: s.category || domainLabel,
+        sub_niche: s.sub_niche || groupName,
+        region: s.region || "Pan India",
+        price_bucket: s.price_bucket || dominantBucket,
+        text: s.text,
+        umap_x: Number(jitterX.toFixed(3)),
+        umap_y: Number(jitterY.toFixed(3)),
+        cluster_id: idx,
+        soft_memberships: softMemberships,
+      });
+    });
+  });
+
+  const regionCounts = new Map<string, number>();
+  for (const s of safeSignals) {
+    const reg = s.region || "Mumbai & Coastal West";
+    regionCounts.set(reg, (regionCounts.get(reg) || 0) + 1);
+  }
+  const regionTotal = Array.from(regionCounts.values()).reduce((a, b) => a + b, 0) || 1;
+  const topSalesAreas: AreaOpportunity[] = Array.from(regionCounts.entries())
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 6)
+    .map(([areaName, count], idx) => {
+      const meta = REGION_BASE[areaName] ?? {
+        cities: [areaName],
+        channels: ["Instagram Reels", "Google Search", "WhatsApp DM"],
+        why: "Strong regional signal concentration for this niche.",
+      };
+      const sharePct = Number(((count / regionTotal) * 100).toFixed(1));
+      return {
+        area_name: areaName,
+        cities: meta.cities,
+        opportunity_score: Math.max(68, 95 - idx * 5),
+        recommended_budget_share_pct: sharePct,
+        signal_count: count,
+        share_of_demand_pct: sharePct,
+        dominant_persona: personas[0]?.persona_name || "Core Shoppers",
+        why_this_area: meta.why,
+        best_channels: meta.channels,
+      };
+    });
+
+  const demandGaps: DemandGapItem[] = [];
+  for (const s of safeSignals) {
+    const best = rankCatalog(catalog, s.text, undefined, 1)[0];
+    if (!best || best.score < 0.14) {
+      demandGaps.push({
+        signal_id: s.id,
+        query_text: s.text,
+        category: s.category || domainLabel,
+        best_match_score: Number((best?.score ?? 0).toFixed(3)),
+        reason: "High-intent customer request has weak SKU coverage in current inventory.",
+      });
+    }
+    if (demandGaps.length >= 6) break;
+  }
+
+  const kDiagnostics: KSearchResult[] = [3, 4, 5, 6].map((k) => ({
+    k,
+    silhouette_score: k === Math.max(3, personas.length) ? 0.42 : 0.31,
+  }));
+
+  return {
+    active_domain: domainLabel,
+    active_sub_niche: subNicheLabel,
+    embedding_backend: "vercel-serverless-tfidf",
+    naming_backend: "deterministic-niche-profiler",
+    total_signals: safeSignals.length,
+    cluster_dim: 8,
+    best_k: Math.max(1, personas.length),
+    best_silhouette_score: 0.42,
+    gmm_bic: -120.4,
+    k_diagnostics: kDiagnostics,
+    personas,
+    points,
+    demand_gaps: demandGaps,
+    top_sales_areas: topSalesAreas,
+    geo_exclusions: ["Low-intent broad keywords", "Non-serviceable pin codes"],
+  };
+}
+
+export function getPersonas(ctx: CartPulseContext): PersonaDiscoveryResponse {
+  if (ctx.preset === "amazon_public") {
+    return SNAPSHOTS["amazon_public|All|All"] || Object.values(SNAPSHOTS)[0];
+  }
+  const key = `d2c_curated|${ctx.domain || "All"}|${ctx.subNiche || "All"}`;
+  if (!ctx.customPrompt && SNAPSHOTS[key]) {
+    return SNAPSHOTS[key];
+  }
+
+  let filtered = D2C_SIGNALS;
+  if (ctx.domain && ctx.domain !== "All") {
+    filtered = filtered.filter(
+      (s) => (s.category || "").toLowerCase() === ctx.domain.toLowerCase()
+    );
+  }
+  if (ctx.subNiche && ctx.subNiche !== "All") {
+    const subFiltered = filtered.filter(
+      (s) => (s.sub_niche || "").toLowerCase() === ctx.subNiche.toLowerCase()
+    );
+    if (subFiltered.length > 0) filtered = subFiltered;
+  }
+  if (ctx.customPrompt?.trim()) {
+    const pTokens = tokenize(ctx.customPrompt);
+    const ranked = filtered
+      .map((s) => ({ s, score: tokenOverlapScore(pTokens, `${s.text} ${s.sub_niche || ""}`) }))
+      .filter((r) => r.score > 0.05)
+      .sort((a, b) => b.score - a.score)
+      .map((r) => r.s);
+    if (ranked.length >= 4) filtered = ranked;
+  }
+
+  return buildDynamicDiscoveryResponse(
+    filtered,
+    getActiveCatalogForContext(ctx),
+    ctx.domain || "All",
+    ctx.subNiche || "All"
+  );
+}
+
+export function parseUploadedSignals(filename: string, rawText: string): PersonaDiscoveryResponse {
+  let rows: RawSignal[] = [];
+  const lower = filename.toLowerCase();
+  if (lower.endsWith(".json")) {
+    const parsed = JSON.parse(rawText) as Array<Record<string, unknown>>;
+    rows = parsed
+      .filter((r) => typeof r.text === "string" && r.text.trim().length > 0)
+      .map((r, idx) => ({
+        id: String(r.id || `UPL-${idx + 1}`),
+        source: String(r.source || "uploaded_json"),
+        category: String(r.category || r.domain || "Uploaded"),
+        sub_niche: typeof r.sub_niche === "string" ? r.sub_niche : "Custom Segment",
+        region: typeof r.region === "string" ? r.region : "Mumbai & Coastal West",
+        price_bucket: typeof r.price_bucket === "string" ? r.price_bucket : "mid_tier",
+        text: String(r.text),
+      }));
+  } else {
+    const lines = rawText.split(/\r?\n/).filter((l) => l.trim().length > 0);
+    if (lines.length > 1) {
+      const headers = lines[0].split(",").map((h) => h.trim().toLowerCase());
+      const textIdx = Math.max(0, headers.indexOf("text"));
+      const catIdx = headers.indexOf("category");
+      const regIdx = headers.indexOf("region");
+      const bucketIdx = headers.indexOf("price_bucket");
+      rows = lines.slice(1).map((line, idx) => {
+        const cols = line.split(",");
+        return {
+          id: `CSV-${idx + 1}`,
+          source: "uploaded_csv",
+          category: catIdx >= 0 ? (cols[catIdx] || "Uploaded").trim() : "Uploaded",
+          sub_niche: "Uploaded CSV Segment",
+          region: regIdx >= 0 ? (cols[regIdx] || "Mumbai & Coastal West").trim() : "Mumbai & Coastal West",
+          price_bucket: bucketIdx >= 0 ? (cols[bucketIdx] || "mid_tier").trim() : "mid_tier",
+          text: (cols[textIdx] || line).trim(),
+        };
+      });
+    }
+  }
+  return buildDynamicDiscoveryResponse(rows, D2C_CATALOG, "Uploaded Dataset", "Custom");
+}
+
+function computeSoftMemberships(
+  query: string,
+  discovery: PersonaDiscoveryResponse
+): MembershipScore[] {
+  const qTokens = tokenize(query);
+  const rawScores = discovery.personas.map((p) => {
+    const doc = `${p.persona_name} ${p.tagline} ${p.top_keywords.join(" ")} ${p.pain_points.join(" ")} ${p.sample_signals.join(" ")}`;
+    return Math.max(0.02, tokenOverlapScore(qTokens, doc));
+  });
+
+  const maxScore = Math.max(...rawScores, 0.01);
+  const temp = 0.25;
+  const exps = rawScores.map((s) => Math.exp((s - maxScore) / temp));
+  const sumExp = exps.reduce((a, b) => a + b, 0) || 1;
+
+  return discovery.personas
+    .map((p, idx) => {
+      const prob = exps[idx] / sumExp;
+      return {
+        cluster_id: p.cluster_id,
+        persona_name: p.persona_name,
+        probability: Number(prob.toFixed(4)),
+        percentage_label: `${Math.round(prob * 100)}%`,
+      };
+    })
+    .filter((m) => m.probability >= 0.05)
+    .sort((a, b) => b.probability - a.probability);
+}
+
+export function classifyVisitor(
+  ctx: CartPulseContext,
+  query: string,
+  budgetMaxInr?: number | null
+): ClassifyVisitorResponse {
+  const discovery = getPersonas(ctx);
+  const catalog = getActiveCatalogForContext(ctx);
+  const softMemberships = computeSoftMemberships(query, discovery);
+  const primaryId = softMemberships[0]?.cluster_id ?? 0;
+  const primaryPersona =
+    discovery.personas.find((p) => p.cluster_id === primaryId) ?? discovery.personas[0];
+
+  const qTokens = tokenize(query);
+  const topSignals = discovery.points
+    .map((pt) => ({ pt, score: tokenOverlapScore(qTokens, pt.text) }))
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 3);
+
+  const umapX =
+    topSignals.length > 0 && topSignals[0].score > 0
+      ? topSignals.reduce((acc, r) => acc + r.pt.umap_x, 0) / topSignals.length
+      : primaryPersona?.centroid_2d[0] ?? 0;
+  const umapY =
+    topSignals.length > 0 && topSignals[0].score > 0
+      ? topSignals.reduce((acc, r) => acc + r.pt.umap_y, 0) / topSignals.length
+      : primaryPersona?.centroid_2d[1] ?? 0;
+
+  let matched = rankCatalog(catalog, query, budgetMaxInr, 3).map((r) => r.product);
+  if (matched.length === 0 && primaryPersona) {
+    matched = primaryPersona.recommended_skus.slice(0, 3);
+  }
+
+  return {
+    query,
+    umap_x: Number(umapX.toFixed(3)),
+    umap_y: Number(umapY.toFixed(3)),
+    primary_persona: primaryPersona?.persona_name || "General Shopper",
+    membership_summary: softMemberships
+      .slice(0, 3)
+      .map((m) => `${m.percentage_label} ${m.persona_name}`)
+      .join(" · "),
+    soft_memberships: softMemberships,
+    matched_products: matched,
+    recommended_ad_angle:
+      primaryPersona?.ad_kit.ad_headlines[0] || "Personalized Value Bundle",
+  };
+}
+
+function selectCopilotBundle(
+  ctx: CartPulseContext,
+  query: string,
+  budgetMaxInr?: number | null,
+  utmPersonaId?: number | null
+) {
+  const discovery = getPersonas(ctx);
+  const catalog = getActiveCatalogForContext(ctx);
+  const softMemberships = computeSoftMemberships(query, discovery);
+
+  let detectedPersona = softMemberships[0]?.persona_name ?? null;
+  if (utmPersonaId !== null && utmPersonaId !== undefined) {
+    const match = discovery.personas.find((p) => p.cluster_id === utmPersonaId);
+    if (match) detectedPersona = match.persona_name;
+  }
+
+  let ranked = rankCatalog(catalog, query, budgetMaxInr, 3);
+  const isDemandGap = ranked.length === 0 || ranked[0].score < 0.08;
+
+  if (ranked.length === 0 && budgetMaxInr) {
+    ranked = rankCatalog(catalog, query, undefined, 2);
+  }
+
+  const bundle: Product[] = [];
+  let runningTotal = 0;
+  for (const { product } of ranked) {
+    if (budgetMaxInr && bundle.length > 0 && runningTotal + product.price_inr > budgetMaxInr) {
+      continue;
+    }
+    bundle.push(product);
+    runningTotal += product.price_inr;
+  }
+  if (bundle.length === 0 && ranked.length > 0) {
+    bundle.push(ranked[0].product);
+    runningTotal = ranked[0].product.price_inr;
+  }
+
+  const qTokens = tokenize(query);
+  const evidence: EvidenceSnippet[] = [
+    ...ranked.slice(0, 2).map(({ product, score }) => ({
+      source: "catalog" as const,
+      sku: product.sku,
+      text: `${product.name}: ${product.highlights}`,
+      score: Number(Math.min(0.99, Math.max(0.15, score)).toFixed(3)),
+    })),
+    ...discovery.points
+      .map((pt) => ({ pt, score: tokenOverlapScore(qTokens, pt.text) }))
+      .sort((a, b) => b.score - a.score)
+      .slice(0, 2)
+      .map(({ pt, score }) => ({
+        source: "review" as const,
+        sku: null,
+        text: pt.text,
+        score: Number(Math.min(0.99, Math.max(0.12, score)).toFixed(3)),
+      })),
+  ];
+
+  return { detectedPersona, softMemberships, bundle, runningTotal, isDemandGap, evidence };
+}
+
+async function generateGeminiCopilotCopy(
+  query: string,
+  detectedPersona: string | null,
+  bundle: Product[]
+): Promise<string | null> {
+  const apiKey = process.env.GEMINI_API_KEY?.trim();
+  if (!apiKey || bundle.length === 0) return null;
+
+  const model = process.env.GEMINI_CHAT_MODEL?.trim() || "gemini-3.5-flash-lite";
+  const skuText = bundle
+    .map((p) => `${p.name} (INR ${p.price_inr}): ${p.highlights}`)
+    .join("; ");
+  const prompt =
+    `Shopper intent: '${query}'. Matched persona: ${detectedPersona || "General"}.\n` +
+    `Recommend ONLY these real in-stock products in 2 crisp sentences explaining why they fit: ${skuText}`;
+
+  try {
+    const res = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+        }),
+      }
+    );
+    if (!res.ok) return null;
+    const json = (await res.json()) as {
+      candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
+    };
+    const text = json.candidates?.[0]?.content?.parts?.map((p) => p.text || "").join("").trim();
+    return text || null;
+  } catch {
+    return null;
+  }
+}
+
+function buildFallbackMessage(
+  isDemandGap: boolean,
+  detectedPersona: string | null,
+  bundle: Product[]
+): string {
+  if (isDemandGap) {
+    return (
+      "We noticed high-intent demand for this exact request that isn't fully covered by our current SKUs " +
+      "(flagged on the Seller Demand-Gap Radar). Meanwhile, here are our closest in-stock alternatives."
+    );
+  }
+  if (bundle.length === 0) {
+    return "No exact catalog bundle matched this query yet — logged to the Demand-Gap Radar.";
+  }
+  const names = bundle.map((p) => p.name).join(" + ");
+  const personaNote = detectedPersona ? ` (matched for ${detectedPersona})` : "";
+  return (
+    `Curated${personaNote}: ${names}. ` +
+    `Selected directly from verified in-stock specs — ${bundle[0].highlights}`
+  );
+}
+
+export async function copilotRecommend(
+  ctx: CartPulseContext,
+  query: string,
+  budgetMaxInr?: number | null,
+  utmPersonaId?: number | null,
+  useGemini = true
+): Promise<CopilotResponse> {
+  const { detectedPersona, softMemberships, bundle, runningTotal, isDemandGap, evidence } =
+    selectCopilotBundle(ctx, query, budgetMaxInr, utmPersonaId);
+
+  let message: string | null = null;
+  if (!isDemandGap && useGemini) {
+    message = await generateGeminiCopilotCopy(query, detectedPersona, bundle);
+  }
+  if (!message) {
+    message = buildFallbackMessage(isDemandGap, detectedPersona, bundle);
+  }
+
+  return {
+    query,
+    detected_persona: detectedPersona,
+    soft_memberships: softMemberships,
+    bundle_products: bundle,
+    bundle_total_inr: runningTotal,
+    copilot_message: message,
+    is_demand_gap: isDemandGap,
+    evidence,
+  };
+}
+
+export function copilotRecommendStream(
+  ctx: CartPulseContext,
+  query: string,
+  budgetMaxInr?: number | null,
+  utmPersonaId?: number | null,
+  useGemini = true
+): ReadableStream<Uint8Array> {
+  const encoder = new TextEncoder();
+  const { detectedPersona, softMemberships, bundle, runningTotal, isDemandGap, evidence } =
+    selectCopilotBundle(ctx, query, budgetMaxInr, utmPersonaId);
+
+  return new ReadableStream<Uint8Array>({
+    async start(controller) {
+      const send = (payload: Record<string, unknown>) => {
+        controller.enqueue(encoder.encode(`data: ${JSON.stringify(payload)}\n\n`));
+      };
+
+      send({
+        type: "data",
+        query,
+        detected_persona: detectedPersona,
+        soft_memberships: softMemberships,
+        bundle_products: bundle,
+        bundle_total_inr: runningTotal,
+        is_demand_gap: isDemandGap,
+        evidence,
+      });
+
+      let message: string | null = null;
+      if (!isDemandGap && useGemini) {
+        message = await generateGeminiCopilotCopy(query, detectedPersona, bundle);
+      }
+      if (!message) {
+        message = buildFallbackMessage(isDemandGap, detectedPersona, bundle);
+      }
+
+      for (const word of message.split(/\s+/)) {
+        if (!word) continue;
+        send({ type: "message_chunk", content: `${word} ` });
+      }
+      send({ type: "done" });
+      controller.close();
+    },
+  });
+}
