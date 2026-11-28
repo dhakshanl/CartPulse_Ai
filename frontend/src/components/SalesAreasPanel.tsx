@@ -1,8 +1,10 @@
 "use client";
 
 import React, { useState } from "react";
-import { MapPin, TrendingUp, Copy, Check, Ban, Radio } from "lucide-react";
+import { Ban, Check, Copy, MapPin, Radio } from "lucide-react";
 import { PersonaDiscoveryResponse } from "@/lib/api";
+import { seriesColor } from "@/lib/palette";
+import { SectionHeader, Swatch } from "./ui";
 
 interface Props {
   data: PersonaDiscoveryResponse;
@@ -10,12 +12,15 @@ interface Props {
 
 export default function SalesAreasPanel({ data }: Props) {
   const [copiedGeo, setCopiedGeo] = useState(false);
+  const [hoverIdx, setHoverIdx] = useState<number | null>(null);
+  const areas = data.top_sales_areas;
+  const top = areas[0];
 
   function copyGeoTargeting() {
     const lines = [
       `Domain: ${data.active_domain} (${data.active_sub_niche})`,
       "Top Sales Areas & Budget Split:",
-      ...data.top_sales_areas.map(
+      ...areas.map(
         (a, idx) =>
           `${idx + 1}. ${a.area_name} [${a.cities.join(", ")}] — Score ${a.opportunity_score}/100 | Budget ${a.recommended_budget_share_pct}% | Dominant Persona: ${a.dominant_persona}`
       ),
@@ -28,192 +33,170 @@ export default function SalesAreasPanel({ data }: Props) {
 
   return (
     <div className="space-y-6">
-      {/* Header Summary Card */}
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-slate-900 p-6 text-white">
-        <div>
-          <div className="text-xs font-bold uppercase tracking-wider text-cyan-400">
-            Geo-Market &amp; Sales Opportunity Finder
-          </div>
-          <h2 className="mt-1 text-xl font-bold">
-            Where You Will Make the Most Sales —{" "}
-            <span className="text-indigo-300">
-              {data.active_domain}
-              {data.active_sub_niche !== "All"
-                ? ` › ${data.active_sub_niche}`
-                : ""}
-            </span>
-          </h2>
-          <p className="mt-1 text-xs text-slate-300">
-            Ranked by regional buyer signal density, climate/demographic fit,
-            and high-intent DM/cart urgency.
-          </p>
-        </div>
-
-        <button
-          onClick={copyGeoTargeting}
-          className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-xs font-bold text-white transition hover:bg-indigo-500"
-        >
-          {copiedGeo ? (
+      <SectionHeader
+        index="02"
+        eyebrow="Places"
+        title={
+          top ? (
             <>
-              <Check className="h-4 w-4 text-emerald-300" />
-              Copied Geo Plan
+              Your money goes furthest in <span className="text-gradient">{top.area_name}</span>
             </>
           ) : (
-            <>
-              <Copy className="h-4 w-4" />
-              Copy Meta / Google Geo Plan
-            </>
-          )}
-        </button>
-      </div>
+            "Where your buyers are"
+          )
+        }
+        description={
+          <>
+            Regions ranked by buyer-signal density, demographic fit and DM/cart urgency for{" "}
+            <span className="text-fog-50">
+              {data.active_domain}
+              {data.active_sub_niche !== "All" ? ` › ${data.active_sub_niche}` : ""}
+            </span>
+            .
+          </>
+        }
+        action={
+          <button onClick={copyGeoTargeting} className="btn-primary">
+            {copiedGeo ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+            {copiedGeo ? "Copied geo plan" : "Copy Meta / Google geo plan"}
+          </button>
+        }
+      />
 
-      {/* Budget Allocation Overview Bar */}
-      {data.top_sales_areas.length > 0 && (
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
-          <div className="flex items-center justify-between">
-            <h3 className="flex items-center gap-2 text-sm font-bold text-slate-900">
-              <TrendingUp className="h-4 w-4 text-emerald-600" />
-              Recommended Ad Budget Split Across Top 5 Regions (100%)
-            </h3>
+      {/* Budget split */}
+      {areas.length > 0 && (
+        <div className="panel p-5">
+          <div className="flex items-baseline justify-between">
+            <h3 className="font-display text-sm font-semibold text-fog-50">Recommended ad budget split</h3>
+            <span className="font-mono text-[11px] text-fog-500">100%</span>
           </div>
-          <div className="mt-3 flex h-4 w-full overflow-hidden rounded-full bg-slate-100">
-            {data.top_sales_areas.map((area, idx) => {
-              const colors = [
-                "bg-indigo-600",
-                "bg-cyan-600",
-                "bg-emerald-600",
-                "bg-amber-500",
-                "bg-rose-500",
-              ];
-              return (
-                <div
-                  key={area.area_name}
-                  className={`${colors[idx % colors.length]} h-full transition-all`}
-                  style={{ width: `${area.recommended_budget_share_pct}%` }}
-                  title={`${area.area_name}: ${area.recommended_budget_share_pct}%`}
-                />
-              );
-            })}
-          </div>
-          <div className="mt-3 flex flex-wrap gap-3 text-xs">
-            {data.top_sales_areas.map((area, idx) => {
-              const dots = [
-                "bg-indigo-600",
-                "bg-cyan-600",
-                "bg-emerald-600",
-                "bg-amber-500",
-                "bg-rose-500",
-              ];
-              return (
-                <div key={area.area_name} className="flex items-center gap-1.5">
-                  <span
-                    className={`h-2.5 w-2.5 rounded-full ${dots[idx % dots.length]}`}
-                  />
-                  <span className="font-semibold text-slate-800">
-                    {area.area_name}
-                  </span>
-                  <span className="font-mono text-slate-500">
+          <div className="mt-4 flex h-11 w-full gap-[2px]" onMouseLeave={() => setHoverIdx(null)}>
+            {areas.map((area, idx) => (
+              <div
+                key={area.area_name}
+                onMouseEnter={() => setHoverIdx(idx)}
+                className="group relative flex h-full items-end overflow-hidden rounded-[4px] px-2 pb-1.5 transition-opacity first:rounded-l-lg last:rounded-r-lg"
+                style={{
+                  width: `${area.recommended_budget_share_pct}%`,
+                  backgroundColor: seriesColor(idx),
+                  opacity: hoverIdx === null || hoverIdx === idx ? 1 : 0.35,
+                }}
+                title={`${area.area_name}: ${area.recommended_budget_share_pct}%`}
+              >
+                {area.recommended_budget_share_pct >= 9 && (
+                  <span className="font-mono text-[11px] font-semibold text-ink-950/85">
                     {area.recommended_budget_share_pct}%
                   </span>
-                </div>
-              );
-            })}
+                )}
+              </div>
+            ))}
+          </div>
+          <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1.5 text-xs">
+            {areas.map((area, idx) => (
+              <span
+                key={area.area_name}
+                onMouseEnter={() => setHoverIdx(idx)}
+                onMouseLeave={() => setHoverIdx(null)}
+                className="inline-flex items-center gap-1.5 text-fog-400"
+              >
+                <Swatch color={seriesColor(idx)} />
+                <span className="text-fog-200">{area.area_name}</span>
+                <span className="font-mono text-fog-500">{area.recommended_budget_share_pct}%</span>
+              </span>
+            ))}
           </div>
         </div>
       )}
 
-      {/* Ranked Area Cards */}
-      <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-        {data.top_sales_areas.map((area, idx) => (
-          <div
-            key={area.area_name}
-            className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-xs"
-          >
-            <div className="space-y-3">
-              <div className="flex items-start justify-between gap-3">
-                <div>
-                  <div className="flex items-center gap-2">
-                    <span className="rounded-full bg-indigo-600 px-2.5 py-0.5 text-xs font-bold text-white">
-                      #{idx + 1} Best Area
-                    </span>
-                    <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-bold text-emerald-700">
-                      {area.recommended_budget_share_pct}% Budget
-                    </span>
-                  </div>
-                  <h3 className="mt-2 flex items-center gap-1.5 text-lg font-bold text-slate-900">
-                    <MapPin className="h-4 w-4 text-indigo-600" />
-                    {area.area_name}
-                  </h3>
-                </div>
-                <div className="text-right">
-                  <div className="text-2xl font-black text-indigo-600">
-                    {area.opportunity_score}
-                  </div>
-                  <div className="text-[11px] font-semibold text-slate-400">
-                    / 100 Score
-                  </div>
-                </div>
-              </div>
-
-              <div className="flex flex-wrap gap-1.5">
-                {area.cities.map((city) => (
-                  <span
-                    key={city}
-                    className="rounded-md bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-700"
+      {/* Leaderboard */}
+      <div className="space-y-3">
+        {areas.map((area, idx) => {
+          const color = seriesColor(idx);
+          const isTop = idx === 0;
+          return (
+            <div
+              key={area.area_name}
+              onMouseEnter={() => setHoverIdx(idx)}
+              onMouseLeave={() => setHoverIdx(null)}
+              className={`panel panel-hover relative overflow-hidden p-5 ${
+                isTop ? "!border-pulse-400/25" : ""
+              }`}
+            >
+              {isTop && (
+                <div className="pointer-events-none absolute -right-10 -top-16 h-48 w-48 rounded-full bg-pulse-400/[0.07] blur-3xl" />
+              )}
+              <div className="relative grid grid-cols-1 gap-5 md:grid-cols-[72px_1fr_220px] md:items-center">
+                <div className="flex items-center gap-3 md:block">
+                  <div
+                    className={`font-display text-5xl font-semibold leading-none tracking-tighter ${
+                      isTop ? "text-pulse-400" : "text-fog-600"
+                    }`}
                   >
-                    {city}
-                  </span>
-                ))}
-              </div>
-
-              <p className="text-xs leading-relaxed text-slate-700">
-                {area.why_this_area}
-              </p>
-
-              <div className="rounded-xl bg-slate-50 p-3 text-xs">
-                <div className="flex justify-between text-slate-600">
-                  <span>Top Buyer Persona Here:</span>
-                  <span className="font-bold text-slate-900">
-                    {area.dominant_persona}
-                  </span>
+                    {String(idx + 1).padStart(2, "0")}
+                  </div>
+                  {isTop && <div className="eyebrow mt-1 !text-pulse-400/80">best bet</div>}
                 </div>
-                <div className="mt-1 flex justify-between text-slate-600">
-                  <span>Observed Buyer Signals:</span>
-                  <span className="font-semibold text-indigo-700">
-                    {area.signal_count} ({area.share_of_demand_pct}% of demand)
-                  </span>
+
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <MapPin className="h-4 w-4" style={{ color }} />
+                    <h3 className="font-display text-lg font-semibold text-fog-50">{area.area_name}</h3>
+                    <span className="text-xs text-fog-500">{area.cities.join(" · ")}</span>
+                  </div>
+                  <p className="mt-1.5 text-sm leading-relaxed text-fog-400">{area.why_this_area}</p>
+                  <div className="mt-3 flex flex-wrap items-center gap-1.5">
+                    <span className="chip">
+                      <span className="text-fog-500">persona</span> {area.dominant_persona}
+                    </span>
+                    <span className="chip">
+                      <span className="text-fog-500">signals</span> {area.signal_count} ·{" "}
+                      {area.share_of_demand_pct}% of demand
+                    </span>
+                    <span className="inline-flex items-center gap-1 pl-1 text-[11px] text-fog-500">
+                      <Radio className="h-3 w-3" />
+                      {area.best_channels.join(", ")}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="rounded-xl border border-white/[0.06] bg-ink-950/50 p-3.5">
+                  <div className="flex items-baseline justify-between">
+                    <span className="text-xs text-fog-500">Opportunity</span>
+                    <span className="font-display text-2xl font-semibold text-fog-50">
+                      {area.opportunity_score}
+                      <span className="text-sm text-fog-600">/100</span>
+                    </span>
+                  </div>
+                  <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/[0.05]">
+                    <div
+                      className="h-full rounded-full"
+                      style={{ width: `${area.opportunity_score}%`, backgroundColor: color }}
+                    />
+                  </div>
+                  <div className="mt-2.5 flex items-baseline justify-between text-xs">
+                    <span className="text-fog-500">Budget share</span>
+                    <span className="font-mono text-fog-50">{area.recommended_budget_share_pct}%</span>
+                  </div>
                 </div>
               </div>
             </div>
-
-            <div className="mt-4 flex flex-wrap items-center gap-1.5 border-t border-slate-100 pt-3">
-              <Radio className="h-3.5 w-3.5 text-cyan-600" />
-              <span className="text-[11px] font-bold text-slate-500">
-                Best Channels:
-              </span>
-              {area.best_channels.map((ch) => (
-                <span
-                  key={ch}
-                  className="rounded-full bg-cyan-50 px-2.5 py-0.5 text-[11px] font-semibold text-cyan-800"
-                >
-                  {ch}
-                </span>
-              ))}
-            </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
 
-      {/* Low-Fit Geo Exclusions */}
       {data.geo_exclusions.length > 0 && (
-        <div className="rounded-2xl border border-rose-200 bg-rose-50/70 p-5">
-          <div className="flex items-center gap-2 text-sm font-bold text-rose-800">
-            <Ban className="h-4 w-4" />
-            Areas to Exclude Initially (Prevent Wasted Pan-India Ad Spend)
+        <div className="panel border-bad/20 p-5">
+          <div className="flex items-center gap-2 text-sm font-semibold text-fog-50">
+            <Ban className="h-4 w-4 text-bad" />
+            Skip these at launch
+            <span className="text-xs font-normal text-fog-500">— avoids wasted pan-India spend</span>
           </div>
-          <ul className="mt-2 space-y-1 text-xs text-rose-900">
+          <ul className="mt-3 grid grid-cols-1 gap-2 text-sm text-fog-400 md:grid-cols-2">
             {data.geo_exclusions.map((ex, i) => (
-              <li key={i}>• {ex}</li>
+              <li key={i} className="flex gap-2 rounded-lg bg-white/[0.02] px-3 py-2">
+                <span className="text-bad">−</span>
+                {ex}
+              </li>
             ))}
           </ul>
         </div>
