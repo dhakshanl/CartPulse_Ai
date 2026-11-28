@@ -18,6 +18,7 @@ import signalsRaw from "@/data/signals.json";
 import amazonCatalogRaw from "@/data/public_amazon_catalog.json";
 import amazonSignalsRaw from "@/data/public_amazon_signals.json";
 import precomputedRaw from "@/data/precomputed_snapshots.json";
+import { buildBudgetedBundle, resolveBudget } from "./budget";
 
 export interface CartPulseContext {
   preset: "d2c_curated" | "amazon_public" | "custom_upload";
@@ -670,26 +671,13 @@ function selectCopilotBundle(
     if (match) detectedPersona = match.persona_name;
   }
 
-  let ranked = rankCatalog(catalog, query, budgetMaxInr, 3);
+  // Budget comes from the ₹ field, or from the shopper's own words ("under 2000").
+  const { budget, source: budgetSource } = resolveBudget(budgetMaxInr, query);
+
+  // Rank without a price filter so the bundle builder can pick the best combination that fits.
+  const ranked = rankCatalog(catalog, query, null, 6);
   const isDemandGap = ranked.length === 0 || ranked[0].score < 0.08;
-
-  if (ranked.length === 0 && budgetMaxInr) {
-    ranked = rankCatalog(catalog, query, undefined, 2);
-  }
-
-  const bundle: Product[] = [];
-  let runningTotal = 0;
-  for (const { product } of ranked) {
-    if (budgetMaxInr && bundle.length > 0 && runningTotal + product.price_inr > budgetMaxInr) {
-      continue;
-    }
-    bundle.push(product);
-    runningTotal += product.price_inr;
-  }
-  if (bundle.length === 0 && ranked.length > 0) {
-    bundle.push(ranked[0].product);
-    runningTotal = ranked[0].product.price_inr;
-  }
+  const { bundle, total: runningTotal, closestOverBudget } = buildBudgetedBundle(ranked, budget, 3);
 
   const qTokens = tokenize(query);
   const evidence: EvidenceSnippet[] = [
@@ -711,13 +699,24 @@ function selectCopilotBundle(
       })),
   ];
 
-  return { detectedPersona, softMemberships, bundle, runningTotal, isDemandGap, evidence };
+  return {
+    detectedPersona,
+    softMemberships,
+    bundle,
+    runningTotal,
+    isDemandGap,
+    evidence,
+    budget,
+    budgetSource,
+    closestOverBudget,
+  };
 }
 
 async function generateGeminiCopilotCopy(
   query: string,
   detectedPersona: string | null,
-  bundle: Product[]
+  bundle: Product[],
+  budget: number | null
 ): Promise<string | null> {
   const apiKey = process.env.GEMINI_API_KEY?.trim();
   if (!apiKey || bundle.length === 0) return null;
@@ -728,7 +727,9 @@ async function generateGeminiCopilotCopy(
     .join("; ");
   const prompt =
     `Shopper intent: '${query}'. Matched persona: ${detectedPersona || "General"}.\n` +
-    `Recommend ONLY these real in-stock products in 2 crisp sentences explaining why they fit: ${skuText}`;
+    `Recommend ONLY these real in-stock products in 2 crisp sentences explaining why they fit: ${skuText}` +
+    (budget ? `
+The shopper's budget is INR ${budget}; this bundle totals INR ${bundle.reduce((s, p) => s + p.price_inr, 0)}.` : "");
 
   try {
     const res = await fetch(
@@ -752,11 +753,24 @@ async function generateGeminiCopilotCopy(
   }
 }
 
+function formatInr(n: number): string {
+  return `₹${n.toLocaleString("en-IN")}`;
+}
+
 function buildFallbackMessage(
   isDemandGap: boolean,
   detectedPersona: string | null,
-  bundle: Product[]
+  bundle: Product[],
+  budget: number | null,
+  closestOverBudget: Product | null
 ): string {
+  if (bundle.length === 0 && budget && closestOverBudget) {
+    return (
+      `Nothing in stock matches this within ${formatInr(budget)}. ` +
+      `The closest option is ${closestOverBudget.name} at ${formatInr(closestOverBudget.price_inr)}. ` +
+      "Raise the budget a little, or we'll flag this on the Demand-Gap Radar."
+    );
+  }
   if (isDemandGap) {
     return (
       "We noticed high-intent demand for this exact request that isn't fully covered by our current SKUs " +
@@ -768,9 +782,11 @@ function buildFallbackMessage(
   }
   const names = bundle.map((p) => p.name).join(" + ");
   const personaNote = detectedPersona ? ` (matched for ${detectedPersona})` : "";
+  const total = bundle.reduce((s, p) => s + p.price_inr, 0);
+  const budgetNote = budget ? ` Total ${formatInr(total)}, within your ${formatInr(budget)} budget.` : "";
   return (
     `Curated${personaNote}: ${names}. ` +
-    `Selected directly from verified in-stock specs — ${bundle[0].highlights}`
+    `Selected directly from verified in-stock specs — ${bundle[0].highlights}${budgetNote}`
   );
 }
 
@@ -782,15 +798,24 @@ export async function copilotRecommend(
   useGemini = true,
   research?: ResearchSnapshot | null
 ): Promise<CopilotResponse> {
-  const { detectedPersona, softMemberships, bundle, runningTotal, isDemandGap, evidence } =
-    selectCopilotBundle(ctx, query, budgetMaxInr, utmPersonaId, research);
+  const {
+    detectedPersona,
+    softMemberships,
+    bundle,
+    runningTotal,
+    isDemandGap,
+    evidence,
+    budget,
+    budgetSource,
+    closestOverBudget,
+  } = selectCopilotBundle(ctx, query, budgetMaxInr, utmPersonaId, research);
 
   let message: string | null = null;
-  if (!isDemandGap && useGemini) {
-    message = await generateGeminiCopilotCopy(query, detectedPersona, bundle);
+  if (!isDemandGap && useGemini && bundle.length > 0) {
+    message = await generateGeminiCopilotCopy(query, detectedPersona, bundle, budget);
   }
   if (!message) {
-    message = buildFallbackMessage(isDemandGap, detectedPersona, bundle);
+    message = buildFallbackMessage(isDemandGap, detectedPersona, bundle, budget, closestOverBudget);
   }
 
   return {
@@ -802,6 +827,8 @@ export async function copilotRecommend(
     copilot_message: message,
     is_demand_gap: isDemandGap,
     evidence,
+    budget_inr: budget,
+    budget_source: budgetSource,
   };
 }
 
@@ -814,8 +841,17 @@ export function copilotRecommendStream(
   research?: ResearchSnapshot | null
 ): ReadableStream<Uint8Array> {
   const encoder = new TextEncoder();
-  const { detectedPersona, softMemberships, bundle, runningTotal, isDemandGap, evidence } =
-    selectCopilotBundle(ctx, query, budgetMaxInr, utmPersonaId, research);
+  const {
+    detectedPersona,
+    softMemberships,
+    bundle,
+    runningTotal,
+    isDemandGap,
+    evidence,
+    budget,
+    budgetSource,
+    closestOverBudget,
+  } = selectCopilotBundle(ctx, query, budgetMaxInr, utmPersonaId, research);
 
   return new ReadableStream<Uint8Array>({
     async start(controller) {
@@ -832,14 +868,16 @@ export function copilotRecommendStream(
         bundle_total_inr: runningTotal,
         is_demand_gap: isDemandGap,
         evidence,
+        budget_inr: budget,
+        budget_source: budgetSource,
       });
 
       let message: string | null = null;
-      if (!isDemandGap && useGemini) {
-        message = await generateGeminiCopilotCopy(query, detectedPersona, bundle);
+      if (!isDemandGap && useGemini && bundle.length > 0) {
+        message = await generateGeminiCopilotCopy(query, detectedPersona, bundle, budget);
       }
       if (!message) {
-        message = buildFallbackMessage(isDemandGap, detectedPersona, bundle);
+        message = buildFallbackMessage(isDemandGap, detectedPersona, bundle, budget, closestOverBudget);
       }
 
       for (const word of message.split(/\s+/)) {

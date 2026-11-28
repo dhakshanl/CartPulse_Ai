@@ -150,6 +150,9 @@ export interface CopilotResponse {
   bundle_total_inr: number;
   copilot_message: string;
   is_demand_gap: boolean;
+  /** Spending limit applied, from the ₹ field or read from the shopper's message. */
+  budget_inr?: number | null;
+  budget_source?: "field" | "query" | null;
   evidence: EvidenceSnippet[];
 }
 
@@ -161,6 +164,8 @@ export interface CopilotStreamEvent {
   bundle_products?: Product[];
   bundle_total_inr?: number;
   is_demand_gap?: boolean;
+  budget_inr?: number | null;
+  budget_source?: "field" | "query" | null;
   evidence?: EvidenceSnippet[];
   content?: string;
 }
