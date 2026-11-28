@@ -153,23 +153,13 @@ async def _copilot_stream_generator(
     effective_gemini = pipeline._use_gemini if use_gemini is None else use_gemini
 
     # First send the structured data (bundle products, etc.)
-    ranked = pipeline._copilot.rank_products(query=query, budget_max_inr=budget_max_inr, top_k=3)
+    from .budget import build_budgeted_bundle, nothing_fits_message, resolve_budget
+
+    budget, budget_source = resolve_budget(budget_max_inr, query)
+    ranked = pipeline._copilot.rank_products(query=query, budget_max_inr=None, top_k=6)
     is_demand_gap = not ranked or ranked[0][1] < 0.12
-
-    if not ranked and budget_max_inr is not None:
-        ranked = pipeline._copilot.rank_products(query=query, budget_max_inr=None, top_k=2)
-
-    bundle: list = []
-    running_total = 0
-    for prod, _ in ranked:
-        if budget_max_inr is not None and bundle and running_total + prod.price_inr > budget_max_inr:
-            continue
-        bundle.append(prod)
-        running_total += prod.price_inr
-
-    if not bundle and ranked:
-        bundle = [ranked[0][0]]
-        running_total = bundle[0].price_inr
+    built = build_budgeted_bundle(ranked, budget, max_items=3)
+    bundle, running_total = built.bundle, built.total
 
     # Send initial data event
     initial_data = {
@@ -186,11 +176,15 @@ async def _copilot_stream_generator(
         ],
         "bundle_total_inr": running_total,
         "is_demand_gap": is_demand_gap,
+        "budget_inr": budget,
+        "budget_source": budget_source,
     }
     yield f"data: {json.dumps(initial_data)}\n\n"
 
     # Stream the message
-    if is_demand_gap:
+    if not bundle and budget and built.closest_over_budget:
+        message = nothing_fits_message(budget, built.closest_over_budget)
+    elif is_demand_gap:
         message = (
             "We noticed high-intent demand for this exact request that isn't fully covered by our current SKUs "
             "(flagged on the Seller Demand-Gap Radar). Meanwhile, here are our closest in-stock alternatives."

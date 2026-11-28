@@ -186,3 +186,6 @@ class CopilotResponse(BaseModel):
     copilot_message: str
     is_demand_gap: bool = False
     evidence: list[EvidenceSnippet] = []
+    # Spending limit applied: from the ₹ field, or read from the shopper's message ("under 2000").
+    budget_inr: Optional[int] = None
+    budget_source: Optional[Literal["field", "query"]] = None

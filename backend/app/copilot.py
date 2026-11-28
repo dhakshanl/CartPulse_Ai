@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Optional, Literal
 import numpy as np
 
+from .budget import build_budgeted_bundle, nothing_fits_message, resolve_budget
 from .config import settings
 from .embeddings import EmbeddingEngine
 from .retrieval import ChromaRetriever
@@ -158,36 +159,27 @@ class StorefrontCopilot:
         use_gemini: bool = True,
     ) -> CopilotResponse:
         """Build a 2-3 item grounded bundle and concise conversion pitch with evidence."""
-        ranked = self.rank_products(query=query, budget_max_inr=budget_max_inr, top_k=3)
+        budget, budget_source = resolve_budget(budget_max_inr, query)
+        # Rank without a price filter so the bundle builder can pick the best combination that fits.
+        ranked = self.rank_products(query=query, budget_max_inr=None, top_k=6)
         is_demand_gap = not ranked or ranked[0][1] < 0.12
-
-        if not ranked and budget_max_inr is not None:
-            # Relax budget slightly if nothing fits strictly, while informing shopper honestly
-            ranked = self.rank_products(query=query, budget_max_inr=None, top_k=2)
-
-        bundle: list[Product] = []
-        running_total = 0
-        for prod, _ in ranked:
-            if budget_max_inr is not None and bundle and running_total + prod.price_inr > budget_max_inr:
-                continue
-            bundle.append(prod)
-            running_total += prod.price_inr
-
-        if not bundle and ranked:
-            bundle = [ranked[0][0]]
-            running_total = bundle[0].price_inr
+        built = build_budgeted_bundle(ranked, budget, max_items=3)
+        bundle, running_total = built.bundle, built.total
 
         # Gather evidence for the response
         evidence = self._gather_evidence(query, bundle, detected_persona)
 
-        copilot_message = self._compose_message(
-            query=query,
-            bundle=bundle,
-            detected_persona=detected_persona,
-            is_demand_gap=is_demand_gap,
-            use_gemini=use_gemini,
-            evidence=evidence,
-        )
+        if not bundle and budget and built.closest_over_budget:
+            copilot_message = nothing_fits_message(budget, built.closest_over_budget)
+        else:
+            copilot_message = self._compose_message(
+                query=query,
+                bundle=bundle,
+                detected_persona=detected_persona,
+                is_demand_gap=is_demand_gap,
+                use_gemini=use_gemini,
+                evidence=evidence,
+            )
 
         return CopilotResponse(
             query=query,
@@ -198,6 +190,8 @@ class StorefrontCopilot:
             copilot_message=copilot_message,
             is_demand_gap=is_demand_gap,
             evidence=evidence,
+            budget_inr=budget,
+            budget_source=budget_source,
         )
 
     def _compose_message(
@@ -214,6 +208,8 @@ class StorefrontCopilot:
                 "We noticed high-intent demand for this exact request that isn't fully covered by our current SKUs "
                 "(flagged on the Seller Demand-Gap Radar). Meanwhile, here are our closest in-stock alternatives."
             )
+        if not bundle:
+            return "No exact catalog bundle matched this query yet — logged to the Demand-Gap Radar."
 
         if use_gemini and settings.has_live_gemini and bundle:
             if self._client is None:
