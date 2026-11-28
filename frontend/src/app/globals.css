@@ -1,12 +1,161 @@
 @import "tailwindcss";
 
+@theme inline {
+  --font-sans: var(--font-inter), system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: var(--font-grotesk), var(--font-inter), system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, "SFMono-Regular", monospace;
+}
+
+@theme {
+  /* Surfaces */
+  --color-ink-950: #07080c;
+  --color-ink-900: #0c0e14;
+  --color-ink-850: #11131a;
+  --color-ink-800: #161922;
+  --color-ink-700: #1f2330;
+  --color-ink-600: #2b3040;
+  --color-ink-500: #3b4154;
+
+  /* Text inks */
+  --color-fog-50: #f3f4f8;
+  --color-fog-200: #d4d7e2;
+  --color-fog-400: #9aa1b4;
+  --color-fog-500: #747b90;
+  --color-fog-600: #565c70;
+
+  /* Brand pulse accent (reserved for brand moments + primary actions) */
+  --color-pulse-300: #e2ff8a;
+  --color-pulse-400: #d0ff4f;
+  --color-pulse-500: #b8ec2a;
+  --color-pulse-900: #1e2a07;
+
+  /* Status (never reused as series colors) */
+  --color-good: #22c55e;
+  --color-warn: #f5b301;
+  --color-bad: #f04545;
+
+  --animate-fade-up: fade-up 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-pulse-ring: pulse-ring 2.2s cubic-bezier(0.2, 0.7, 0.2, 1) infinite;
+  --animate-ecg: ecg 2.4s linear infinite;
+  --animate-shimmer: shimmer 2.2s linear infinite;
+
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  @keyframes pulse-ring {
+    0% {
+      transform: scale(0.6);
+      opacity: 0.7;
+    }
+    100% {
+      transform: scale(2.2);
+      opacity: 0;
+    }
+  }
+  @keyframes ecg {
+    from {
+      stroke-dashoffset: 600;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  @keyframes shimmer {
+    from {
+      background-position: -200% 0;
+    }
+    to {
+      background-position: 200% 0;
+    }
+  }
+}
+
 :root {
-  --bg-page: #f8fafc;
-  --text-main: #0f172a;
+  color-scheme: dark;
+}
+
+html,
+body {
+  background-color: var(--color-ink-950);
+  color: var(--color-fog-200);
+  font-family: var(--font-sans);
 }
 
 body {
-  background-color: var(--bg-page);
-  color: var(--text-main);
-  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+  background-image:
+    radial-gradient(1200px 600px at 85% -10%, rgba(208, 255, 79, 0.06), transparent 60%),
+    radial-gradient(900px 500px at -10% 10%, rgba(51, 140, 237, 0.07), transparent 60%);
+  background-attachment: fixed;
+}
+
+::selection {
+  background: rgba(208, 255, 79, 0.28);
+  color: #fff;
+}
+
+/* Scrollbars */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-ink-600) transparent;
+}
+
+@utility panel {
+  @apply rounded-2xl border border-white/[0.06] bg-ink-850/80 backdrop-blur-sm;
+  box-shadow:
+    0 1px 0 0 rgba(255, 255, 255, 0.03) inset,
+    0 20px 40px -24px rgba(0, 0, 0, 0.6);
+}
+@utility panel-hover {
+  @apply transition duration-200 hover:border-white/[0.12] hover:bg-ink-800/80;
+}
+@utility eyebrow {
+  @apply font-mono text-[10.5px] font-medium tracking-[0.14em] text-fog-500 uppercase;
+}
+@utility chip {
+  @apply inline-flex items-center gap-1.5 rounded-full border border-white/[0.07] bg-white/[0.03] px-2.5 py-1 text-[11.5px] font-medium text-fog-200;
+}
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-xl px-3.5 py-2 text-[13px] font-semibold transition duration-150 disabled:cursor-not-allowed disabled:opacity-40;
+}
+@utility btn-primary {
+  @apply btn bg-pulse-400 text-ink-950 hover:bg-pulse-300 active:scale-[0.98];
+  box-shadow: 0 0 0 1px rgba(208, 255, 79, 0.4), 0 8px 24px -10px rgba(208, 255, 79, 0.55);
+}
+@utility btn-ghost {
+  @apply btn border border-white/[0.08] bg-white/[0.03] text-fog-200 hover:border-white/[0.16] hover:bg-white/[0.06];
+}
+@utility field {
+  @apply w-full rounded-xl border border-white/[0.08] bg-ink-900/80 px-3.5 py-2.5 text-sm text-fog-50 placeholder:text-fog-600 transition outline-none focus:border-pulse-400/60 focus:ring-4 focus:ring-pulse-400/10;
+}
+@utility dot-grid {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+@utility text-gradient {
+  background: linear-gradient(100deg, #f3f4f8 10%, #d0ff4f 55%, #8fd3ff 95%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+@utility skeleton {
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.03));
+  background-size: 200% 100%;
+  @apply animate-shimmer rounded-lg;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
 }
