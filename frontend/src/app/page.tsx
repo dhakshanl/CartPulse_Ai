@@ -115,7 +115,7 @@ export default function HomePage() {
       ]);
       setData(personasRes);
       setCatalog(catalogRes);
-      setDomains(domainsRes);
+      setDomains(domainsRes.filter((d) => d.domain !== "All"));
     } catch (err) {
       setError(err instanceof Error ? err.message : "Unable to reach the CartPulse API.");
     } finally {
