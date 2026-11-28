@@ -17,10 +17,13 @@ class Settings:
     data_dir: Path = field(default_factory=lambda: Path(os.getenv("CARTPULSE_DATA_DIR", str(BASE_DIR / "data"))))
     cors_origins: list[str] = field(
         default_factory=lambda: [
-            origin.strip()
+            origin.strip().rstrip("/")
             for origin in os.getenv("CORS_ORIGINS", "http://localhost:3000,http://127.0.0.1:3000").split(",")
             if origin.strip()
         ]
+    )
+    cors_origin_regex: str = field(
+        default_factory=lambda: os.getenv("CORS_ORIGIN_REGEX", r"https://.*\.vercel\.app").strip()
     )
 
     @property
