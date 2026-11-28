@@ -192,6 +192,15 @@ export interface ResearchSnapshot {
   points: { text: string; umap_x: number; umap_y: number }[];
 }
 
+export interface ShopifyImport {
+  store: string;
+  source: "products.json" | "storefront-api" | "mock.shop";
+  currency: string | null;
+  products: Product[];
+  truncated: boolean;
+  fetched_at: string;
+}
+
 export function toResearchSnapshot(data: PersonaDiscoveryResponse | null): ResearchSnapshot | null {
   if (!data?.research_meta) return null;
   return {
@@ -293,18 +302,44 @@ export const api = {
     if (!res.ok) return { live: false };
     return (await res.json()) as { live: boolean };
   },
-  researchProduct: async (query: string): Promise<PersonaDiscoveryResponse> => {
+  importShopify: async (opts: {
+    store?: string;
+    token?: string;
+    demo?: boolean;
+    ownerConfirmed?: boolean;
+  }): Promise<ShopifyImport> => {
+    const res = await fetch("/api/shopify/import", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        store: opts.store,
+        token: opts.token || undefined,
+        demo: opts.demo === true,
+        owner_confirmed: opts.ownerConfirmed === true,
+      }),
+      signal: AbortSignal.timeout(45000),
+    });
+    const json = (await res.json().catch(() => ({}))) as { detail?: string };
+    if (!res.ok) throw new Error(json.detail || `Import failed (${res.status})`);
+    return json as ShopifyImport;
+  },
+  researchProduct: async (query: string, catalog?: Product[] | null): Promise<PersonaDiscoveryResponse> => {
     const res = await fetch("/api/research", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ query }),
+      body: JSON.stringify({ query, ...(catalog ? { catalog } : {}) }),
       signal: AbortSignal.timeout(75000),
     });
     const json = (await res.json().catch(() => ({}))) as { detail?: string };
     if (!res.ok) throw new Error(json.detail || `Research failed (${res.status})`);
     return json as PersonaDiscoveryResponse;
   },
-  classifyVisitor: (query: string, budgetMaxInr?: number, research?: ResearchSnapshot | null) =>
+  classifyVisitor: (
+    query: string,
+    budgetMaxInr?: number,
+    research?: ResearchSnapshot | null,
+    catalog?: Product[] | null
+  ) =>
     requestJson<ClassifyVisitorResponse>(
       "/api/personas/classify-visitor",
       {
@@ -314,15 +349,17 @@ export const api = {
           query,
           budget_max_inr: budgetMaxInr || null,
           ...(research ? { research } : {}),
+          ...(catalog ? { catalog } : {}),
         }),
       },
-      Boolean(research)
+      Boolean(research || catalog)
     ),
   copilotRecommend: (
     query: string,
     budgetMaxInr?: number,
     utmPersonaId?: number,
-    research?: ResearchSnapshot | null
+    research?: ResearchSnapshot | null,
+    catalog?: Product[] | null
   ) =>
     requestJson<CopilotResponse>(
       "/api/copilot/recommend",
@@ -334,20 +371,22 @@ export const api = {
           budget_max_inr: budgetMaxInr || null,
           utm_persona_id: utmPersonaId ?? null,
           ...(research ? { research } : {}),
+          ...(catalog ? { catalog } : {}),
         }),
       },
-      Boolean(research)
+      Boolean(research || catalog)
     ),
   copilotRecommendStream: async function* (
     query: string,
     budgetMaxInr?: number,
     utmPersonaId?: number,
-    research?: ResearchSnapshot | null
+    research?: ResearchSnapshot | null,
+    catalog?: Product[] | null
   ): AsyncGenerator<CopilotStreamEvent> {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 75000);
     try {
-      const res = await fetch(`${research ? "" : getApiBase()}/api/copilot/recommend/stream`, {
+      const res = await fetch(`${research || catalog ? "" : getApiBase()}/api/copilot/recommend/stream`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -355,6 +394,7 @@ export const api = {
           budget_max_inr: budgetMaxInr || null,
           utm_persona_id: utmPersonaId ?? null,
           ...(research ? { research } : {}),
+          ...(catalog ? { catalog } : {}),
         }),
         signal: controller.signal,
       });
