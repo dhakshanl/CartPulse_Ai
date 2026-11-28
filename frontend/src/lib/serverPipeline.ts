@@ -521,6 +521,44 @@ export function sanitizeResearchSnapshot(raw: unknown): ResearchSnapshot | null 
   return { personas, points };
 }
 
+const httpsUrl = (v: unknown): string | undefined => {
+  if (typeof v !== "string" || v.length > 600) return undefined;
+  try {
+    return new URL(v).protocol === "https:" ? v : undefined;
+  } catch {
+    return undefined;
+  }
+};
+
+/** A seller's imported catalog (e.g. Shopify) sent back by the browser; validated and capped. */
+export function sanitizeCatalog(raw: unknown): Product[] | null {
+  if (!Array.isArray(raw) || raw.length === 0) return null;
+  const out: Product[] = [];
+  for (const item of raw.slice(0, 250)) {
+    const o = (item ?? {}) as Record<string, unknown>;
+    const sku = cap(o.sku, 60);
+    const name = cap(o.name, 120);
+    const price = num(o.price_inr);
+    if (!sku || !name || price < 0) continue;
+    out.push({
+      sku,
+      name,
+      category: cap(o.category, 60) || "Catalog",
+      sub_niche: cap(o.sub_niche, 60) || undefined,
+      price_inr: price,
+      stock: Math.max(0, Math.round(num(o.stock))),
+      stock_known: o.stock_known !== false,
+      rating: Math.min(5, Math.max(0, num(o.rating))),
+      tags: capList(o.tags, 8, 40),
+      highlights: cap(o.highlights, 200),
+      image_url: httpsUrl(o.image_url),
+      url: httpsUrl(o.url),
+      currency: /^[A-Z]{3}$/.test(cap(o.currency, 3)) ? cap(o.currency, 3) : undefined,
+    });
+  }
+  return out.length > 0 ? out : null;
+}
+
 /** The persona set + catalog a request should score against. */
 interface ScoringContext {
   discovery: Pick<PersonaDiscoveryResponse, "personas" | "points">;
@@ -529,7 +567,29 @@ interface ScoringContext {
   recommendedFor: (clusterId: number) => Product[];
 }
 
-function scoringContext(ctx: CartPulseContext, research?: ResearchSnapshot | null): ScoringContext {
+function scoringContext(
+  ctx: CartPulseContext,
+  research?: ResearchSnapshot | null,
+  catalogOverride?: Product[] | null
+): ScoringContext {
+  const base = scoringContextBase(ctx, research);
+  if (!catalogOverride) return base;
+  // An imported store catalog replaces the sample products everywhere.
+  return {
+    ...base,
+    catalog: catalogOverride,
+    recommendedFor: (id) => {
+      const p = base.discovery.personas.find((x) => x.cluster_id === id);
+      return p
+        ? rankCatalog(catalogOverride, `${p.persona_name} ${p.top_keywords.join(" ")}`, null, 3)
+            .filter((r) => r.score > 0)
+            .map((r) => r.product)
+        : [];
+    },
+  };
+}
+
+function scoringContextBase(ctx: CartPulseContext, research?: ResearchSnapshot | null): ScoringContext {
   if (research) {
     const personas = research.personas.map((p) => ({
       ...p,
@@ -610,9 +670,10 @@ export function classifyVisitor(
   ctx: CartPulseContext,
   query: string,
   budgetMaxInr?: number | null,
-  research?: ResearchSnapshot | null
+  research?: ResearchSnapshot | null,
+  catalogOverride?: Product[] | null
 ): ClassifyVisitorResponse {
-  const sc = scoringContext(ctx, research);
+  const sc = scoringContext(ctx, research, catalogOverride);
   const { discovery, catalog } = sc;
   const softMemberships = computeSoftMemberships(query, discovery);
   const primaryId = softMemberships[0]?.cluster_id ?? 0;
@@ -660,9 +721,10 @@ function selectCopilotBundle(
   query: string,
   budgetMaxInr?: number | null,
   utmPersonaId?: number | null,
-  research?: ResearchSnapshot | null
+  research?: ResearchSnapshot | null,
+  catalogOverride?: Product[] | null
 ) {
-  const { discovery, catalog } = scoringContext(ctx, research);
+  const { discovery, catalog } = scoringContext(ctx, research, catalogOverride);
   const softMemberships = computeSoftMemberships(query, discovery);
 
   let detectedPersona = softMemberships[0]?.persona_name ?? null;
@@ -796,7 +858,8 @@ export async function copilotRecommend(
   budgetMaxInr?: number | null,
   utmPersonaId?: number | null,
   useGemini = true,
-  research?: ResearchSnapshot | null
+  research?: ResearchSnapshot | null,
+  catalogOverride?: Product[] | null
 ): Promise<CopilotResponse> {
   const {
     detectedPersona,
@@ -808,7 +871,7 @@ export async function copilotRecommend(
     budget,
     budgetSource,
     closestOverBudget,
-  } = selectCopilotBundle(ctx, query, budgetMaxInr, utmPersonaId, research);
+  } = selectCopilotBundle(ctx, query, budgetMaxInr, utmPersonaId, research, catalogOverride);
 
   let message: string | null = null;
   if (!isDemandGap && useGemini && bundle.length > 0) {
@@ -838,7 +901,8 @@ export function copilotRecommendStream(
   budgetMaxInr?: number | null,
   utmPersonaId?: number | null,
   useGemini = true,
-  research?: ResearchSnapshot | null
+  research?: ResearchSnapshot | null,
+  catalogOverride?: Product[] | null
 ): ReadableStream<Uint8Array> {
   const encoder = new TextEncoder();
   const {
@@ -851,7 +915,7 @@ export function copilotRecommendStream(
     budget,
     budgetSource,
     closestOverBudget,
-  } = selectCopilotBundle(ctx, query, budgetMaxInr, utmPersonaId, research);
+  } = selectCopilotBundle(ctx, query, budgetMaxInr, utmPersonaId, research, catalogOverride);
 
   return new ReadableStream<Uint8Array>({
     async start(controller) {
