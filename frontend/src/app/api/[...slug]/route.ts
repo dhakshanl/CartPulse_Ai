@@ -9,6 +9,7 @@ import {
   getDomains,
   getPersonas,
   parseUploadedSignals,
+  sanitizeResearchSnapshot,
 } from "@/lib/serverPipeline";
 import { ResearchError, liveResearchAvailable, runResearch } from "@/lib/research/pipeline";
 import { checkRateLimit, clientKey } from "@/lib/research/rateLimit";
@@ -163,12 +164,18 @@ export async function POST(
     const body = (await req.json()) as {
       query?: string;
       budget_max_inr?: number | null;
+      research?: unknown;
     };
     if (!body.query?.trim()) {
       return NextResponse.json({ detail: "Query is required." }, { status: 400 });
     }
     return NextResponse.json(
-      classifyVisitor(ctx, body.query.trim(), body.budget_max_inr ?? null)
+      classifyVisitor(
+        ctx,
+        body.query.trim(),
+        body.budget_max_inr ?? null,
+        sanitizeResearchSnapshot(body.research)
+      )
     );
   }
 
@@ -178,6 +185,7 @@ export async function POST(
       budget_max_inr?: number | null;
       utm_persona_id?: number | null;
       use_gemini?: boolean;
+      research?: unknown;
     };
     if (!body.query?.trim()) {
       return NextResponse.json({ detail: "Query is required." }, { status: 400 });
@@ -187,7 +195,8 @@ export async function POST(
       body.query.trim(),
       body.budget_max_inr ?? null,
       body.utm_persona_id ?? null,
-      body.use_gemini ?? true
+      body.use_gemini ?? true,
+      sanitizeResearchSnapshot(body.research)
     );
     return NextResponse.json(result);
   }
@@ -198,6 +207,7 @@ export async function POST(
       budget_max_inr?: number | null;
       utm_persona_id?: number | null;
       use_gemini?: boolean;
+      research?: unknown;
     };
     if (!body.query?.trim()) {
       return NextResponse.json({ detail: "Query is required." }, { status: 400 });
@@ -207,7 +217,8 @@ export async function POST(
       body.query.trim(),
       body.budget_max_inr ?? null,
       body.utm_persona_id ?? null,
-      body.use_gemini ?? true
+      body.use_gemini ?? true,
+      sanitizeResearchSnapshot(body.research)
     );
     return new NextResponse(stream, {
       headers: {
