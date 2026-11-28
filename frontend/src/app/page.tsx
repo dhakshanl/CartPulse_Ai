@@ -21,6 +21,7 @@ import {
   PersonaCluster,
   PersonaDiscoveryResponse,
   Product,
+  ShopifyImport,
   toResearchSnapshot,
 } from "@/lib/api";
 import PersonaExplorer from "@/components/PersonaExplorer";
@@ -30,6 +31,7 @@ import SalesAreasPanel from "@/components/SalesAreasPanel";
 import CommandPalette, { Command } from "@/components/CommandPalette";
 import PipelineLoader from "@/components/PipelineLoader";
 import ResearchBar from "@/components/ResearchBar";
+import ShopifyConnect from "@/components/ShopifyConnect";
 import { Logo, LiveDot, PulseLine } from "@/components/ui";
 
 type Tab = "explorer" | "areas" | "marketing" | "storefront";
@@ -76,6 +78,8 @@ export default function HomePage() {
   const [researchLive, setResearchLive] = useState<boolean | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [paletteOpen, setPaletteOpen] = useState(false);
+  const [shopify, setShopify] = useState<ShopifyImport | null>(null);
+  const [shopifyOpen, setShopifyOpen] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const nicheInputRef = useRef<HTMLInputElement>(null);
   const researchInputRef = useRef<HTMLInputElement>(null);
@@ -92,6 +96,27 @@ export default function HomePage() {
   useEffect(() => {
     if (mounted) localStorage.setItem("cartpulse-campaigns", JSON.stringify(campaigns));
   }, [campaigns, mounted]);
+
+  // A connected Shopify catalog lives in this browser only.
+  useEffect(() => {
+    try {
+      const stored = localStorage.getItem("cartpulse-shopify");
+      if (stored) setShopify(JSON.parse(stored) as ShopifyImport);
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  function connectShopify(result: ShopifyImport | null) {
+    setShopify(result);
+    setActiveAdPersona(null);
+    try {
+      if (result) localStorage.setItem("cartpulse-shopify", JSON.stringify(result));
+      else localStorage.removeItem("cartpulse-shopify");
+    } catch {
+      // storage full or disabled: keep it in memory only
+    }
+  }
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
@@ -146,7 +171,7 @@ export default function HomePage() {
     setLoadingLabel(`Reading what shoppers say about “${query}”`);
     setError(null);
     try {
-      const res = await api.researchProduct(query);
+      const res = await api.researchProduct(query, shopify?.products ?? null);
       setData(res);
       setPreset("d2c_curated");
       setSelectedDomain("Research");
@@ -332,6 +357,13 @@ export default function HomePage() {
         run: () => setTimeout(() => nicheInputRef.current?.focus(), 20),
       },
       {
+        id: "shopify",
+        group: "Actions",
+        label: "Connect Shopify store…",
+        icon: ShoppingBag,
+        run: () => setShopifyOpen(true),
+      },
+      {
         id: "upload",
         group: "Actions",
         label: "Upload signals CSV / JSON",
@@ -350,7 +382,9 @@ export default function HomePage() {
     explorer: data ? `${data.personas.length} personas · K=${data.best_k}` : null,
     areas: data?.top_sales_areas[0]?.area_name ?? null,
     marketing: data ? `${data.personas.length} ad kits` : null,
-    storefront: campaigns.length ? `${campaigns.length} campaigns live` : `${catalog.length} SKUs`,
+    storefront: campaigns.length
+      ? `${campaigns.length} campaigns live`
+      : `${(shopify?.products ?? catalog).length} SKUs${shopify ? " · Shopify" : ""}`,
   };
 
   const activeIdx = STAGES.findIndex((s) => s.id === tab);
@@ -367,6 +401,7 @@ export default function HomePage() {
   return (
     <div className="flex min-h-screen">
       <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} commands={commands} />
+      <ShopifyConnect open={shopifyOpen} onClose={() => setShopifyOpen(false)} onImported={connectShopify} />
       <input
         ref={fileInputRef}
         type="file"
@@ -463,6 +498,33 @@ export default function HomePage() {
           <Upload className="h-3.5 w-3.5" />
           Upload signals
         </button>
+
+        <div className="mt-6 eyebrow">Your store</div>
+        {shopify ? (
+          <div className="mt-3 rounded-xl border border-[#95bf47]/25 bg-[#95bf47]/[0.06] p-3">
+            <div className="flex items-center gap-2 text-xs font-semibold text-fog-50">
+              <ShoppingBag className="h-3.5 w-3.5 text-[#95bf47]" />
+              <span className="truncate">{shopify.store}</span>
+            </div>
+            <div className="mt-1 text-[11px] text-fog-500">
+              {shopify.products.length} products{shopify.truncated ? " (first 250)" : ""}
+              {shopify.currency ? ` · ${shopify.currency}` : ""}
+            </div>
+            <div className="mt-2 flex gap-3 text-[11px]">
+              <button onClick={() => setShopifyOpen(true)} className="text-fog-400 hover:text-fog-50">
+                Re-import
+              </button>
+              <button onClick={() => connectShopify(null)} className="text-fog-400 hover:text-bad">
+                Disconnect
+              </button>
+            </div>
+          </div>
+        ) : (
+          <button onClick={() => setShopifyOpen(true)} className="btn-ghost mt-3 w-full text-xs">
+            <ShoppingBag className="h-3.5 w-3.5 text-[#95bf47]" />
+            Connect Shopify
+          </button>
+        )}
 
         <div className="mt-auto">
           <div className="panel p-3.5">
@@ -661,7 +723,9 @@ export default function HomePage() {
             <PipelineLoader key={loadingLabel ?? "init"} label={loadingLabel} variant={loadingVariant} />
           ) : data ? (
             <div key={`${tab}-${data.active_domain}-${data.active_sub_niche}`} className="animate-fade-up">
-              {tab === "explorer" && <PersonaExplorer data={data} />}
+              {tab === "explorer" && (
+                <PersonaExplorer data={data} importedCatalog={shopify?.products ?? null} />
+              )}
               {tab === "areas" && <SalesAreasPanel data={data} />}
               {tab === "marketing" && (
                 <MarketingHub
@@ -672,7 +736,9 @@ export default function HomePage() {
               )}
               {tab === "storefront" && (
                 <StorefrontCopilot
-                  catalog={catalog}
+                  catalog={shopify?.products ?? catalog}
+                  importedCatalog={shopify?.products ?? null}
+                  storeName={shopify?.store}
                   activeAdPersona={activeAdPersona}
                   utmPersonaId={activeUtmPersonaId}
                   campaigns={campaigns}
