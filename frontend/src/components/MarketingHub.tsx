@@ -1,22 +1,23 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
-  Megaphone,
-  Ban,
-  Check,
-  Copy,
   AlertTriangle,
   ArrowRight,
-  Target,
+  Check,
+  CheckCheck,
+  Copy,
+  Download,
+  Heart,
   Instagram,
   MessageCircle,
-  X,
   Rocket,
-  ExternalLink,
-  Download,
+  Send,
+  X,
 } from "lucide-react";
 import { PersonaCluster, PersonaDiscoveryResponse } from "@/lib/api";
+import { seriesColor } from "@/lib/palette";
+import { SectionHeader, Swatch } from "./ui";
 
 interface Props {
   data: PersonaDiscoveryResponse;
@@ -24,382 +25,449 @@ interface Props {
   onLaunchCampaign?: (persona: PersonaCluster) => void;
 }
 
+function useCopy() {
+  const [copied, setCopied] = useState<string | null>(null);
+  function copy(key: string, text: string) {
+    navigator.clipboard.writeText(text);
+    setCopied(key);
+    setTimeout(() => setCopied(null), 1500);
+  }
+  return { copied, copy };
+}
+
+function adKitText(p: PersonaCluster) {
+  return [
+    `Persona: ${p.persona_name}`,
+    `Targeting Keywords: ${p.ad_kit.meta_google_keywords.join(", ")}`,
+    `Negative Exclusions: ${p.ad_kit.negative_exclusions.join(", ")}`,
+    `Headlines: ${p.ad_kit.ad_headlines.join(" | ")}`,
+    `Primary Copy: ${p.ad_kit.ad_primary_copy}`,
+    `Instagram Reel Hook: ${p.ad_kit.instagram_reel_hook}`,
+    `WhatsApp Recovery DM: ${p.ad_kit.whatsapp_recovery_msg}`,
+  ].join("\n");
+}
+
+function downloadAdKit(p: PersonaCluster) {
+  const blob = new Blob([JSON.stringify(p.ad_kit, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `ad-kit-${p.persona_name.replace(/\s+/g, "-").toLowerCase()}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
 export default function MarketingHub({ data, onSimulateAdClick, onLaunchCampaign }: Props) {
-  const [copiedId, setCopiedId] = useState<number | null>(null);
-  const [copiedSnippet, setCopiedSnippet] = useState<string | null>(null);
+  const [activeId, setActiveId] = useState<number>(data.personas[0]?.cluster_id ?? 0);
+  const [headlineIdx, setHeadlineIdx] = useState(0);
   const [reviewPersona, setReviewPersona] = useState<PersonaCluster | null>(null);
+  const { copied, copy } = useCopy();
 
-  function copyText(key: string, text: string) {
-    navigator.clipboard.writeText(text);
-    setCopiedSnippet(key);
-    setTimeout(() => setCopiedSnippet(null), 1500);
-  }
+  useEffect(() => {
+    setActiveId(data.personas[0]?.cluster_id ?? 0);
+  }, [data]);
+  useEffect(() => setHeadlineIdx(0), [activeId]);
 
-  function copyAdKit(p: PersonaCluster) {
-    const text = [
-      `Persona: ${p.persona_name}`,
-      `Targeting Keywords: ${p.ad_kit.meta_google_keywords.join(", ")}`,
-      `Negative Exclusions: ${p.ad_kit.negative_exclusions.join(", ")}`,
-      `Headlines: ${p.ad_kit.ad_headlines.join(" | ")}`,
-      `Primary Copy: ${p.ad_kit.ad_primary_copy}`,
-      `Instagram Reel Hook: ${p.ad_kit.instagram_reel_hook}`,
-      `WhatsApp Recovery DM: ${p.ad_kit.whatsapp_recovery_msg}`,
-    ].join("\n");
-    navigator.clipboard.writeText(text);
-    setCopiedId(p.cluster_id);
-    setTimeout(() => setCopiedId(null), 1800);
-  }
-
-  function openReview(p: PersonaCluster) {
-    setReviewPersona(p);
-  }
+  const persona = data.personas.find((p) => p.cluster_id === activeId) ?? data.personas[0];
+  if (!persona) return null;
+  const color = seriesColor(persona.cluster_id);
+  const kit = persona.ad_kit;
+  const headline = kit.ad_headlines[headlineIdx] ?? kit.ad_headlines[0] ?? "";
+  const hero = persona.recommended_skus[0];
 
   function handleLaunch() {
-    if (reviewPersona) {
-      if (onLaunchCampaign) {
-        onLaunchCampaign(reviewPersona);
-      } else {
-        onSimulateAdClick(reviewPersona);
-      }
-      setReviewPersona(null);
-    }
-  }
-
-  function downloadAdKit(p: PersonaCluster) {
-    const json = JSON.stringify(p.ad_kit, null, 2);
-    const blob = new Blob([json], { type: "application/json" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `ad-kit-${p.persona_name.replace(/\s+/g, "-").toLowerCase()}.json`;
-    a.click();
-    URL.revokeObjectURL(url);
+    if (!reviewPersona) return;
+    (onLaunchCampaign ?? onSimulateAdClick)(reviewPersona);
+    setReviewPersona(null);
   }
 
   return (
     <div className="space-y-6">
-      {/* Review Campaign Modal */}
       {reviewPersona && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-          <div className="w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-2xl bg-white p-6 shadow-xl">
-            <div className="flex items-start justify-between">
-              <div>
-                <h3 className="text-lg font-bold text-slate-900">Review Campaign</h3>
-                <p className="text-xs text-slate-500">
-                  {reviewPersona.persona_name} • {reviewPersona.share_pct}% of signals
-                </p>
-              </div>
-              <button
-                onClick={() => setReviewPersona(null)}
-                className="rounded-lg p-1 text-slate-500 hover:bg-slate-100"
-              >
-                <X className="h-5 w-5" />
-              </button>
-            </div>
-
-            <div className="mt-4 space-y-4 border-t border-slate-100 pt-4">
-              <div>
-                <div className="text-xs font-bold uppercase text-slate-500">Headlines</div>
-                <div className="mt-1 space-y-1">
-                  {reviewPersona.ad_kit.ad_headlines.map((h, i) => (
-                    <div key={i} className="text-sm font-semibold text-slate-900">{h}</div>
-                  ))}
-                </div>
-              </div>
-              <div>
-                <div className="text-xs font-bold uppercase text-slate-500">Primary Copy</div>
-                <p className="mt-1 text-sm text-slate-700">{reviewPersona.ad_kit.ad_primary_copy}</p>
-              </div>
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <div className="rounded-xl border border-pink-200 bg-pink-50/70 p-3">
-                  <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase text-pink-700">
-                    <Instagram className="h-3.5 w-3.5" />
-                    Instagram Reel Hook
-                  </div>
-                  <p className="mt-1 text-xs leading-relaxed text-pink-950">{reviewPersona.ad_kit.instagram_reel_hook}</p>
-                </div>
-                <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-3">
-                  <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase text-emerald-700">
-                    <MessageCircle className="h-3.5 w-3.5" />
-                    WhatsApp Cart / DM Follow-Up
-                  </div>
-                  <p className="mt-1 text-xs leading-relaxed text-emerald-950">{reviewPersona.ad_kit.whatsapp_recovery_msg}</p>
-                </div>
-              </div>
-              <div>
-                <div className="text-xs font-bold uppercase text-slate-500">Target Keywords</div>
-                <div className="mt-1 flex flex-wrap gap-1.5">
-                  {reviewPersona.ad_kit.meta_google_keywords.map((kw, i) => (
-                    <span key={i} className="rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-medium text-indigo-700">
-                      + {kw}
-                    </span>
-                  ))}
-                </div>
-              </div>
-              <div>
-                <div className="text-xs font-bold uppercase text-rose-500">Negative Exclusions</div>
-                <div className="mt-1 flex flex-wrap gap-1.5">
-                  {reviewPersona.ad_kit.negative_exclusions.map((neg, i) => (
-                    <span key={i} className="rounded-full bg-rose-50 px-2.5 py-0.5 text-xs font-medium text-rose-700">
-                      − {neg}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            </div>
-
-            <div className="mt-6 flex items-center justify-end gap-3 border-t border-slate-100 pt-4">
-              <button
-                onClick={() => downloadAdKit(reviewPersona)}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-              >
-                <Download className="h-3.5 w-3.5" />
-                Download JSON
-              </button>
-              <button
-                onClick={() => setReviewPersona(null)}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-              >
-                Cancel
-              </button>
-              <button
-                onClick={handleLaunch}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700"
-              >
-                <Rocket className="h-3.5 w-3.5" />
-                Launch Campaign
-              </button>
-            </div>
-          </div>
-        </div>
+        <ReviewModal
+          persona={reviewPersona}
+          onClose={() => setReviewPersona(null)}
+          onLaunch={handleLaunch}
+        />
       )}
 
-      {/* Persona Ad-Kit Cards */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        {data.personas.map((persona) => (
-          <div
-            key={persona.cluster_id}
-            className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-6 shadow-xs"
-          >
-            <div className="space-y-4">
-              <div className="flex flex-wrap items-start justify-between gap-2">
-                <div>
-                  <div className="flex items-center gap-2">
-                    <span className="rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-bold text-indigo-700">
-                      Cluster #{persona.cluster_id} • {persona.share_pct}% share
-                    </span>
-                    <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-600">
-                      {persona.signal_count} signals
-                    </span>
-                  </div>
-                  <h3 className="mt-2 text-lg font-bold text-slate-900">
-                    {persona.persona_name}
-                  </h3>
-                  <p className="text-xs text-slate-600">{persona.tagline}</p>
-                </div>
-                <div className="flex items-center gap-2">
-                  <button
-                    onClick={() => copyAdKit(persona)}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-                  >
-                    {copiedId === persona.cluster_id ? (
-                      <>
-                        <Check className="h-3.5 w-3.5 text-emerald-600" />
-                        Copied
-                      </>
-                    ) : (
-                      <>
-                        <Copy className="h-3.5 w-3.5" />
-                        Copy Ad Kit
-                      </>
-                    )}
-                  </button>
-                  <button
-                    onClick={() => openReview(persona)}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700 hover:bg-indigo-100"
-                  >
-                    <ExternalLink className="h-3.5 w-3.5" />
-                    Review & Launch
-                  </button>
-                </div>
-              </div>
+      <SectionHeader
+        index="03"
+        eyebrow="Pitch"
+        title={
+          <>
+            One message <span className="text-gradient">per buyer</span>, ready to ship
+          </>
+        }
+        description="Gemini wrote each persona its own targeting, ad copy, reel hook and WhatsApp follow-up. Preview them as shoppers would see them."
+      />
 
-              {/* Pain Points & Triggers */}
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <div className="rounded-xl bg-slate-50 p-3">
-                  <div className="text-xs font-bold uppercase text-slate-500">
-                    Buyer Pain Points
-                  </div>
-                  <ul className="mt-1.5 space-y-1 text-xs text-slate-700">
-                    {persona.pain_points.map((pt, i) => (
-                      <li key={i}>• {pt}</li>
-                    ))}
-                  </ul>
-                </div>
-                <div className="rounded-xl bg-emerald-50/70 p-3">
-                  <div className="text-xs font-bold uppercase text-emerald-700">
-                    Buying Triggers
-                  </div>
-                  <ul className="mt-1.5 space-y-1 text-xs text-emerald-950">
-                    {persona.buying_triggers.map((tr, i) => (
-                      <li key={i}>• {tr}</li>
-                    ))}
-                  </ul>
-                </div>
-              </div>
-
-              {/* Meta/Google Target Keywords & Exclusions */}
-              <div className="space-y-2">
-                <div className="flex items-center gap-1.5 text-xs font-bold text-slate-800">
-                  <Target className="h-3.5 w-3.5 text-indigo-600" />
-                  Target Audience Keywords (Meta / Google)
-                </div>
-                <div className="flex flex-wrap gap-1.5">
-                  {persona.ad_kit.meta_google_keywords.map((kw, i) => (
-                    <span
-                      key={i}
-                      className="rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-medium text-indigo-700"
-                    >
-                      + {kw}
-                    </span>
-                  ))}
-                </div>
-              </div>
-
-              <div className="space-y-2">
-                <div className="flex items-center gap-1.5 text-xs font-bold text-rose-700">
-                  <Ban className="h-3.5 w-3.5" />
-                  Negative Exclusions (Stop Wasted Clicks)
-                </div>
-                <div className="flex flex-wrap gap-1.5">
-                  {persona.ad_kit.negative_exclusions.map((neg, i) => (
-                    <span
-                      key={i}
-                      className="rounded-full bg-rose-50 px-2.5 py-0.5 text-xs font-medium text-rose-700"
-                    >
-                      − {neg}
-                    </span>
-                  ))}
-                </div>
-              </div>
-
-              {/* Ad Copy + IG Reel + WhatsApp Recovery Preview */}
-              <div className="space-y-2.5">
-                <div className="rounded-xl border border-slate-200 bg-slate-900 p-4 text-white">
-                  <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-cyan-400">
-                    <Megaphone className="h-3.5 w-3.5" />
-                    AI-Generated Meta / Ad Preview
-                  </div>
-                  <div className="mt-1.5 text-sm font-bold">
-                    {persona.ad_kit.ad_headlines[0]}
-                  </div>
-                  <p className="mt-1 text-xs leading-relaxed text-slate-300">
-                    {persona.ad_kit.ad_primary_copy}
-                  </p>
-                </div>
-
-                <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-                  <div className="rounded-xl border border-pink-200 bg-pink-50/70 p-3">
-                    <div className="flex items-center justify-between gap-1 text-[11px] font-bold uppercase text-pink-700">
-                      <span className="flex items-center gap-1.5">
-                        <Instagram className="h-3.5 w-3.5" />
-                        Instagram Reel Hook
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          copyText(`ig-${persona.cluster_id}`, persona.ad_kit.instagram_reel_hook)
-                        }
-                        className="rounded px-1.5 py-0.5 text-[10px] font-bold text-pink-700 hover:bg-pink-100"
-                      >
-                        {copiedSnippet === `ig-${persona.cluster_id}` ? "Copied" : "Copy"}
-                      </button>
-                    </div>
-                    <p className="mt-1 text-xs leading-relaxed text-pink-950">
-                      {persona.ad_kit.instagram_reel_hook}
-                    </p>
-                  </div>
-                  <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-3">
-                    <div className="flex items-center justify-between gap-1 text-[11px] font-bold uppercase text-emerald-700">
-                      <span className="flex items-center gap-1.5">
-                        <MessageCircle className="h-3.5 w-3.5" />
-                        WhatsApp Cart / DM Follow-Up
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          copyText(`wa-${persona.cluster_id}`, persona.ad_kit.whatsapp_recovery_msg)
-                        }
-                        className="rounded px-1.5 py-0.5 text-[10px] font-bold text-emerald-700 hover:bg-emerald-100"
-                      >
-                        {copiedSnippet === `wa-${persona.cluster_id}` ? "Copied" : "Copy"}
-                      </button>
-                    </div>
-                    <p className="mt-1 text-xs leading-relaxed text-emerald-950">
-                      {persona.ad_kit.whatsapp_recovery_msg}
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-4">
-              <div className="text-xs text-slate-500">
-                Top SKUs:{" "}
-                <span className="font-semibold text-slate-700">
-                  {persona.recommended_skus.map((s) => s.sku).join(", ")}
-                </span>
-              </div>
-              <button
-                onClick={() => onSimulateAdClick(persona)}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-indigo-700"
-              >
-                Simulate Ad Click &rarr; Store
-                <ArrowRight className="h-3.5 w-3.5" />
-              </button>
-            </div>
-          </div>
-        ))}
+      {/* Persona switcher */}
+      <div className="flex gap-2 overflow-x-auto pb-1">
+        {data.personas.map((p) => {
+          const active = p.cluster_id === persona.cluster_id;
+          return (
+            <button
+              key={p.cluster_id}
+              onClick={() => setActiveId(p.cluster_id)}
+              className={`flex shrink-0 items-center gap-2 rounded-full border px-3.5 py-2 text-[13px] font-medium transition ${
+                active
+                  ? "border-white/20 bg-white/[0.08] text-fog-50"
+                  : "border-white/[0.06] text-fog-400 hover:border-white/15 hover:text-fog-200"
+              }`}
+            >
+              <Swatch color={seriesColor(p.cluster_id)} />
+              {p.persona_name}
+              <span className="font-mono text-[10.5px] text-fog-500">{p.share_pct}%</span>
+            </button>
+          );
+        })}
       </div>
 
-      {/* Demand-Gap Radar */}
-      <div className="rounded-2xl border border-amber-200 bg-amber-50/50 p-6">
-        <div className="flex items-center gap-2">
-          <AlertTriangle className="h-5 w-5 text-amber-600" />
-          <h3 className="text-base font-bold text-slate-900">
-            Demand-Gap Radar (Unmet Buyer Intent &amp; Out-of-Stock Alerts)
-          </h3>
-        </div>
-        <p className="mt-1 text-xs text-slate-600">
-          High-intent queries and cart-exit objections with weak catalog match
-          — pause ads on these or stock the missing SKU.
-        </p>
-        <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2">
-          {data.demand_gaps.length === 0 ? (
-            <div className="text-xs text-slate-500">
-              No unmet demand gaps detected in current signals.
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[1fr_1.25fr]">
+        {/* Strategy column */}
+        <div className="panel relative overflow-hidden p-6">
+          <div className="absolute inset-x-0 top-0 h-[3px]" style={{ backgroundColor: color }} />
+          <div className="eyebrow">Cluster #{persona.cluster_id} · {persona.signal_count} signals</div>
+          <h3 className="mt-1.5 font-display text-2xl font-semibold text-fog-50">{persona.persona_name}</h3>
+          <p className="mt-1 text-sm text-fog-400">{persona.tagline}</p>
+
+          <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <ListBlock title="What hurts" items={persona.pain_points} mark="—" />
+            <ListBlock title="What makes them buy" items={persona.buying_triggers} mark="+" accent />
+          </div>
+
+          <div className="mt-6">
+            <div className="text-xs text-fog-500">Target these keywords</div>
+            <div className="mt-2 flex flex-wrap gap-1.5">
+              {kit.meta_google_keywords.map((kw) => (
+                <span key={kw} className="rounded-md border border-good/20 bg-good/[0.06] px-2 py-1 text-xs text-fog-50">
+                  <span className="mr-1 text-good">+</span>
+                  {kw}
+                </span>
+              ))}
             </div>
+          </div>
+          <div className="mt-4">
+            <div className="text-xs text-fog-500">Exclude to stop wasted clicks</div>
+            <div className="mt-2 flex flex-wrap gap-1.5">
+              {kit.negative_exclusions.map((kw) => (
+                <span key={kw} className="rounded-md border border-bad/20 bg-bad/[0.06] px-2 py-1 text-xs text-fog-200">
+                  <span className="mr-1 text-bad">−</span>
+                  {kw}
+                </span>
+              ))}
+            </div>
+          </div>
+
+          {kit.recommended_bundle_angle && (
+            <div className="mt-6 rounded-xl border border-white/[0.06] bg-ink-950/50 p-3.5 text-sm text-fog-200">
+              <span className="text-fog-500">Bundle angle → </span>
+              {kit.recommended_bundle_angle}
+            </div>
+          )}
+
+          <div className="mt-6 flex flex-wrap gap-2 border-t border-white/[0.05] pt-5">
+            <button onClick={() => setReviewPersona(persona)} className="btn-primary">
+              <Rocket className="h-4 w-4" />
+              Review &amp; launch
+            </button>
+            <button onClick={() => onSimulateAdClick(persona)} className="btn-ghost">
+              Simulate ad click
+              <ArrowRight className="h-4 w-4" />
+            </button>
+            <button onClick={() => copy(`kit-${persona.cluster_id}`, adKitText(persona))} className="btn-ghost">
+              {copied === `kit-${persona.cluster_id}` ? <Check className="h-4 w-4 text-good" /> : <Copy className="h-4 w-4" />}
+              {copied === `kit-${persona.cluster_id}` ? "Copied" : "Copy kit"}
+            </button>
+          </div>
+        </div>
+
+        {/* Creative previews */}
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          {/* Feed ad */}
+          <div className="sm:col-span-2">
+            <PreviewLabel
+              label="Feed ad"
+              onCopy={() => copy("ad", `${headline}\n\n${kit.ad_primary_copy}`)}
+              copied={copied === "ad"}
+            />
+            <div className="overflow-hidden rounded-2xl border border-white/[0.08] bg-[#fafafa] text-[#111]">
+              <div className="flex items-center gap-2.5 px-4 py-3">
+                <div className="flex h-8 w-8 items-center justify-center rounded-full text-xs font-bold text-white" style={{ backgroundColor: color }}>
+                  {data.active_domain.slice(0, 1)}
+                </div>
+                <div className="leading-tight">
+                  <div className="text-[13px] font-semibold">Your Store</div>
+                  <div className="text-[11px] text-[#666]">Sponsored</div>
+                </div>
+              </div>
+              <p className="px-4 pb-3 text-[13px] leading-relaxed text-[#222]">{kit.ad_primary_copy}</p>
+              <div
+                className="relative flex aspect-[2/1] items-end p-4"
+                style={{ background: `linear-gradient(135deg, ${color}, #11131a 140%)` }}
+              >
+                {hero && (
+                  <div className="rounded-lg bg-black/35 px-3 py-1.5 text-xs font-medium text-white backdrop-blur">
+                    {hero.name} · ₹{hero.price_inr}
+                  </div>
+                )}
+              </div>
+              <div className="flex items-center justify-between gap-3 border-t border-[#e5e5e5] px-4 py-3">
+                <div className="min-w-0">
+                  <div className="truncate text-[14px] font-semibold">{headline}</div>
+                  {kit.ad_headlines.length > 1 && (
+                    <div className="mt-1 flex gap-1">
+                      {kit.ad_headlines.map((_, i) => (
+                        <button
+                          key={i}
+                          onClick={() => setHeadlineIdx(i)}
+                          aria-label={`Headline ${i + 1}`}
+                          className={`h-1.5 rounded-full transition-all ${i === headlineIdx ? "w-5 bg-[#111]" : "w-1.5 bg-[#ccc]"}`}
+                        />
+                      ))}
+                    </div>
+                  )}
+                </div>
+                <button
+                  onClick={() => onSimulateAdClick(persona)}
+                  className="shrink-0 rounded-md bg-[#e4e6eb] px-3 py-1.5 text-[13px] font-semibold hover:bg-[#d8dadf]"
+                >
+                  Shop now
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {/* Reel */}
+          <div>
+            <PreviewLabel
+              label="Reel hook"
+              icon={<Instagram className="h-3.5 w-3.5" />}
+              onCopy={() => copy("ig", kit.instagram_reel_hook)}
+              copied={copied === "ig"}
+            />
+            <div
+              className="relative flex aspect-[9/14] flex-col justify-end overflow-hidden rounded-2xl border border-white/[0.08] p-4"
+              style={{ background: `radial-gradient(120% 80% at 30% 10%, ${color}cc, #0c0e14 75%)` }}
+            >
+              <div className="absolute right-3 top-1/2 flex -translate-y-1/2 flex-col gap-4 text-white/90">
+                <Heart className="h-5 w-5" />
+                <MessageCircle className="h-5 w-5" />
+                <Send className="h-5 w-5" />
+              </div>
+              <div className="absolute inset-x-4 top-4 h-0.5 overflow-hidden rounded-full bg-white/25">
+                <div className="h-full w-1/3 bg-white" />
+              </div>
+              <p className="relative pr-8 font-display text-[17px] font-semibold leading-snug text-white [text-shadow:0_2px_12px_rgba(0,0,0,0.5)]">
+                {kit.instagram_reel_hook}
+              </p>
+            </div>
+          </div>
+
+          {/* WhatsApp */}
+          <div>
+            <PreviewLabel
+              label="WhatsApp follow-up"
+              icon={<MessageCircle className="h-3.5 w-3.5" />}
+              onCopy={() => copy("wa", kit.whatsapp_recovery_msg)}
+              copied={copied === "wa"}
+            />
+            <div className="flex aspect-[9/14] flex-col overflow-hidden rounded-2xl border border-white/[0.08] bg-[#0b141a]">
+              <div className="flex items-center gap-2.5 bg-[#1f2c34] px-3 py-2.5">
+                <div className="flex h-7 w-7 items-center justify-center rounded-full text-[11px] font-bold text-white" style={{ backgroundColor: color }}>
+                  {data.active_domain.slice(0, 1)}
+                </div>
+                <div className="leading-tight">
+                  <div className="text-[12.5px] font-semibold text-[#e9edef]">Your Store</div>
+                  <div className="text-[10px] text-[#8696a0]">online</div>
+                </div>
+              </div>
+              <div className="dot-grid flex flex-1 flex-col justify-end gap-2 p-3">
+                <div className="max-w-[80%] self-end rounded-lg rounded-tr-none bg-[#005c4b] px-2.5 py-1.5 text-[12px] text-[#e9edef]">
+                  Left something in my cart…
+                </div>
+                <div className="max-w-[90%] rounded-lg rounded-tl-none bg-[#1f2c34] px-2.5 py-2 text-[12.5px] leading-relaxed text-[#e9edef]">
+                  {kit.whatsapp_recovery_msg}
+                  <div className="mt-1 flex items-center justify-end gap-1 text-[10px] text-[#8696a0]">
+                    10:24 <CheckCheck className="h-3 w-3 text-[#53bdeb]" />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Demand gap radar */}
+      <div className="panel p-6">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <AlertTriangle className="h-4 w-4 text-warn" />
+            <h3 className="font-display text-base font-semibold text-fog-50">Demand gaps</h3>
+            <span className="rounded-full bg-warn/10 px-2 py-0.5 font-mono text-[10.5px] text-warn">
+              {data.demand_gaps.length} unmet
+            </span>
+          </div>
+          <span className="text-xs text-fog-500">
+            People asked, your catalog can&apos;t answer. Stock it or pause ads on it.
+          </span>
+        </div>
+        <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
+          {data.demand_gaps.length === 0 ? (
+            <div className="text-sm text-fog-500">No unmet demand detected in current signals.</div>
           ) : (
             data.demand_gaps.map((gap) => (
-              <div
-                key={gap.signal_id}
-                className="rounded-xl border border-amber-200 bg-white p-4"
-              >
+              <div key={gap.signal_id} className="rounded-xl border border-white/[0.06] bg-ink-950/50 p-4">
                 <div className="flex items-center justify-between text-xs">
-                  <span className="font-bold text-amber-700">
-                    {gap.category}
-                  </span>
-                  <span className="font-mono text-slate-500">
-                    Match: {(gap.best_match_score * 100).toFixed(0)}%
+                  <span className="text-fog-400">{gap.category}</span>
+                  <span className="font-mono text-fog-500">
+                    match <span className="text-warn">{(gap.best_match_score * 100).toFixed(0)}%</span>
                   </span>
                 </div>
-                <p className="mt-1 text-sm font-semibold text-slate-900">
-                  &ldquo;{gap.query_text}&rdquo;
-                </p>
-                <p className="mt-1 text-xs text-slate-600">{gap.reason}</p>
+                <p className="mt-2 text-sm font-medium leading-snug text-fog-50">&ldquo;{gap.query_text}&rdquo;</p>
+                <p className="mt-1.5 text-xs text-fog-500">{gap.reason}</p>
               </div>
             ))
           )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function ListBlock({ title, items, mark, accent }: { title: string; items: string[]; mark: string; accent?: boolean }) {
+  return (
+    <div>
+      <div className="text-xs text-fog-500">{title}</div>
+      <ul className="mt-2 space-y-1.5">
+        {items.map((it, i) => (
+          <li key={i} className="flex gap-2 text-sm leading-snug text-fog-200">
+            <span className={`font-mono ${accent ? "text-pulse-400" : "text-fog-600"}`}>{mark}</span>
+            {it}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function PreviewLabel({
+  label,
+  icon,
+  onCopy,
+  copied,
+}: {
+  label: string;
+  icon?: React.ReactNode;
+  onCopy: () => void;
+  copied: boolean;
+}) {
+  return (
+    <div className="mb-2 flex items-center justify-between">
+      <span className="eyebrow inline-flex items-center gap-1.5">
+        {icon}
+        {label}
+      </span>
+      <button onClick={onCopy} className="inline-flex items-center gap-1 text-[11px] font-medium text-fog-500 hover:text-fog-50">
+        {copied ? <Check className="h-3 w-3 text-good" /> : <Copy className="h-3 w-3" />}
+        {copied ? "Copied" : "Copy"}
+      </button>
+    </div>
+  );
+}
+
+function ReviewModal({
+  persona,
+  onClose,
+  onLaunch,
+}: {
+  persona: PersonaCluster;
+  onClose: () => void;
+  onLaunch: () => void;
+}) {
+  const kit = persona.ad_kit;
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm" onMouseDown={onClose}>
+      <div
+        role="dialog"
+        aria-label="Review campaign"
+        className="panel max-h-[90vh] w-full max-w-2xl animate-fade-up overflow-y-auto bg-ink-850 p-6"
+        onMouseDown={(e) => e.stopPropagation()}
+      >
+        <div className="flex items-start justify-between">
+          <div>
+            <div className="eyebrow">Review campaign</div>
+            <h3 className="mt-1 font-display text-xl font-semibold text-fog-50">{persona.persona_name}</h3>
+            <p className="text-xs text-fog-500">{persona.share_pct}% of signals</p>
+          </div>
+          <button onClick={onClose} aria-label="Close" className="rounded-lg p-1.5 text-fog-500 hover:bg-white/[0.06] hover:text-fog-50">
+            <X className="h-5 w-5" />
+          </button>
+        </div>
+
+        <div className="mt-5 space-y-5 border-t border-white/[0.05] pt-5 text-sm">
+          <div>
+            <div className="text-xs text-fog-500">Headlines</div>
+            <ol className="mt-1.5 space-y-1">
+              {kit.ad_headlines.map((h, i) => (
+                <li key={i} className="flex gap-2 font-medium text-fog-50">
+                  <span className="font-mono text-xs text-fog-600">{i + 1}</span>
+                  {h}
+                </li>
+              ))}
+            </ol>
+          </div>
+          <div>
+            <div className="text-xs text-fog-500">Primary copy</div>
+            <p className="mt-1.5 leading-relaxed text-fog-200">{kit.ad_primary_copy}</p>
+          </div>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div className="rounded-xl border border-white/[0.06] bg-ink-950/50 p-3.5">
+              <div className="flex items-center gap-1.5 text-xs text-fog-500">
+                <Instagram className="h-3.5 w-3.5" /> Reel hook
+              </div>
+              <p className="mt-1.5 text-fog-200">{kit.instagram_reel_hook}</p>
+            </div>
+            <div className="rounded-xl border border-white/[0.06] bg-ink-950/50 p-3.5">
+              <div className="flex items-center gap-1.5 text-xs text-fog-500">
+                <MessageCircle className="h-3.5 w-3.5" /> WhatsApp follow-up
+              </div>
+              <p className="mt-1.5 text-fog-200">{kit.whatsapp_recovery_msg}</p>
+            </div>
+          </div>
+          <div className="flex flex-wrap gap-1.5">
+            {kit.meta_google_keywords.map((kw) => (
+              <span key={kw} className="rounded-md bg-good/[0.08] px-2 py-0.5 text-xs text-fog-50">
+                + {kw}
+              </span>
+            ))}
+            {kit.negative_exclusions.map((kw) => (
+              <span key={kw} className="rounded-md bg-bad/[0.08] px-2 py-0.5 text-xs text-fog-200">
+                − {kw}
+              </span>
+            ))}
+          </div>
+        </div>
+
+        <div className="mt-6 flex flex-wrap items-center justify-end gap-2 border-t border-white/[0.05] pt-5">
+          <button onClick={() => downloadAdKit(persona)} className="btn-ghost text-xs">
+            <Download className="h-3.5 w-3.5" />
+            JSON
+          </button>
+          <button onClick={onClose} className="btn-ghost text-xs">
+            Cancel
+          </button>
+          <button onClick={onLaunch} className="btn-primary text-xs">
+            <Rocket className="h-3.5 w-3.5" />
+            Launch campaign (simulated)
+          </button>
         </div>
       </div>
     </div>
