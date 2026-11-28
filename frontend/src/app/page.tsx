@@ -100,7 +100,7 @@ export default function HomePage() {
 
   const availableSubNiches = useMemo(() => {
     const match = domains.find((d) => d.domain === selectedDomain);
-    return match ? match.sub_niches : [];
+    return match ? match.sub_niches.filter((s) => s !== "All") : [];
   }, [domains, selectedDomain]);
 
   async function loadInitial() {
@@ -259,7 +259,7 @@ export default function HomePage() {
         icon: Layers,
         run: () => runDomainDiscovery(d.domain, "All"),
       });
-      for (const sub of d.sub_niches) {
+      for (const sub of d.sub_niches.filter((x) => x !== "All")) {
         list.push({
           id: `sub-${d.domain}-${sub}`,
           group: "Sub-niches",
