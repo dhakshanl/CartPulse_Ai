@@ -1,0 +1,172 @@
+"use client";
+
+import React from "react";
+
+/** ECG heartbeat path, tiled horizontally. */
+export function ecgPath(width: number, height: number, beats = 3): string {
+  const mid = height / 2;
+  const seg = width / beats;
+  let d = `M0 ${mid}`;
+  for (let i = 0; i < beats; i++) {
+    const x = i * seg;
+    d += ` L${x + seg * 0.32} ${mid}`;
+    d += ` L${x + seg * 0.38} ${mid - height * 0.12}`;
+    d += ` L${x + seg * 0.43} ${mid}`;
+    d += ` L${x + seg * 0.47} ${mid}`;
+    d += ` L${x + seg * 0.52} ${height * 0.06}`;
+    d += ` L${x + seg * 0.57} ${height * 0.94}`;
+    d += ` L${x + seg * 0.62} ${mid}`;
+    d += ` L${x + seg * 0.72} ${mid - height * 0.16}`;
+    d += ` L${x + seg * 0.8} ${mid}`;
+    d += ` L${x + seg} ${mid}`;
+  }
+  return d;
+}
+
+export function PulseLine({
+  width = 240,
+  height = 40,
+  beats = 3,
+  className = "",
+  animate = true,
+}: {
+  width?: number;
+  height?: number;
+  beats?: number;
+  className?: string;
+  animate?: boolean;
+}) {
+  const d = ecgPath(width, height, beats);
+  return (
+    <svg
+      viewBox={`0 0 ${width} ${height}`}
+      className={className}
+      fill="none"
+      aria-hidden="true"
+      preserveAspectRatio="none"
+    >
+      <path d={d} stroke="rgba(208,255,79,0.14)" strokeWidth={1.5} />
+      <path
+        d={d}
+        pathLength={600}
+        stroke="#d0ff4f"
+        strokeWidth={2}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        strokeDasharray="120 480"
+        className={animate ? "animate-ecg" : ""}
+        style={{ filter: "drop-shadow(0 0 6px rgba(208,255,79,0.7))" }}
+      />
+    </svg>
+  );
+}
+
+export function LiveDot({ color = "#d0ff4f" }: { color?: string }) {
+  return (
+    <span className="relative inline-flex h-2 w-2">
+      <span
+        className="absolute inset-0 rounded-full animate-pulse-ring"
+        style={{ backgroundColor: color }}
+      />
+      <span className="relative h-2 w-2 rounded-full" style={{ backgroundColor: color }} />
+    </span>
+  );
+}
+
+export function Logo({ size = 36 }: { size?: number }) {
+  return (
+    <div
+      className="relative flex shrink-0 items-center justify-center rounded-xl border border-pulse-400/30 bg-pulse-900"
+      style={{ width: size, height: size }}
+    >
+      <svg viewBox="0 0 32 32" className="h-[62%] w-[62%]" fill="none" aria-hidden="true">
+        <path
+          d="M2 17h6l3-7 5 14 4-10 2 3h8"
+          stroke="#d0ff4f"
+          strokeWidth={2.6}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </svg>
+      <span className="absolute -right-0.5 -top-0.5">
+        <LiveDot />
+      </span>
+    </div>
+  );
+}
+
+export function SectionHeader({
+  index,
+  eyebrow,
+  title,
+  description,
+  action,
+}: {
+  index?: string;
+  eyebrow: string;
+  title: React.ReactNode;
+  description?: React.ReactNode;
+  action?: React.ReactNode;
+}) {
+  return (
+    <div className="flex flex-wrap items-end justify-between gap-4">
+      <div className="max-w-3xl">
+        <div className="flex items-center gap-2">
+          {index && (
+            <span className="font-mono text-[11px] font-semibold text-pulse-400">{index}</span>
+          )}
+          <span className="eyebrow">{eyebrow}</span>
+        </div>
+        <h2 className="mt-1.5 font-display text-2xl font-semibold tracking-tight text-fog-50 sm:text-[28px]">
+          {title}
+        </h2>
+        {description && (
+          <p className="mt-1.5 text-sm leading-relaxed text-fog-400">{description}</p>
+        )}
+      </div>
+      {action}
+    </div>
+  );
+}
+
+export function Stat({
+  label,
+  value,
+  sub,
+  accent = false,
+}: {
+  label: string;
+  value: React.ReactNode;
+  sub?: React.ReactNode;
+  accent?: boolean;
+}) {
+  return (
+    <div className="panel relative overflow-hidden p-4">
+      {accent && (
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-pulse-400/70 to-transparent" />
+      )}
+      <div className="eyebrow">{label}</div>
+      <div
+        className={`mt-2 font-display text-2xl font-semibold tracking-tight ${
+          accent ? "text-pulse-400" : "text-fog-50"
+        }`}
+      >
+        {value}
+      </div>
+      {sub && <div className="mt-1 truncate text-xs text-fog-500">{sub}</div>}
+    </div>
+  );
+}
+
+export function Swatch({ color, size = 8 }: { color: string; size?: number }) {
+  return (
+    <span
+      className="inline-block shrink-0 rounded-full"
+      style={{ backgroundColor: color, width: size, height: size }}
+    />
+  );
+}
+
+export function formatInr(n: number): string {
+  return `₹${Math.round(n).toLocaleString("en-IN")}`;
+}
