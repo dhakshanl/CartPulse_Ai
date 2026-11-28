@@ -78,6 +78,13 @@ async def upload_and_discover(file: UploadFile = File(...)) -> PersonaDiscoveryR
     return pipeline.discover_personas(signals=signals)
 
 
+@app.post("/api/personas/load-preset", response_model=PersonaDiscoveryResponse)
+def load_preset(preset: str = "d2c_curated", use_gemini: bool = True) -> PersonaDiscoveryResponse:
+    if preset not in ("d2c_curated", "amazon_public"):
+        raise HTTPException(status_code=400, detail="Preset must be 'd2c_curated' or 'amazon_public'.")
+    return pipeline.load_preset(preset=preset, use_gemini=use_gemini)
+
+
 @app.post("/api/personas/classify-visitor", response_model=ClassifyVisitorResponse)
 def classify_visitor(req: ClassifyVisitorRequest) -> ClassifyVisitorResponse:
     return pipeline.classify_visitor(query=req.query, budget_max_inr=req.budget_max_inr)
