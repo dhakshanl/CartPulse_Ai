@@ -136,3 +136,21 @@ Either Reddit or YouTube alone is enough for live mode. Without any of them the 
 - Research is rate-limited to 6 runs per visitor per 10 minutes (best effort on serverless). Set quota/budget alerts on all keys.
 - Only post text plus the public thread/video link is used; no author data is stored. Results are not persisted.
 - Follow Reddit's Data API terms and YouTube's API Services terms; commercial use may need separate agreements.
+
+---
+
+## Connect a Shopify Store
+**Your store → Connect Shopify** in the sidebar imports a seller's published products (name, price, stock, tags, photo, product link). The imported catalog replaces the sample products in the storefront, copilot bundles, visitor matching, research persona picks and demand gaps. Nothing is written to the store.
+
+| Source | When it's used | Setup |
+|---|---|---|
+| Public storefront feed `https://<store>/products.json` | Default | None |
+| Storefront API (`X-Shopify-Storefront-Access-Token`) | Store blocks automated access | Shopify admin → Sales channels → *Headless* → public Storefront token (read-only, not stored) |
+| **mock.shop** (Shopify's official demo store) | "Try Shopify's demo store" | None: always works for demos |
+
+- Code: [frontend/src/lib/shopify.ts](frontend/src/lib/shopify.ts) · endpoint `POST /api/shopify/import`.
+- The seller must confirm they own or manage the store before a real import; up to 250 products.
+- The server only fetches public `https` hosts: every request and redirect is checked so it can't reach private or internal networks.
+- The imported catalog is kept in the seller's browser (`localStorage`) and sent with copilot and research requests; it's validated and size-capped on the server and never stored there.
+- Prices are shown in the store's currency. The public feed doesn't include currency, so those prices are shown as ₹; the Storefront API and mock.shop report the real currency.
+- Sample personas describe the sample shoppers, so with a store connected the copilot only uses personas from **Research real shoppers** run on that store's products.
