@@ -21,6 +21,7 @@ import {
   PersonaCluster,
   PersonaDiscoveryResponse,
   Product,
+  toResearchSnapshot,
 } from "@/lib/api";
 import PersonaExplorer from "@/components/PersonaExplorer";
 import MarketingHub from "@/components/MarketingHub";
@@ -102,6 +103,8 @@ export default function HomePage() {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, []);
+
+  const researchSnapshot = useMemo(() => toResearchSnapshot(data), [data]);
 
   const availableSubNiches = useMemo(() => {
     const match = domains.find((d) => d.domain === selectedDomain);
@@ -674,6 +677,8 @@ export default function HomePage() {
                   utmPersonaId={activeUtmPersonaId}
                   campaigns={campaigns}
                   topAreaName={data.top_sales_areas[0]?.area_name}
+                  research={researchSnapshot}
+                  researchQuery={data.research_meta?.query}
                 />
               )}
 

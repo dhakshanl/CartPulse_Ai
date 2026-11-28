@@ -14,7 +14,7 @@ import {
   Star,
   Trash2,
 } from "lucide-react";
-import { api, CopilotResponse, PersonaCluster, Product } from "@/lib/api";
+import { api, CopilotResponse, PersonaCluster, Product, ResearchSnapshot } from "@/lib/api";
 import { SERIES, seriesColor } from "@/lib/palette";
 import { SectionHeader, Swatch, formatInr } from "./ui";
 
@@ -33,6 +33,9 @@ interface Props {
   utmPersonaId?: number | null;
   campaigns?: Campaign[];
   topAreaName?: string;
+  /** Researched personas to score against instead of the sample set. */
+  research?: ResearchSnapshot | null;
+  researchQuery?: string;
 }
 
 interface DemoReceipt {
@@ -62,6 +65,8 @@ export default function StorefrontCopilot({
   utmPersonaId = null,
   campaigns = [],
   topAreaName = "Mumbai & Coastal West",
+  research = null,
+  researchQuery,
 }: Props) {
   const [selectedCategory, setSelectedCategory] = useState<string>("All");
   const [query, setQuery] = useState<string>("haldi mustard kurta set and lightweight earrings under 3000");
@@ -117,6 +122,16 @@ export default function StorefrontCopilot({
     rec.start();
   }
 
+  // After a research run, start the copilot from the researched product.
+  useEffect(() => {
+    if (!researchQuery || activeAdPersona) return;
+    setQuery(researchQuery);
+    setBudget("");
+    setCopilotRes(null);
+    setAskedQuery(null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [researchQuery]);
+
   useEffect(() => {
     if (!activeAdPersona) return;
     const adQuery = activeAdPersona.sample_signals[0] || activeAdPersona.top_keywords.join(" ");
@@ -135,7 +150,7 @@ export default function StorefrontCopilot({
     messageRef.current = "";
     try {
       let dataReceived = false;
-      for await (const event of api.copilotRecommendStream(q, maxBudget, personaId)) {
+      for await (const event of api.copilotRecommendStream(q, maxBudget, personaId, research)) {
         if (event.type === "data") {
           dataReceived = true;
           setCopilotRes({
@@ -156,11 +171,11 @@ export default function StorefrontCopilot({
         }
       }
       if (!dataReceived) {
-        setCopilotRes(await api.copilotRecommend(q, maxBudget, personaId));
+        setCopilotRes(await api.copilotRecommend(q, maxBudget, personaId, research));
       }
     } catch {
       try {
-        setCopilotRes(await api.copilotRecommend(q, maxBudget, personaId));
+        setCopilotRes(await api.copilotRecommend(q, maxBudget, personaId, research));
       } catch (err) {
         setCopilotRes(null);
         setCopilotError(err instanceof Error ? err.message : "Copilot unavailable.");
@@ -284,7 +299,9 @@ export default function StorefrontCopilot({
               </div>
               <div className="leading-tight">
                 <div className="text-sm font-semibold text-fog-50">Shopping copilot</div>
-                <div className="text-[11px] text-fog-500">Grounded in live stock · no invented products</div>
+                <div className="text-[11px] text-fog-500">
+                  Grounded in live stock · personas from {research ? "your research" : "sample data"}
+                </div>
               </div>
             </div>
 
