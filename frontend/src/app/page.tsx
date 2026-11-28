@@ -8,6 +8,7 @@ import {
   Database,
   Layers,
   MapPin,
+  Play,
   Megaphone,
   Radar,
   RefreshCw,
@@ -34,6 +35,7 @@ import PipelineLoader from "@/components/PipelineLoader";
 import ResearchBar from "@/components/ResearchBar";
 import ShopifyConnect from "@/components/ShopifyConnect";
 import DataUsePanel from "@/components/DataUsePanel";
+import DemoTour, { TourStep } from "@/components/DemoTour";
 import { Logo, LiveDot, PulseLine } from "@/components/ui";
 
 type Tab = "explorer" | "areas" | "marketing" | "storefront";
@@ -82,6 +84,7 @@ export default function HomePage() {
   const [error, setError] = useState<string | null>(null);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [dataUseOpen, setDataUseOpen] = useState(false);
+  const [tourStep, setTourStep] = useState<number | null>(null);
   const [shopify, setShopify] = useState<ShopifyImport | null>(null);
   const [shopifyOpen, setShopifyOpen] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -172,7 +175,7 @@ export default function HomePage() {
       .catch(() => setResearchLive(false));
   }, []);
 
-  async function runProductResearch(query: string) {
+  async function runProductResearch(query: string): Promise<boolean> {
     setLoading(true);
     setLoadingVariant("research");
     setLoadingLabel(`Reading what shoppers say about “${query}”`);
@@ -185,8 +188,10 @@ export default function HomePage() {
       setSelectedSubNiche("All");
       setActiveAdPersona(null);
       setTab("explorer");
+      return true;
     } catch (err) {
       setError(err instanceof Error ? err.message : "Research failed.");
+      return false;
     } finally {
       setLoading(false);
       setLoadingVariant("ml");
@@ -378,6 +383,13 @@ export default function HomePage() {
         run: () => setDataUseOpen(true),
       },
       {
+        id: "demo",
+        group: "Actions",
+        label: "Start guided demo",
+        icon: Play,
+        run: () => setTourStep(0),
+      },
+      {
         id: "upload",
         group: "Actions",
         label: "Upload signals CSV / JSON",
@@ -402,6 +414,45 @@ export default function HomePage() {
   };
 
   const activeIdx = STAGES.findIndex((s) => s.id === tab);
+
+  // Guided demo: research → personas → places → pitch → simulated ad click → purchase.
+  const demoQuery = shopify ? (shopify.products[0]?.category ?? "t-shirt").toLowerCase() : "gel sunscreen";
+  const topPersona = data ? [...data.personas].sort((a, b) => b.signal_count - a.signal_count)[0] : undefined;
+  const tourSteps: TourStep[] = [
+    {
+      title: "1 · Research real shoppers",
+      body: `A seller types a product. CartPulse reads public posts about it, removes names and links, and groups the buyers. We'll try “${demoQuery}”.`,
+      action: `Research “${demoQuery}”`,
+      run: () => runProductResearch(demoQuery),
+    },
+    {
+      title: "2 · Meet the buyer groups",
+      body: `Each dot is one post; colours are personas. K-Means tried K = 3…10 and kept K = ${data?.best_k ?? "…"} because it had the best silhouette score.`,
+      action: "Next: where they are",
+      run: () => setTab("areas"),
+    },
+    {
+      title: "3 · Where to sell",
+      body: "Regions are ranked by how many posts mention them, with a suggested ad-budget split. Only posts that name a city count.",
+      action: "Next: write the ads",
+      run: () => setTab("marketing"),
+    },
+    {
+      title: "4 · Say the right thing",
+      body: "Every persona gets its own ad kit: headlines, a reel script and a WhatsApp message written from its own posts.",
+      action: "Simulate an ad click",
+      run: () => {
+        if (!topPersona) return false;
+        handleSimulateAdClick(topPersona);
+      },
+    },
+    {
+      title: "5 · Turn the click into a cart",
+      body: `The shopper arrives from the “${topPersona?.persona_name ?? "persona"}” ad. The copilot reads their budget from the message and only suggests in-stock products that fit it.`,
+      action: "Finish demo",
+      run: () => undefined,
+    },
+  ];
   const contextLabel = data?.research_meta
     ? `Research › ${data.research_meta.query}`
     : preset === "amazon_public"
@@ -416,6 +467,9 @@ export default function HomePage() {
     <div className="flex min-h-screen">
       <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} commands={commands} />
       <ShopifyConnect open={shopifyOpen} onClose={() => setShopifyOpen(false)} onImported={connectShopify} />
+      {tourStep !== null && (
+        <DemoTour steps={tourSteps} step={tourStep} onStep={setTourStep} onClose={() => setTourStep(null)} />
+      )}
       <DataUsePanel open={dataUseOpen} onClose={() => setDataUseOpen(false)} sources={researchSources} />
       <input
         ref={fileInputRef}
@@ -581,6 +635,14 @@ export default function HomePage() {
               <span className="text-fog-400">{STAGES[activeIdx].label}</span>
             </div>
             <div className="ml-auto flex items-center gap-2">
+              <button
+                onClick={() => setTourStep(0)}
+                disabled={loading || tourStep !== null}
+                className="btn-primary h-9 px-3 text-xs"
+              >
+                <Play className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">Start demo</span>
+              </button>
               <button
                 onClick={() => setPaletteOpen(true)}
                 className="btn-ghost hidden h-9 gap-3 pr-2 text-xs text-fog-400 sm:inline-flex"
