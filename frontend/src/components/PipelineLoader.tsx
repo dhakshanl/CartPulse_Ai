@@ -4,7 +4,7 @@ import React, { useEffect, useState } from "react";
 import { Check } from "lucide-react";
 import { PulseLine } from "./ui";
 
-const STAGES = [
+const ML_STAGES = [
   { key: "embed", label: "Embedding shopper signals", detail: "gemini-embedding-001 · 768D" },
   { key: "umap", label: "Compressing with UMAP", detail: "cosine · 8D cluster space" },
   { key: "kmeans", label: "Searching K by silhouette", detail: "K = 3 … 8" },
@@ -13,13 +13,32 @@ const STAGES = [
   { key: "geo", label: "Ranking top sales areas", detail: "regional intent density" },
 ];
 
-export default function PipelineLoader({ label }: { label?: string }) {
+const RESEARCH_STAGES = [
+  { key: "reddit", label: "Searching Reddit", detail: "Indian shopping subreddits" },
+  { key: "youtube", label: "Reading YouTube comments", detail: "top review videos · IN" },
+  { key: "clean", label: "Removing names, links & spam", detail: "privacy scrub" },
+  { key: "embed", label: "Embedding posts", detail: "Gemini or TF-IDF" },
+  { key: "cluster", label: "Clustering buyers", detail: "K-Means + GMM" },
+  { key: "name", label: "Naming personas & ad kits", detail: "Gemini" },
+];
+
+export default function PipelineLoader({
+  label,
+  variant = "ml",
+}: {
+  label?: string;
+  variant?: "ml" | "research";
+}) {
+  const STAGES = variant === "research" ? RESEARCH_STAGES : ML_STAGES;
   const [step, setStep] = useState(0);
 
   useEffect(() => {
-    const t = setInterval(() => setStep((s) => Math.min(s + 1, STAGES.length - 1)), 900);
+    const t = setInterval(
+      () => setStep((s) => Math.min(s + 1, STAGES.length - 1)),
+      variant === "research" ? 2600 : 900
+    );
     return () => clearInterval(t);
-  }, []);
+  }, [STAGES.length, variant]);
 
   return (
     <div className="panel relative overflow-hidden px-6 py-12 sm:px-12">
