@@ -72,9 +72,11 @@ Seller Selects Domain / Sub-Niche (Healthcare, Education, Skincare, Ethnic Wear,
 
 ## Run Locally
 
-### 1. Backend (FastAPI)
+### 1. Backend (FastAPI, optional)
+The Vercel app does not need it: the Next.js API routes run the same features. Use it for local Python work. Tested on Python 3.13; Python 3.11+ should work.
 ```powershell
 cd backend
+python -m venv .venv; .venv\Scriptsctivate
 copy .env.example .env   # add GEMINI_API_KEY
 pip install -r requirements.txt
 uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
@@ -91,7 +93,8 @@ Open `http://localhost:3000`.
 
 ### 3. Tests &amp; Production Build
 ```powershell
-python -m pytest --rootdir=backend backend/tests/test_pipeline.py -v
+python -m pytest --rootdir=backend backend/tests -v
+npm --prefix frontend test
 npm --prefix frontend run build
 ```
 
