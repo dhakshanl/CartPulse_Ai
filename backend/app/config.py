@@ -1,0 +1,31 @@
+"""Application configuration loaded from environment variables."""
+
+from dataclasses import dataclass, field
+import os
+from pathlib import Path
+from dotenv import load_dotenv
+
+BASE_DIR = Path(__file__).resolve().parents[2]
+load_dotenv(Path(__file__).resolve().parents[1] / ".env")
+
+
+@dataclass(frozen=True)
+class Settings:
+    gemini_api_key: str = field(default_factory=lambda: os.getenv("GEMINI_API_KEY", "").strip())
+    embed_model: str = field(default_factory=lambda: os.getenv("GEMINI_EMBED_MODEL", "gemini-embedding-001"))
+    chat_model: str = field(default_factory=lambda: os.getenv("GEMINI_CHAT_MODEL", "gemini-3.5-flash-lite"))
+    data_dir: Path = field(default_factory=lambda: Path(os.getenv("CARTPULSE_DATA_DIR", str(BASE_DIR / "data"))))
+    cors_origins: list[str] = field(
+        default_factory=lambda: [
+            origin.strip()
+            for origin in os.getenv("CORS_ORIGINS", "http://localhost:3000,http://127.0.0.1:3000").split(",")
+            if origin.strip()
+        ]
+    )
+
+    @property
+    def has_live_gemini(self) -> bool:
+        return bool(self.gemini_api_key and self.gemini_api_key != "your_gemini_api_key_here")
+
+
+settings = Settings()

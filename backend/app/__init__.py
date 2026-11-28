@@ -1,0 +1,1 @@
+"""CartPulse AI backend package."""
