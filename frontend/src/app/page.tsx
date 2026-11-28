@@ -9,6 +9,7 @@ import {
   Layers,
   MapPin,
   Megaphone,
+  Radar,
   RefreshCw,
   ShoppingBag,
   Sparkles,
@@ -27,6 +28,7 @@ import StorefrontCopilot from "@/components/StorefrontCopilot";
 import SalesAreasPanel from "@/components/SalesAreasPanel";
 import CommandPalette, { Command } from "@/components/CommandPalette";
 import PipelineLoader from "@/components/PipelineLoader";
+import ResearchBar from "@/components/ResearchBar";
 import { Logo, LiveDot, PulseLine } from "@/components/ui";
 
 type Tab = "explorer" | "areas" | "marketing" | "storefront";
@@ -69,10 +71,13 @@ export default function HomePage() {
   const [campaigns, setCampaigns] = useState<Campaign[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadingLabel, setLoadingLabel] = useState<string | undefined>();
+  const [loadingVariant, setLoadingVariant] = useState<"ml" | "research">("ml");
+  const [researchLive, setResearchLive] = useState<boolean | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const nicheInputRef = useRef<HTMLInputElement>(null);
+  const researchInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     try {
@@ -126,7 +131,32 @@ export default function HomePage() {
   useEffect(() => {
     setMounted(true);
     loadInitial();
+    api
+      .researchStatus()
+      .then((s) => setResearchLive(s.live))
+      .catch(() => setResearchLive(false));
   }, []);
+
+  async function runProductResearch(query: string) {
+    setLoading(true);
+    setLoadingVariant("research");
+    setLoadingLabel(`Reading what shoppers say about “${query}”`);
+    setError(null);
+    try {
+      const res = await api.researchProduct(query);
+      setData(res);
+      setPreset("d2c_curated");
+      setSelectedDomain("Research");
+      setSelectedSubNiche("All");
+      setActiveAdPersona(null);
+      setTab("explorer");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Research failed.");
+    } finally {
+      setLoading(false);
+      setLoadingVariant("ml");
+    }
+  }
 
   const runDomainDiscovery = useCallback(
     async (domain: string, subNiche: string, customPrompt = "") => {
@@ -285,6 +315,13 @@ export default function HomePage() {
         run: () => handlePresetSwitch("amazon_public"),
       },
       {
+        id: "research",
+        group: "Actions",
+        label: "Research a product on Reddit & YouTube…",
+        icon: Radar,
+        run: () => setTimeout(() => researchInputRef.current?.focus(), 20),
+      },
+      {
         id: "custom-niche",
         group: "Actions",
         label: "Analyze a custom niche…",
@@ -314,8 +351,9 @@ export default function HomePage() {
   };
 
   const activeIdx = STAGES.findIndex((s) => s.id === tab);
-  const contextLabel =
-    preset === "amazon_public"
+  const contextLabel = data?.research_meta
+    ? `Research › ${data.research_meta.query}`
+    : preset === "amazon_public"
       ? "Amazon public data"
       : selectedDomain === "Custom"
         ? customDomain || "Custom niche"
@@ -494,6 +532,13 @@ export default function HomePage() {
         </header>
 
         <main className="mx-auto w-full max-w-[1280px] flex-1 space-y-6 px-4 py-6 sm:px-8 sm:py-8">
+          <ResearchBar
+            live={researchLive}
+            loading={loading}
+            onResearch={runProductResearch}
+            inputRef={researchInputRef}
+          />
+
           {/* ── Market selector ── */}
           {preset === "d2c_curated" ? (
             <section className="panel relative overflow-hidden p-5">
@@ -610,7 +655,7 @@ export default function HomePage() {
           )}
 
           {loading ? (
-            <PipelineLoader key={loadingLabel ?? "init"} label={loadingLabel} />
+            <PipelineLoader key={loadingLabel ?? "init"} label={loadingLabel} variant={loadingVariant} />
           ) : data ? (
             <div key={`${tab}-${data.active_domain}-${data.active_sub_niche}`} className="animate-fade-up">
               {tab === "explorer" && <PersonaExplorer data={data} />}
