@@ -11,6 +11,7 @@ import {
   Megaphone,
   Radar,
   RefreshCw,
+  ShieldCheck,
   ShoppingBag,
   Sparkles,
   Upload,
@@ -32,6 +33,7 @@ import CommandPalette, { Command } from "@/components/CommandPalette";
 import PipelineLoader from "@/components/PipelineLoader";
 import ResearchBar from "@/components/ResearchBar";
 import ShopifyConnect from "@/components/ShopifyConnect";
+import DataUsePanel from "@/components/DataUsePanel";
 import { Logo, LiveDot, PulseLine } from "@/components/ui";
 
 type Tab = "explorer" | "areas" | "marketing" | "storefront";
@@ -79,6 +81,7 @@ export default function HomePage() {
   const [researchSources, setResearchSources] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [paletteOpen, setPaletteOpen] = useState(false);
+  const [dataUseOpen, setDataUseOpen] = useState(false);
   const [shopify, setShopify] = useState<ShopifyImport | null>(null);
   const [shopifyOpen, setShopifyOpen] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -368,6 +371,13 @@ export default function HomePage() {
         run: () => setShopifyOpen(true),
       },
       {
+        id: "data-use",
+        group: "Actions",
+        label: "How we use data",
+        icon: ShieldCheck,
+        run: () => setDataUseOpen(true),
+      },
+      {
         id: "upload",
         group: "Actions",
         label: "Upload signals CSV / JSON",
@@ -406,6 +416,7 @@ export default function HomePage() {
     <div className="flex min-h-screen">
       <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} commands={commands} />
       <ShopifyConnect open={shopifyOpen} onClose={() => setShopifyOpen(false)} onImported={connectShopify} />
+      <DataUsePanel open={dataUseOpen} onClose={() => setDataUseOpen(false)} sources={researchSources} />
       <input
         ref={fileInputRef}
         type="file"
@@ -544,6 +555,13 @@ export default function HomePage() {
               </div>
             )}
           </div>
+          <button
+            onClick={() => setDataUseOpen(true)}
+            className="mt-2 inline-flex w-full items-center justify-center gap-1.5 text-[11px] text-fog-500 hover:text-fog-50"
+          >
+            <ShieldCheck className="h-3.5 w-3.5 text-good" />
+            How we use data
+          </button>
         </div>
       </aside>
 
