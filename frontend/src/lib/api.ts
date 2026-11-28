@@ -118,6 +118,13 @@ export interface ClassifyVisitorResponse {
   recommended_ad_angle: string;
 }
 
+export interface EvidenceSnippet {
+  source: "catalog" | "review";
+  sku: string | null;
+  text: string;
+  score: number;
+}
+
 export interface CopilotResponse {
   query: string;
   detected_persona: string | null;
@@ -126,15 +133,38 @@ export interface CopilotResponse {
   bundle_total_inr: number;
   copilot_message: string;
   is_demand_gap: boolean;
+  evidence: EvidenceSnippet[];
 }
 
-const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000";
+export interface CopilotStreamEvent {
+  type: "data" | "message_chunk" | "done";
+  query?: string;
+  detected_persona?: string | null;
+  soft_memberships?: MembershipScore[];
+  bundle_products?: Product[];
+  bundle_total_inr?: number;
+  is_demand_gap?: boolean;
+  evidence?: EvidenceSnippet[];
+  content?: string;
+}
+
+function getApiBase(): string {
+  const configured = process.env.NEXT_PUBLIC_API_URL?.trim().replace(/\/+$/, "");
+  if (configured) return configured;
+  if (typeof window !== "undefined") {
+    const host = window.location.hostname;
+    if (host === "localhost" || host === "127.0.0.1") {
+      return "http://127.0.0.1:8000";
+    }
+  }
+  return "";
+}
 
 async function requestJson<T>(path: string, init?: RequestInit): Promise<T> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 75000);
   try {
-    const res = await fetch(`${API_BASE}${path}`, {
+    const res = await fetch(`${getApiBase()}${path}`, {
       ...init,
       signal: controller.signal,
     });
@@ -214,4 +244,51 @@ export const api = {
         utm_persona_id: utmPersonaId ?? null,
       }),
     }),
+  copilotRecommendStream: async function* (
+    query: string,
+    budgetMaxInr?: number,
+    utmPersonaId?: number
+  ): AsyncGenerator<CopilotStreamEvent> {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 75000);
+    try {
+      const res = await fetch(`${getApiBase()}/api/copilot/recommend/stream`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          query,
+          budget_max_inr: budgetMaxInr || null,
+          utm_persona_id: utmPersonaId ?? null,
+        }),
+        signal: controller.signal,
+      });
+      if (!res.ok) {
+        const text = await res.text();
+        throw new Error(`API ${res.status}: ${text}`);
+      }
+      const reader = res.body?.getReader();
+      if (!reader) return;
+      const decoder = new TextDecoder();
+      let buffer = "";
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+        const lines = buffer.split("\n");
+        buffer = lines.pop() || "";
+        for (const line of lines) {
+          if (line.startsWith("data: ")) {
+            try {
+              const event = JSON.parse(line.slice(6)) as CopilotStreamEvent;
+              yield event;
+            } catch {
+              // Ignore parse errors
+            }
+          }
+        }
+      }
+    } finally {
+      clearTimeout(timer);
+    }
+  },
 };

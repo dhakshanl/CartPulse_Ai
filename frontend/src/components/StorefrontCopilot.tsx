@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState, useRef } from "react";
 import {
   ShoppingCart,
   Sparkles,
@@ -13,12 +13,16 @@ import {
   CheckCircle2,
   Rocket,
   ExternalLink,
+  Loader2,
 } from "lucide-react";
 import {
   api,
   CopilotResponse,
+  CopilotStreamEvent,
+  EvidenceSnippet,
   PersonaCluster,
   Product,
+  MembershipScore,
 } from "@/lib/api";
 
 interface Campaign {
@@ -61,9 +65,12 @@ export default function StorefrontCopilot({
   const [budget, setBudget] = useState<string>("3000");
   const [copilotRes, setCopilotRes] = useState<CopilotResponse | null>(null);
   const [loading, setLoading] = useState(false);
+  const [streaming, setStreaming] = useState(false);
+  const [streamingMessage, setStreamingMessage] = useState<string>("");
   const [listening, setListening] = useState(false);
   const [cart, setCart] = useState<Product[]>([]);
   const [receipt, setReceipt] = useState<DemoReceipt | null>(null);
+  const messageRef = useRef<string>("");
 
   const QUICK_INTENTS = [
     { label: "Haldi Outfit + Jewelry", q: "haldi mustard kurta set and chandbali earrings", max: "3000" },
@@ -131,11 +138,54 @@ export default function StorefrontCopilot({
     utmPersonaId?: number
   ) {
     setLoading(true);
+    setStreaming(true);
+    setStreamingMessage("");
+    messageRef.current = "";
     try {
-      const res = await api.copilotRecommend(q, maxBudget, utmPersonaId);
-      setCopilotRes(res);
+      // Try streaming first
+      const stream = api.copilotRecommendStream(q, maxBudget, utmPersonaId);
+      let dataReceived = false;
+      for await (const event of stream) {
+        if (event.type === "data") {
+          dataReceived = true;
+          setCopilotRes({
+            query: event.query || q,
+            detected_persona: event.detected_persona || null,
+            soft_memberships: event.soft_memberships || [],
+            bundle_products: event.bundle_products || [],
+            bundle_total_inr: event.bundle_total_inr || 0,
+            copilot_message: "",
+            is_demand_gap: event.is_demand_gap || false,
+            evidence: event.evidence || [],
+          });
+        } else if (event.type === "message_chunk" && event.content) {
+          messageRef.current += event.content;
+          setStreamingMessage(messageRef.current);
+        } else if (event.type === "done") {
+          // Finalize the copilot response with the streamed message
+          setCopilotRes((prev) =>
+            prev
+              ? { ...prev, copilot_message: messageRef.current.trim() }
+              : null
+          );
+        }
+      }
+      // If streaming didn't work (no data event), fall back to non-streaming
+      if (!dataReceived) {
+        const res = await api.copilotRecommend(q, maxBudget, utmPersonaId);
+        setCopilotRes(res);
+      }
+    } catch (error) {
+      // Fallback to non-streaming on any error
+      try {
+        const res = await api.copilotRecommend(q, maxBudget, utmPersonaId);
+        setCopilotRes(res);
+      } catch {
+        setCopilotRes(null);
+      }
     } finally {
       setLoading(false);
+      setStreaming(false);
     }
   }
 
@@ -309,7 +359,16 @@ export default function StorefrontCopilot({
                   disabled={loading}
                   className="flex-1 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-60"
                 >
-                  {loading ? "Matching..." : "Build Bundle"}
+                  {streaming ? (
+                    <>
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                      Streaming...
+                    </>
+                  ) : loading ? (
+                    "Matching..."
+                  ) : (
+                    "Build Bundle"
+                  )}
                 </button>
               </div>
             </form>
@@ -333,7 +392,14 @@ export default function StorefrontCopilot({
                 )}
 
                 <p className="text-xs leading-relaxed text-slate-700">
-                  {copilotRes.copilot_message}
+                  {streaming ? (
+                    <>
+                      {streamingMessage}
+                      <span className="inline-block w-4 animate-pulse text-indigo-600">▌</span>
+                    </>
+                  ) : (
+                    copilotRes.copilot_message
+                  )}
                 </p>
 
                 <div className="space-y-2">
@@ -363,6 +429,36 @@ export default function StorefrontCopilot({
                     <ShoppingCart className="h-4 w-4" />
                     Add Curated Bundle (₹{copilotRes.bundle_total_inr})
                   </button>
+                )}
+
+                {/* Why this match — Evidence snippets */}
+                {(copilotRes.evidence?.length ?? 0) > 0 && (
+                  <div className="mt-4 space-y-2 rounded-xl border border-amber-200 bg-amber-50/50 p-3">
+                    <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase text-amber-700">
+                      <Tag className="h-3.5 w-3.5" />
+                      Why this match — grounded in catalog data
+                    </div>
+                    <div className="space-y-1.5">
+                      {copilotRes.evidence.map((evi, idx) => (
+                        <div
+                          key={idx}
+                          className="flex items-start gap-2 text-xs text-slate-700 bg-white p-2 rounded-lg ring-1 ring-slate-200"
+                        >
+                          <span className={`shrink-0 px-1.5 py-0.5 rounded text-[10px] font-medium ${
+                            evi.source === "catalog"
+                              ? "bg-emerald-100 text-emerald-800"
+                              : "bg-pink-100 text-pink-800"
+                          }`}>
+                            {evi.source === "catalog" ? "Catalog" : "Review (sample)"}
+                          </span>
+                          <span className="flex-1 leading-relaxed">
+                            {evi.sku && <code className="font-mono text-indigo-700 mr-1">{evi.sku}</code>}
+                            {evi.text}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
                 )}
               </div>
             )}

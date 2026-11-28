@@ -92,6 +92,6 @@ npm --prefix frontend run build
 
 ---
 
-## Deployment Notes (Render + Vercel)
-- **Backend (Render)**: Blueprint in [render.yaml](render.yaml) (`python-3.12.8`, `NUMBA_CACHE_DIR=/tmp/numba_cache`, `CORS_ORIGINS`, `CORS_ORIGIN_REGEX=https://.*\.vercel\.app`).
-- **Frontend (Vercel)**: Set Root Directory to `frontend` and configure `NEXT_PUBLIC_API_URL` to your Render backend URL (no trailing slash) **before** building.
+## Deployment Notes (Vercel Standalone or Render + Vercel)
+- **Single-Click Vercel (Recommended for Fast Deploy)**: Import this repo on Vercel, set **Root Directory** to `frontend`, and click **Deploy**. Built-in Next.js App Router API routes ([frontend/src/app/api/[...slug]/route.ts](frontend/src/app/api/%5B...slug%5D/route.ts)) serve precomputed UMAP + KMeans + GMM snapshots, soft membership scoring, top sales areas, and SSE copilot streaming directly on Vercel with zero external server setup (optionally set `GEMINI_API_KEY` in Vercel Environment Variables).
+- **Full Python Backend (Render + Vercel)**: Blueprint in [render.yaml](render.yaml) (`python-3.12.8`, `NUMBA_CACHE_DIR=/tmp/numba_cache`, `CORS_ORIGINS`, `CORS_ORIGIN_REGEX=https://.*\.vercel\.app`). To route Vercel to Render instead of Next.js serverless routes, set `NEXT_PUBLIC_API_URL` to your Render backend URL (no trailing slash) **before** building.
