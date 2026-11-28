@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from collections import Counter
-from concurrent.futures import ThreadPoolExecutor
 import csv
 import io
 import json
@@ -15,11 +14,13 @@ from .clustering import PersonaClusterer
 from .config import settings
 from .copilot import StorefrontCopilot, product_to_text
 from .embeddings import EmbeddingEngine
-from .namer import ClusterNamer, extract_top_keywords
+from .geo import compute_area_opportunities
+from .namer import ClusterNamer, extract_top_keywords, synthesize_custom_domain
 from .schemas import (
     ClassifyVisitorResponse,
     CopilotResponse,
     DemandGapItem,
+    DomainInfo,
     KSearchResult,
     MembershipScore,
     PersonaCluster,
@@ -56,13 +57,15 @@ def parse_uploaded_signals(content: bytes, filename: str) -> list[ShopperSignal]
         if not text:
             continue
         source = row.get("source", "search_query").strip().lower()
-        if source not in ("search_query", "review", "cart_exit"):
+        if source not in ("search_query", "review", "cart_exit", "instagram_dm", "whatsapp_inquiry"):
             source = "search_query"
         signals.append(
             ShopperSignal(
                 id=row.get("id") or f"UP-{idx:03d}",
                 source=source,
                 category=row.get("category") or "General",
+                sub_niche=row.get("sub_niche") or "General",
+                region=row.get("region") or "Mumbai & Coastal West",
                 price_bucket=row.get("price_bucket") or "unspecified",
                 text=text,
             )
@@ -100,8 +103,10 @@ class CartPulsePipeline:
 
     def __init__(self, data_dir: Optional[Path] = None) -> None:
         self.data_dir = data_dir or settings.data_dir
-        self.products: list[Product] = load_json_catalog(self.data_dir)
-        self.signals: list[ShopperSignal] = load_json_signals(self.data_dir)
+        self.base_products: list[Product] = load_json_catalog(self.data_dir)
+        self.base_signals: list[ShopperSignal] = load_json_signals(self.data_dir)
+        self.products: list[Product] = list(self.base_products)
+        self.signals: list[ShopperSignal] = list(self.base_signals)
 
         self._embedder: Optional[EmbeddingEngine] = None
         self._clusterer: Optional[PersonaClusterer] = None
@@ -111,6 +116,100 @@ class CartPulsePipeline:
         self._persona_map: dict[int, PersonaCluster] = {}
         self._last_discovery: Optional[PersonaDiscoveryResponse] = None
         self.active_preset: str = "d2c_curated"
+        self.active_domain: str = "All"
+        self.active_sub_niche: str = "All"
+        self.active_custom_prompt: str = ""
+
+    def get_domains(self) -> list[DomainInfo]:
+        """List available seller domains, sub-niches, SKU counts, and signal counts."""
+        domains: dict[str, dict[str, object]] = {}
+        for prod in self.base_products:
+            entry = domains.setdefault(prod.category, {"sub_niches": set(), "skus": 0, "signals": 0})
+            entry["skus"] = int(entry["skus"]) + 1
+            if prod.sub_niche:
+                entry["sub_niches"].add(prod.sub_niche)  # type: ignore[union-attr]
+        for sig in self.base_signals:
+            entry = domains.setdefault(sig.category, {"sub_niches": set(), "skus": 0, "signals": 0})
+            entry["signals"] = int(entry["signals"]) + 1
+            if sig.sub_niche and sig.sub_niche != "General":
+                entry["sub_niches"].add(sig.sub_niche)  # type: ignore[union-attr]
+        return [
+            DomainInfo(
+                domain=name,
+                sub_niches=sorted(meta["sub_niches"]),  # type: ignore[arg-type]
+                sku_count=int(meta["skus"]),
+                signal_count=int(meta["signals"]),
+            )
+            for name, meta in domains.items()
+        ]
+
+    def discover_domain(
+        self,
+        domain: str = "All",
+        sub_niche: str = "All",
+        custom_domain_prompt: str = "",
+        cluster_dim: int = 8,
+        k_min: int = 3,
+        k_max: int = 8,
+        use_gemini: bool = True,
+    ) -> PersonaDiscoveryResponse:
+        """Discover buyer personas & top sales areas for a specific seller domain or custom niche."""
+        custom_clean = custom_domain_prompt.strip()
+        if custom_clean:
+            prods, sigs = synthesize_custom_domain(custom_clean, use_gemini=use_gemini)
+            self.products = prods
+            self.signals = sigs
+            self.active_domain = custom_clean[:40]
+            self.active_sub_niche = "Custom Niche"
+            self.active_custom_prompt = custom_clean
+            return self.discover_personas(
+                cluster_dim=min(cluster_dim, 6),
+                k_min=2,
+                k_max=3,
+                use_gemini=use_gemini,
+            )
+
+        self.active_custom_prompt = ""
+        if domain == "All" or not domain:
+            self.products = list(self.base_products)
+            self.signals = list(self.base_signals)
+            self.active_domain = "All"
+            self.active_sub_niche = "All"
+            return self.discover_personas(
+                cluster_dim=cluster_dim,
+                k_min=k_min,
+                k_max=k_max,
+                use_gemini=use_gemini,
+            )
+
+        dom_products = [p for p in self.base_products if p.category.lower() == domain.lower()]
+        dom_signals = [s for s in self.base_signals if s.category.lower() == domain.lower()]
+        if not dom_signals:
+            dom_products = list(self.base_products)
+            dom_signals = list(self.base_signals)
+
+        eff_k_min, eff_k_max = k_min, min(k_max, max(3, len(dom_signals) // 4))
+        self.active_domain = domain
+        self.active_sub_niche = "All"
+
+        if sub_niche and sub_niche != "All":
+            sub_sigs = [s for s in dom_signals if s.sub_niche.lower() == sub_niche.lower()]
+            sub_prods = [p for p in dom_products if p.sub_niche.lower() == sub_niche.lower()]
+            if len(sub_sigs) >= 6:
+                dom_signals = sub_sigs
+                if sub_prods:
+                    dom_products = sub_prods
+                eff_k_min, eff_k_max = 2, 3
+                self.active_sub_niche = sub_niche
+
+        self.products = dom_products
+        self.signals = dom_signals
+        return self.discover_personas(
+            cluster_dim=min(cluster_dim, max(2, len(dom_signals) - 2)),
+            k_min=eff_k_min,
+            k_max=eff_k_max,
+            use_gemini=use_gemini,
+        )
 
     def load_preset(self, preset: str, use_gemini: bool = True) -> PersonaDiscoveryResponse:
         """Switch between curated D2C demo data and real public Amazon e-commerce datasets."""
@@ -120,10 +219,18 @@ class CartPulsePipeline:
             self.products = [Product.model_validate(item) for item in json.loads(cat_path.read_text(encoding="utf-8"))]
             self.signals = parse_uploaded_signals(sig_path.read_bytes(), sig_path.name)
             self.active_preset = "amazon_public"
+            self.active_domain = "Amazon Public Retail"
+            self.active_sub_niche = "All"
+            self.active_custom_prompt = ""
         else:
-            self.products = load_json_catalog(self.data_dir)
-            self.signals = load_json_signals(self.data_dir)
+            self.base_products = load_json_catalog(self.data_dir)
+            self.base_signals = load_json_signals(self.data_dir)
+            self.products = list(self.base_products)
+            self.signals = list(self.base_signals)
             self.active_preset = "d2c_curated"
+            self.active_domain = "All"
+            self.active_sub_niche = "All"
+            self.active_custom_prompt = ""
         return self.discover_personas(use_gemini=use_gemini)
 
     def discover_personas(
@@ -177,29 +284,10 @@ class CartPulsePipeline:
             recommended_skus = [self.products[i] for i in top_prod_idx]
             cluster_inputs.append((cid, idxs, cluster_signals, cluster_texts, top_keywords, recommended_skus))
 
-        if namer.use_gemini and len(cluster_inputs) > 1:
-            with ThreadPoolExecutor(max_workers=min(6, len(cluster_inputs))) as pool:
-                profiles = list(
-                    pool.map(
-                        lambda item: namer.name_cluster(
-                            cluster_id=item[0],
-                            cluster_signals=item[2],
-                            top_keywords=item[4],
-                            candidate_products=item[5],
-                        ),
-                        cluster_inputs,
-                    )
-                )
-        else:
-            profiles = [
-                namer.name_cluster(
-                    cluster_id=item[0],
-                    cluster_signals=item[2],
-                    top_keywords=item[4],
-                    candidate_products=item[5],
-                )
-                for item in cluster_inputs
-            ]
+        profile_map = namer.name_all_clusters(
+            [(item[0], item[2], item[4], item[5]) for item in cluster_inputs]
+        )
+        profiles = [profile_map[item[0]] for item in cluster_inputs]
 
         for (cid, idxs, cluster_signals, cluster_texts, top_keywords, recommended_skus), profile in zip(
             cluster_inputs, profiles
@@ -236,6 +324,8 @@ class CartPulsePipeline:
                     id=sig.id,
                     source=sig.source,
                     category=sig.category,
+                    sub_niche=sig.sub_niche,
+                    region=sig.region,
                     price_bucket=sig.price_bucket,
                     text=sig.text,
                     umap_x=round(float(clustering.coords_2d[idx, 0]), 4),
@@ -245,8 +335,15 @@ class CartPulsePipeline:
                 )
             )
 
-        # Detect demand gaps (high-intent queries/cart exits with weak catalog match)
+        # Detect demand gaps & rank top Indian sales areas
         demand_gaps = self._detect_demand_gaps(signal_embeddings, product_embeddings)
+        top_sales_areas, geo_exclusions = compute_area_opportunities(
+            signals=self.signals,
+            hard_labels=[int(x) for x in clustering.hard_labels],
+            persona_names=persona_names,
+            domain=self.active_domain,
+            custom_prompt=self.active_custom_prompt,
+        )
 
         self._embedder = embedder
         self._clusterer = clusterer
@@ -255,6 +352,8 @@ class CartPulsePipeline:
         self._persona_map = {p.cluster_id: p for p in personas}
 
         result = PersonaDiscoveryResponse(
+            active_domain=self.active_domain,
+            active_sub_niche=self.active_sub_niche,
             embedding_backend=embedder.backend_name,
             naming_backend=namer.backend_name,
             total_signals=total_signals,
@@ -266,6 +365,8 @@ class CartPulsePipeline:
             personas=sorted(personas, key=lambda p: p.signal_count, reverse=True),
             points=points,
             demand_gaps=demand_gaps,
+            top_sales_areas=top_sales_areas,
+            geo_exclusions=geo_exclusions,
         )
         self._last_discovery = result
         return result
@@ -285,7 +386,10 @@ class CartPulsePipeline:
                 continue
             score = float(max_sims[idx])
             lower = sig.text.lower()
-            explicit_gap = "out of stock" in lower or "tinted mineral" in lower or "size uk 12" in lower
+            explicit_gap = any(
+                phrase in lower
+                for phrase in ("out of stock", "3xl", "custom engraved", "corporate", "minimum quantity")
+            )
             if score < 0.22 or explicit_gap:
                 reason = (
                     "Explicit out-of-stock or missing variant demand mentioned by shopper."

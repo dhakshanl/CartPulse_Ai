@@ -12,6 +12,8 @@ from .schemas import (
     ClassifyVisitorResponse,
     CopilotRequest,
     CopilotResponse,
+    DomainDiscoveryRequest,
+    DomainInfo,
     PersonaDiscoveryRequest,
     PersonaDiscoveryResponse,
     Product,
@@ -47,6 +49,24 @@ def health() -> dict[str, object]:
 @app.get("/api/catalog", response_model=list[Product])
 def get_catalog() -> list[Product]:
     return pipeline.products
+
+
+@app.get("/api/domains", response_model=list[DomainInfo])
+def get_domains() -> list[DomainInfo]:
+    return pipeline.get_domains()
+
+
+@app.post("/api/personas/discover-domain", response_model=PersonaDiscoveryResponse)
+def discover_domain(req: DomainDiscoveryRequest) -> PersonaDiscoveryResponse:
+    return pipeline.discover_domain(
+        domain=req.domain,
+        sub_niche=req.sub_niche,
+        custom_domain_prompt=req.custom_domain_prompt,
+        cluster_dim=req.cluster_dim,
+        k_min=req.k_min,
+        k_max=req.k_max,
+        use_gemini=req.use_gemini,
+    )
 
 
 @app.get("/api/personas", response_model=PersonaDiscoveryResponse)

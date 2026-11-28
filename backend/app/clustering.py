@@ -47,7 +47,7 @@ class PersonaClusterer:
         if n_samples < 6:
             raise ValueError(f"Need at least 6 shopper signals for UMAP+clustering; got {n_samples}.")
 
-        n_neighbors = max(3, min(12, n_samples - 1))
+        n_neighbors = max(2, min(12, n_samples - 1))
         target_dim = max(2, min(self.cluster_dim, 10, n_samples - 2))
 
         # 1. Reduce high-dimensional embeddings to 5-10D for crisp clustering
@@ -74,9 +74,9 @@ class PersonaClusterer:
         )
         coords_2d = self._viz_umap.fit_transform(embeddings)
 
-        # 3. Try K from 3 to 8 (bounded by sample count) and pick the highest silhouette score
+        # 3. Try K from k_min to k_max (bounded by sample count) and pick the highest silhouette score
         valid_k_min = min(self.k_min, max(2, n_samples - 2))
-        valid_k_max = min(self.k_max, n_samples - 1)
+        valid_k_max = max(valid_k_min, min(self.k_max, n_samples - 1))
         k_diagnostics: list[tuple[int, float]] = []
 
         best_k = valid_k_min
