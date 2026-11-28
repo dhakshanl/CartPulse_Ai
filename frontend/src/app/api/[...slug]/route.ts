@@ -10,6 +10,8 @@ import {
   getPersonas,
   parseUploadedSignals,
 } from "@/lib/serverPipeline";
+import { ResearchError, liveResearchAvailable, runResearch } from "@/lib/research/pipeline";
+import { checkRateLimit, clientKey } from "@/lib/research/rateLimit";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -61,6 +63,10 @@ export async function GET(
       active_preset: ctx.preset,
       cache_warmed: true,
     });
+  }
+
+  if (path === "research/status") {
+    return NextResponse.json({ live: liveResearchAvailable() });
   }
 
   if (path === "catalog") {
@@ -129,6 +135,26 @@ export async function POST(
       return NextResponse.json(
         { detail: err instanceof Error ? err.message : "Failed to parse uploaded dataset." },
         { status: 400 }
+      );
+    }
+  }
+
+  if (path === "research") {
+    const limit = checkRateLimit(clientKey(req.headers));
+    if (!limit.ok) {
+      return NextResponse.json(
+        { detail: `Too many research runs. Try again in ${Math.ceil(limit.retryAfterSec / 60)} min.` },
+        { status: 429, headers: { "Retry-After": String(limit.retryAfterSec) } }
+      );
+    }
+    const body = (await req.json().catch(() => ({}))) as { query?: string };
+    try {
+      return NextResponse.json(await runResearch(body.query ?? ""));
+    } catch (err) {
+      const status = err instanceof ResearchError ? err.status : 500;
+      return NextResponse.json(
+        { detail: err instanceof Error ? err.message : "Research failed." },
+        { status }
       );
     }
   }
