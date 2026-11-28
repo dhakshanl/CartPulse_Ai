@@ -32,7 +32,9 @@ export function fallbackCopy(product: string, b: ClusterBrief, idx: number): Per
   const name = phrase ? `${titleCase(phrase)} Seekers` : `${titleCase(k1)} & ${titleCase(k2)} Seekers`;
   return {
     persona_name: b.keywords.length ? name : `${titleCase(product)} Shoppers ${idx + 1}`,
-    tagline: `People researching ${product} who keep raising ${b.keywords.slice(0, 3).join(", ") || "quality"}.`,
+    tagline: b.keywords.length
+      ? `Their posts keep coming back to ${b.keywords.slice(0, 3).join(", ")}.`
+      : `A smaller group of ${product} shoppers with mixed questions.`,
     pain_points: b.samples.slice(0, 3).map((s) => (s.length > 110 ? `${s.slice(0, 107)}…` : s)),
     buying_triggers: [`Clear proof on ${k1}`, `Honest comparison on ${k2}`, "Transparent price and returns"],
     ad_kit: {
