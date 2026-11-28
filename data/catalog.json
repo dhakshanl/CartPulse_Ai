@@ -1,0 +1,182 @@
+[
+  {
+    "sku": "SKN-101",
+    "name": "CicaCalm Barrier Repair Gel Cleanser",
+    "category": "Skincare",
+    "price_inr": 449,
+    "stock": 85,
+    "rating": 4.7,
+    "tags": ["sensitive-skin", "fragrance-free", "gentle", "student-budget", "daily-cleanser"],
+    "highlights": "pH 5.5 amino-acid cleanser with Centella Asiatica; zero fragrance, zero sulfates."
+  },
+  {
+    "sku": "SKN-102",
+    "name": "ClearDrop 2% Salicylic + Zinc Acne Serum",
+    "category": "Skincare",
+    "price_inr": 549,
+    "stock": 62,
+    "rating": 4.6,
+    "tags": ["acne-prone", "oily-skin", "student-budget", "non-comedogenic", "breakout-control"],
+    "highlights": "Unclogs pores and calms active breakouts without drying peeling."
+  },
+  {
+    "sku": "SKN-103",
+    "name": "HydraCloud 5% Niacinamide Matte Moisturizer",
+    "category": "Skincare",
+    "price_inr": 499,
+    "stock": 94,
+    "rating": 4.8,
+    "tags": ["oil-control", "acne-safe", "humid-weather", "student-budget", "lightweight"],
+    "highlights": "Featherlight water-gel moisturizer that keeps T-zone shine away for 10 hours."
+  },
+  {
+    "sku": "SKN-104",
+    "name": "LumiGlow 15% Vitamin C + Ferulic Radiance Drops",
+    "category": "Skincare",
+    "price_inr": 1199,
+    "stock": 40,
+    "rating": 4.8,
+    "tags": ["bridal-glow", "brightening", "dark-spots", "gift-worthy", "premium"],
+    "highlights": "Stabilized L-ascorbic acid serum for glass-skin radiance and hyperpigmentation."
+  },
+  {
+    "sku": "SKN-105",
+    "name": "Saffron & Peptide Festive Glow Gift Box",
+    "category": "Skincare",
+    "price_inr": 1899,
+    "stock": 28,
+    "rating": 4.9,
+    "tags": ["gift-box", "bridal-glow", "luxury-packaging", "festival-gift", "premium"],
+    "highlights": "3-piece ribbon-wrapped radiance ritual (Serum + Mist + Night Cream) with gift card."
+  },
+  {
+    "sku": "SKN-106",
+    "name": "OatMilk Ceramide Soothing Barrier Cream",
+    "category": "Skincare",
+    "price_inr": 699,
+    "stock": 54,
+    "rating": 4.8,
+    "tags": ["sensitive-skin", "eczema-safe", "fragrance-free", "redness-relief", "ceramides"],
+    "highlights": "Colloidal oat + 5 essential ceramides to calm stinging, redness, and compromised skin."
+  },
+  {
+    "sku": "SKN-107",
+    "name": "DewShield Invisible Gel Sunscreen SPF 50 PA++++",
+    "category": "Skincare",
+    "price_inr": 599,
+    "stock": 110,
+    "rating": 4.7,
+    "tags": ["no-white-cast", "humid-weather", "acne-safe", "student-budget", "daily-spf"],
+    "highlights": "Zero white cast, zero grease, non-stinging formula built for Indian summers."
+  },
+  {
+    "sku": "SKN-108",
+    "name": "RoseQuartz Gua Sha & Glow Elixir Duo",
+    "category": "Skincare",
+    "price_inr": 1499,
+    "stock": 19,
+    "rating": 4.7,
+    "tags": ["gift-box", "bridal-glow", "self-care", "premium", "sculpting"],
+    "highlights": "Hand-carved rose quartz tool paired with botanical squalane glow oil."
+  },
+  {
+    "sku": "RUN-201",
+    "name": "AeroStride Cushion Knit Running Shoes",
+    "category": "Fitness & Running",
+    "price_inr": 3299,
+    "stock": 35,
+    "rating": 4.7,
+    "tags": ["flat-feet", "arch-support", "marathon-training", "breathable", "shock-absorption"],
+    "highlights": "Dual-density EVA arch support engineered for flat feet and daily 5K–10K road runs."
+  },
+  {
+    "sku": "RUN-202",
+    "name": "GripLock Monsoon Trail Runners",
+    "category": "Fitness & Running",
+    "price_inr": 3899,
+    "stock": 22,
+    "rating": 4.6,
+    "tags": ["waterproof", "trail-running", "monsoon-grip", "flat-feet", "under-4k"],
+    "highlights": "Water-repellent mesh upper with 5mm Vibram-style lugs for wet pavement and trails."
+  },
+  {
+    "sku": "RUN-203",
+    "name": "DryFit Reflective Run Tee + Anti-Chafe Shorts",
+    "category": "Fitness & Running",
+    "price_inr": 1399,
+    "stock": 75,
+    "rating": 4.5,
+    "tags": ["sweat-wicking", "morning-run", "reflective", "humid-weather", "bundle"],
+    "highlights": "Laser-perforated cooling fabric with zip phone pocket that never bounces."
+  },
+  {
+    "sku": "RUN-204",
+    "name": "FlexCore 6mm Non-Slip Cork Yoga & Mobility Mat",
+    "category": "Fitness & Running",
+    "price_inr": 1799,
+    "stock": 44,
+    "rating": 4.8,
+    "tags": ["home-workout", "joint-cushion", "sweat-grip", "eco-friendly", "recovery"],
+    "highlights": "Antimicrobial natural cork surface that grips harder as you sweat."
+  },
+  {
+    "sku": "RUN-205",
+    "name": "PulseRecover Deep-Tissue Mini Massage Gun",
+    "category": "Fitness & Running",
+    "price_inr": 2699,
+    "stock": 31,
+    "rating": 4.7,
+    "tags": ["recovery", "gift-worthy", "runner-recovery", "quiet-motor", "usb-c"],
+    "highlights": "45dB brushless motor, 4 attachments, 6-hour USB-C battery for sore calves & back."
+  },
+  {
+    "sku": "RUN-206",
+    "name": "HydroFreeze Insulated 750ml Chug Flask",
+    "category": "Fitness & Running",
+    "price_inr": 799,
+    "stock": 95,
+    "rating": 4.8,
+    "tags": ["gym-essential", "cold-24h", "leakproof", "commute", "under-1k"],
+    "highlights": "Triple-wall stainless steel keeps electrolyte water icy cold for 24 hours."
+  },
+  {
+    "sku": "TRV-301",
+    "name": "NomadPack 28L Weatherproof Tech Backpack",
+    "category": "Everyday Carry",
+    "price_inr": 3499,
+    "stock": 29,
+    "rating": 4.8,
+    "tags": ["remote-work", "laptop-16inch", "waterproof", "flight-cabin", "ergonomic"],
+    "highlights": "Suspended 16-inch laptop sleeve, luggage pass-through, seam-sealed zippers for rain."
+  },
+  {
+    "sku": "TRV-302",
+    "name": "VoltSnap 65W GaN 3-Port Travel Charger",
+    "category": "Everyday Carry",
+    "price_inr": 2199,
+    "stock": 52,
+    "rating": 4.9,
+    "tags": ["remote-work", "fast-charge", "compact", "macbook-usb-c", "travel-tech"],
+    "highlights": "Charges MacBook + phone + earbuds simultaneously at pocket size."
+  },
+  {
+    "sku": "TRV-303",
+    "name": "TidyPod Magnetic Cable & SSD Tech Pouch",
+    "category": "Everyday Carry",
+    "price_inr": 999,
+    "stock": 68,
+    "rating": 4.6,
+    "tags": ["remote-work", "gift-worthy", "desk-setup", "organized", "under-1k"],
+    "highlights": "Origami accordion pockets keep chargers, dongles, and pens tangle-free."
+  },
+  {
+    "sku": "TRV-304",
+    "name": "CloudRest Memory Foam Travel Neck Pillow + Mask",
+    "category": "Everyday Carry",
+    "price_inr": 1299,
+    "stock": 47,
+    "rating": 4.7,
+    "tags": ["flight-travel", "gift-box", "ergonomic", "compact-roll", "washable"],
+    "highlights": "360-degree chin support with blackout silk-feel sleep mask in a compression pouch."
+  }
+]
