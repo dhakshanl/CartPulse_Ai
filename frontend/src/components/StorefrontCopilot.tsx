@@ -130,6 +130,23 @@ export default function StorefrontCopilot({
     rec.start();
   }
 
+  // A connected store replaces the sample catalog: drop sample-store defaults and the old cart.
+  useEffect(() => {
+    if (!storeName) return;
+    setQuery("");
+    setBudget("");
+    setCopilotRes(null);
+    setAskedQuery(null);
+    setCart([]);
+    setReceipt(null);
+    setSelectedCategory("All");
+  }, [storeName]);
+
+  // Quick picks come from the connected store's own categories.
+  const quickIntents = importedCatalog
+    ? productCategories.slice(0, 4).map((c) => ({ label: c, q: c, max: "" }))
+    : QUICK_INTENTS;
+
   // After a research run, start the copilot from the researched product.
   useEffect(() => {
     if (!researchQuery || activeAdPersona) return;
@@ -310,7 +327,12 @@ export default function StorefrontCopilot({
               <div className="leading-tight">
                 <div className="text-sm font-semibold text-fog-50">Shopping copilot</div>
                 <div className="text-[11px] text-fog-500">
-                  Grounded in live stock · personas from {research ? "your research" : "sample data"}
+                  Grounded in live stock ·{" "}
+                  {research
+                    ? "personas from your research"
+                    : importedCatalog
+                      ? "run Research on your store's products to add personas"
+                      : "personas from sample data"}
                 </div>
               </div>
             </div>
@@ -418,7 +440,7 @@ export default function StorefrontCopilot({
 
             <div className="border-t border-white/[0.05] p-3">
               <div className="mb-2 flex gap-1.5 overflow-x-auto">
-                {QUICK_INTENTS.map((item) => (
+                {quickIntents.map((item) => (
                   <button
                     key={item.label}
                     type="button"
@@ -426,7 +448,7 @@ export default function StorefrontCopilot({
                     onClick={() => {
                       setQuery(item.q);
                       setBudget(item.max);
-                      runCopilot(item.q, Number(item.max), utmPersonaId ?? activeAdPersona?.cluster_id);
+                      runCopilot(item.q, item.max ? Number(item.max) : undefined, utmPersonaId ?? activeAdPersona?.cluster_id);
                     }}
                     className="shrink-0 rounded-full border border-white/[0.07] px-2.5 py-1 text-[11px] text-fog-400 transition hover:border-white/20 hover:text-fog-50 disabled:opacity-40"
                   >
