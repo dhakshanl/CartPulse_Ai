@@ -249,7 +249,10 @@ class CartPulsePipeline:
         signal_texts = [s.text for s in self.signals]
         embedder = EmbeddingEngine(use_gemini=use_gemini)
         signal_embeddings = embedder.fit_transform_documents(signal_texts)
+        prev_backend = embedder.backend_name
         product_embeddings = embedder.transform_texts([product_to_text(p) for p in self.products], task_type="CLUSTERING")
+        if embedder.backend_name != prev_backend:
+            signal_embeddings = embedder.fit_transform_documents(signal_texts)
 
         clusterer = PersonaClusterer(cluster_dim=cluster_dim, k_min=k_min, k_max=k_max)
         clustering = clusterer.fit_predict(signal_embeddings)
@@ -410,12 +413,24 @@ class CartPulsePipeline:
 
     def get_or_discover(self) -> PersonaDiscoveryResponse:
         if self._last_discovery is None:
+            cache_path = self.data_dir / "precomputed_personas.json"
+            if cache_path.exists():
+                cached = PersonaDiscoveryResponse.model_validate_json(cache_path.read_text(encoding="utf-8"))
+                self._last_discovery = cached
+                self._persona_names = {p.cluster_id: p.persona_name for p in cached.personas}
+                self._persona_map = {p.cluster_id: p for p in cached.personas}
+                return cached
             return self.discover_personas()
         return self._last_discovery
+
+    def _ensure_fitted(self) -> None:
+        if self._embedder is None or self._clusterer is None or self._copilot is None:
+            self.discover_personas(use_gemini=self._use_gemini)
 
     def classify_visitor(self, query: str, budget_max_inr: Optional[int] = None) -> ClassifyVisitorResponse:
         """Project a live visitor query through fitted UMAP + GMM for soft persona membership."""
         self.get_or_discover()
+        self._ensure_fitted()
         assert self._embedder is not None and self._clusterer is not None and self._copilot is not None
 
         q_vec = self._embedder.transform_texts([query], task_type="CLUSTERING")[0]
@@ -453,6 +468,7 @@ class CartPulsePipeline:
     ) -> CopilotResponse:
         """Recommend grounded bundle products with optional UTM persona context."""
         self.get_or_discover()
+        self._ensure_fitted()
         assert self._embedder is not None and self._clusterer is not None and self._copilot is not None
 
         q_vec = self._embedder.transform_texts([query], task_type="CLUSTERING")[0]
