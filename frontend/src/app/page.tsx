@@ -416,7 +416,9 @@ export default function HomePage() {
   const activeIdx = STAGES.findIndex((s) => s.id === tab);
 
   // Guided demo: research → personas → places → pitch → simulated ad click → purchase.
-  const demoQuery = shopify ? (shopify.products[0]?.category ?? "t-shirt").toLowerCase() : "gel sunscreen";
+  // The sample posts only cover the sample categories, so use the store's products only with live research.
+  const demoQuery =
+    shopify && researchLive ? (shopify.products[0]?.category ?? "t-shirt").toLowerCase() : "gel sunscreen";
   const topPersona = data ? [...data.personas].sort((a, b) => b.signal_count - a.signal_count)[0] : undefined;
   const tourSteps: TourStep[] = [
     {
