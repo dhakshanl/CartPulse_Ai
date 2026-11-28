@@ -21,6 +21,13 @@ interface Props {
 
 export default function MarketingHub({ data, onSimulateAdClick }: Props) {
   const [copiedId, setCopiedId] = useState<number | null>(null);
+  const [copiedSnippet, setCopiedSnippet] = useState<string | null>(null);
+
+  function copyText(key: string, text: string) {
+    navigator.clipboard.writeText(text);
+    setCopiedSnippet(key);
+    setTimeout(() => setCopiedSnippet(null), 1500);
+  }
 
   function copyAdKit(p: PersonaCluster) {
     const text = [
@@ -156,18 +163,40 @@ export default function MarketingHub({ data, onSimulateAdClick }: Props) {
 
                 <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                   <div className="rounded-xl border border-pink-200 bg-pink-50/70 p-3">
-                    <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase text-pink-700">
-                      <Instagram className="h-3.5 w-3.5" />
-                      Instagram Reel Hook
+                    <div className="flex items-center justify-between gap-1 text-[11px] font-bold uppercase text-pink-700">
+                      <span className="flex items-center gap-1.5">
+                        <Instagram className="h-3.5 w-3.5" />
+                        Instagram Reel Hook
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          copyText(`ig-${persona.cluster_id}`, persona.ad_kit.instagram_reel_hook)
+                        }
+                        className="rounded px-1.5 py-0.5 text-[10px] font-bold text-pink-700 hover:bg-pink-100"
+                      >
+                        {copiedSnippet === `ig-${persona.cluster_id}` ? "Copied" : "Copy"}
+                      </button>
                     </div>
                     <p className="mt-1 text-xs leading-relaxed text-pink-950">
                       {persona.ad_kit.instagram_reel_hook}
                     </p>
                   </div>
                   <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-3">
-                    <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase text-emerald-700">
-                      <MessageCircle className="h-3.5 w-3.5" />
-                      WhatsApp Cart / DM Follow-Up
+                    <div className="flex items-center justify-between gap-1 text-[11px] font-bold uppercase text-emerald-700">
+                      <span className="flex items-center gap-1.5">
+                        <MessageCircle className="h-3.5 w-3.5" />
+                        WhatsApp Cart / DM Follow-Up
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          copyText(`wa-${persona.cluster_id}`, persona.ad_kit.whatsapp_recovery_msg)
+                        }
+                        className="rounded px-1.5 py-0.5 text-[10px] font-bold text-emerald-700 hover:bg-emerald-100"
+                      >
+                        {copiedSnippet === `wa-${persona.cluster_id}` ? "Copied" : "Copy"}
+                      </button>
                     </div>
                     <p className="mt-1 text-xs leading-relaxed text-emerald-950">
                       {persona.ad_kit.whatsapp_recovery_msg}
