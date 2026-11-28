@@ -165,6 +165,38 @@ export interface CopilotStreamEvent {
   content?: string;
 }
 
+/** Compact copy of researched personas, sent back so the server can score against them. */
+export interface ResearchSnapshot {
+  personas: {
+    cluster_id: number;
+    persona_name: string;
+    tagline: string;
+    top_keywords: string[];
+    pain_points: string[];
+    sample_signals: string[];
+    centroid_2d: [number, number];
+    ad_headline: string;
+  }[];
+  points: { text: string; umap_x: number; umap_y: number }[];
+}
+
+export function toResearchSnapshot(data: PersonaDiscoveryResponse | null): ResearchSnapshot | null {
+  if (!data?.research_meta) return null;
+  return {
+    personas: data.personas.map((p) => ({
+      cluster_id: p.cluster_id,
+      persona_name: p.persona_name,
+      tagline: p.tagline,
+      top_keywords: p.top_keywords,
+      pain_points: p.pain_points,
+      sample_signals: p.sample_signals.map((s) => s.slice(0, 300)),
+      centroid_2d: p.centroid_2d,
+      ad_headline: p.ad_kit.ad_headlines[0] ?? "",
+    })),
+    points: data.points.slice(0, 150).map((p) => ({ text: p.text.slice(0, 300), umap_x: p.umap_x, umap_y: p.umap_y })),
+  };
+}
+
 function getApiBase(): string {
   const configured = process.env.NEXT_PUBLIC_API_URL?.trim().replace(/\/+$/, "");
   if (configured) return configured;
@@ -177,11 +209,12 @@ function getApiBase(): string {
   return "";
 }
 
-async function requestJson<T>(path: string, init?: RequestInit): Promise<T> {
+async function requestJson<T>(path: string, init?: RequestInit, sameOrigin = false): Promise<T> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 75000);
   try {
-    const res = await fetch(`${getApiBase()}${path}`, {
+    // Research-aware calls must reach the built-in Next.js routes, not the optional FastAPI backend.
+    const res = await fetch(`${sameOrigin ? "" : getApiBase()}${path}`, {
       ...init,
       signal: controller.signal,
     });
@@ -259,40 +292,57 @@ export const api = {
     if (!res.ok) throw new Error(json.detail || `Research failed (${res.status})`);
     return json as PersonaDiscoveryResponse;
   },
-  classifyVisitor: (query: string, budgetMaxInr?: number) =>
-    requestJson<ClassifyVisitorResponse>("/api/personas/classify-visitor", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        query,
-        budget_max_inr: budgetMaxInr || null,
-      }),
-    }),
-  copilotRecommend: (query: string, budgetMaxInr?: number, utmPersonaId?: number) =>
-    requestJson<CopilotResponse>("/api/copilot/recommend", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        query,
-        budget_max_inr: budgetMaxInr || null,
-        utm_persona_id: utmPersonaId ?? null,
-      }),
-    }),
-  copilotRecommendStream: async function* (
+  classifyVisitor: (query: string, budgetMaxInr?: number, research?: ResearchSnapshot | null) =>
+    requestJson<ClassifyVisitorResponse>(
+      "/api/personas/classify-visitor",
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          query,
+          budget_max_inr: budgetMaxInr || null,
+          ...(research ? { research } : {}),
+        }),
+      },
+      Boolean(research)
+    ),
+  copilotRecommend: (
     query: string,
     budgetMaxInr?: number,
-    utmPersonaId?: number
-  ): AsyncGenerator<CopilotStreamEvent> {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 75000);
-    try {
-      const res = await fetch(`${getApiBase()}/api/copilot/recommend/stream`, {
+    utmPersonaId?: number,
+    research?: ResearchSnapshot | null
+  ) =>
+    requestJson<CopilotResponse>(
+      "/api/copilot/recommend",
+      {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           query,
           budget_max_inr: budgetMaxInr || null,
           utm_persona_id: utmPersonaId ?? null,
+          ...(research ? { research } : {}),
+        }),
+      },
+      Boolean(research)
+    ),
+  copilotRecommendStream: async function* (
+    query: string,
+    budgetMaxInr?: number,
+    utmPersonaId?: number,
+    research?: ResearchSnapshot | null
+  ): AsyncGenerator<CopilotStreamEvent> {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 75000);
+    try {
+      const res = await fetch(`${research ? "" : getApiBase()}/api/copilot/recommend/stream`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          query,
+          budget_max_inr: budgetMaxInr || null,
+          utm_persona_id: utmPersonaId ?? null,
+          ...(research ? { research } : {}),
         }),
         signal: controller.signal,
       });
