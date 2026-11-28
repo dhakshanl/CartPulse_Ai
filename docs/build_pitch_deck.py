@@ -533,7 +533,7 @@ def build_slide_4(c):
         ("Backend API", "Python FastAPI + Pydantic v2", "9 REST endpoints + precomputed startup cache (<50ms)", CYAN_BRIGHT),
         ("AI Models", "gemini-embedding-001 + 3.5-flash-lite", "Structured JSON Ad/IG/WA synthesis & custom niche builder", EMERALD),
         ("ML & Clustering", "UMAP-learn + scikit-learn", "Cosine UMAP, Silhouette K-Means & GaussianMixture", AMBER),
-        ("Hosting & Data", "Render + Vercel | 30 D2C + 120 Amazon", "Curated multi-domain JSON + real Amazon review check", HexColor("#F472B6")),
+        ("Hosting & Data", "Vercel Serverless | 30 D2C + 120 Amazon", "Precomputed multi-domain snapshots + real Amazon check", HexColor("#F472B6")),
     ]
     sy = 224
     for layer, tech, role, dot in stack_rows:
@@ -688,8 +688,8 @@ def build_slide_6(c):
     day2_blocks = [
         ("4-Tab Next.js 15 Workspace", "Dhakshan (Frontend)",
          "Shipped Domain Selector, 2D UMAP Explorer, Top Sales Areas panel, IG/WhatsApp Copy Kits, and Voice-ready Copilot."),
-        ("Demo Checkout, Tests & Cloud Deploy", "Surya + Dhakshan",
-         "Added simulated Demo Checkout receipt, pytest verification, Render + Vercel deployment configs, and E2E API probes."),
+        ("Demo Checkout, Tests & Vercel Deploy", "Surya + Dhakshan",
+         "Added simulated Demo Checkout receipt, pytest verification, Next.js serverless API routes on Vercel, and E2E probes."),
         ("2-Minute Demo Video & Repo Polish", "Team Knights",
          "Documented architecture & simulation notes in README, finalized 2-min script, and submitted live link + repo + video."),
     ]

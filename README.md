@@ -37,7 +37,11 @@ Seller Selects Domain / Sub-Niche (Healthcare, Education, Skincare, Ethnic Wear,
         │           └─► Ranks Indian regions (0-100 score), 100% ad budget split, geo exclusions
         │
         └──► [5] Grounded Ad-to-Cart Storefront Copilot
-                    └─► Matches live/voice queries to verified in-stock SKUs + Demo Checkout Receipt
+                    ├──► In-memory ChromaDB (products + reviews collections)
+                    │       └─► Query embedding → cosine search → top-k in-stock SKUs (budget-filtered)
+                    │            + supporting review snippets for "Why this match"
+                    └──► Gemini composes message using ONLY retrieved catalog facts & review snippets
+                        (prices/SKUs/stock always from catalog, never hallucinated)
 ```
 
 ---
@@ -62,6 +66,7 @@ Seller Selects Domain / Sub-Niche (Healthcare, Education, Skincare, Ethnic Wear,
 | `POST` | `/api/personas/upload` | Upload custom `.csv` or `.json` shopper signals |
 | `POST` | `/api/personas/classify-visitor` | Project live visitor query into 2D UMAP + GMM soft probabilities |
 | `POST` | `/api/copilot/recommend` | Recommend grounded in-stock bundle + optional UTM persona context |
+| `POST` | `/api/copilot/recommend/stream` | SSE streaming version (token-by-token) with evidence in initial event |
 
 ---
 
@@ -92,6 +97,6 @@ npm --prefix frontend run build
 
 ---
 
-## Deployment Notes (Vercel Standalone or Render + Vercel)
-- **Single-Click Vercel (Recommended for Fast Deploy)**: Import this repo on Vercel, set **Root Directory** to `frontend`, and click **Deploy**. Built-in Next.js App Router API routes ([frontend/src/app/api/[...slug]/route.ts](frontend/src/app/api/%5B...slug%5D/route.ts)) serve precomputed UMAP + KMeans + GMM snapshots, soft membership scoring, top sales areas, and SSE copilot streaming directly on Vercel with zero external server setup (optionally set `GEMINI_API_KEY` in Vercel Environment Variables).
-- **Full Python Backend (Render + Vercel)**: Blueprint in [render.yaml](render.yaml) (`python-3.12.8`, `NUMBA_CACHE_DIR=/tmp/numba_cache`, `CORS_ORIGINS`, `CORS_ORIGIN_REGEX=https://.*\.vercel\.app`). To route Vercel to Render instead of Next.js serverless routes, set `NEXT_PUBLIC_API_URL` to your Render backend URL (no trailing slash) **before** building.
+## Deployment Notes (Vercel)
+- **Single-Click Vercel Deployment**: Import this repository on Vercel, set **Root Directory** to `frontend`, and click **Deploy**. Built-in Next.js App Router API routes ([frontend/src/app/api/[...slug]/route.ts](frontend/src/app/api/%5B...slug%5D/route.ts)) serve precomputed UMAP + KMeans + GMM snapshots, soft membership scoring, top sales areas, and SSE copilot streaming directly on Vercel with zero external backend server setup.
+- **Optional Gemini Live Copy on Vercel**: Add `GEMINI_API_KEY` (and optional `GEMINI_CHAT_MODEL=gemini-3.5-flash-lite`) in Vercel Project Environment Variables. Leave `NEXT_PUBLIC_API_URL` unset so all browser requests use same-origin `/api/*` serverless endpoints.

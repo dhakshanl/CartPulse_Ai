@@ -1,4 +1,4 @@
-"""Precompute CartPulse AI persona discovery caches for Render and Vercel Serverless."""
+"""Precompute CartPulse AI persona discovery caches for local runs and Vercel Serverless."""
 
 from pathlib import Path
 import csv
