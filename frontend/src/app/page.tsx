@@ -1,15 +1,18 @@
 "use client";
 
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
+  ArrowRight,
+  Command as CommandIcon,
   Compass,
-  Megaphone,
-  ShoppingBag,
-  Upload,
-  RefreshCw,
   Database,
+  Layers,
   MapPin,
+  Megaphone,
+  RefreshCw,
+  ShoppingBag,
   Sparkles,
+  Upload,
 } from "lucide-react";
 import {
   api,
@@ -22,8 +25,12 @@ import PersonaExplorer from "@/components/PersonaExplorer";
 import MarketingHub from "@/components/MarketingHub";
 import StorefrontCopilot from "@/components/StorefrontCopilot";
 import SalesAreasPanel from "@/components/SalesAreasPanel";
+import CommandPalette, { Command } from "@/components/CommandPalette";
+import PipelineLoader from "@/components/PipelineLoader";
+import { Logo, LiveDot, PulseLine } from "@/components/ui";
 
 type Tab = "explorer" | "areas" | "marketing" | "storefront";
+type Preset = "d2c_curated" | "amazon_public";
 
 interface Campaign {
   id: string;
@@ -34,45 +41,62 @@ interface Campaign {
   createdAt: string;
 }
 
+const STAGES: {
+  id: Tab;
+  num: string;
+  label: string;
+  verb: string;
+  icon: React.ComponentType<{ className?: string }>;
+}[] = [
+  { id: "explorer", num: "01", label: "Personas", verb: "Discover who buys", icon: Compass },
+  { id: "areas", num: "02", label: "Places", verb: "Find where they are", icon: MapPin },
+  { id: "marketing", num: "03", label: "Pitch", verb: "Say the right thing", icon: Megaphone },
+  { id: "storefront", num: "04", label: "Purchase", verb: "Turn clicks to carts", icon: ShoppingBag },
+];
+
 export default function HomePage() {
   const [mounted, setMounted] = useState(false);
   const [tab, setTab] = useState<Tab>("explorer");
-  const [preset, setPreset] = useState<"d2c_curated" | "amazon_public">(
-    "d2c_curated"
-  );
+  const [preset, setPreset] = useState<Preset>("d2c_curated");
   const [domains, setDomains] = useState<DomainInfo[]>([]);
   const [selectedDomain, setSelectedDomain] = useState<string>("All");
   const [selectedSubNiche, setSelectedSubNiche] = useState<string>("All");
   const [customDomain, setCustomDomain] = useState<string>("");
   const [data, setData] = useState<PersonaDiscoveryResponse | null>(null);
   const [catalog, setCatalog] = useState<Product[]>([]);
-  const [activeAdPersona, setActiveAdPersona] = useState<PersonaCluster | null>(
-    null
-  );
+  const [activeAdPersona, setActiveAdPersona] = useState<PersonaCluster | null>(null);
   const [activeUtmPersonaId, setActiveUtmPersonaId] = useState<number | null>(null);
   const [campaigns, setCampaigns] = useState<Campaign[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadingLabel, setLoadingLabel] = useState<string | undefined>();
   const [error, setError] = useState<string | null>(null);
+  const [paletteOpen, setPaletteOpen] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const nicheInputRef = useRef<HTMLInputElement>(null);
 
-  // Load campaigns from localStorage on mount
   useEffect(() => {
     try {
       const stored = localStorage.getItem("cartpulse-campaigns");
-      if (stored) {
-        setCampaigns(JSON.parse(stored));
-      }
+      if (stored) setCampaigns(JSON.parse(stored));
     } catch {
       // Ignore parse errors
     }
   }, []);
 
-  // Save campaigns to localStorage
   useEffect(() => {
-    if (mounted) {
-      localStorage.setItem("cartpulse-campaigns", JSON.stringify(campaigns));
-    }
+    if (mounted) localStorage.setItem("cartpulse-campaigns", JSON.stringify(campaigns));
   }, [campaigns, mounted]);
+
+  useEffect(() => {
+    function onKey(e: KeyboardEvent) {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setPaletteOpen((o) => !o);
+      }
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
 
   const availableSubNiches = useMemo(() => {
     const match = domains.find((d) => d.domain === selectedDomain);
@@ -81,6 +105,7 @@ export default function HomePage() {
 
   async function loadInitial() {
     setLoading(true);
+    setLoadingLabel(undefined);
     setError(null);
     try {
       const [personasRes, catalogRes, domainsRes] = await Promise.all([
@@ -92,11 +117,7 @@ export default function HomePage() {
       setCatalog(catalogRes);
       setDomains(domainsRes);
     } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : "Unable to reach FastAPI backend on port 8000."
-      );
+      setError(err instanceof Error ? err.message : "Unable to reach the CartPulse API.");
     } finally {
       setLoading(false);
     }
@@ -107,58 +128,44 @@ export default function HomePage() {
     loadInitial();
   }, []);
 
-  if (!mounted) {
-    return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-50 text-sm font-semibold text-slate-600">
-        Loading CartPulse AI...
-      </div>
-    );
-  }
-
-  async function runDomainDiscovery(
-    domain: string,
-    subNiche: string,
-    customPrompt = ""
-  ) {
-    setPreset("d2c_curated");
-    setSelectedDomain(domain);
-    setSelectedSubNiche(subNiche);
-    setLoading(true);
-    setError(null);
-    try {
-      const personasRes = await api.discoverDomain(
-        domain,
-        subNiche,
-        customPrompt,
-        true
+  const runDomainDiscovery = useCallback(
+    async (domain: string, subNiche: string, customPrompt = "") => {
+      setPreset("d2c_curated");
+      setSelectedDomain(domain);
+      setSelectedSubNiche(subNiche);
+      setLoading(true);
+      setLoadingLabel(
+        domain === "Custom"
+          ? `Reading the market for “${customPrompt}”`
+          : domain === "All"
+            ? "Reading every domain at once"
+            : `Reading the ${subNiche !== "All" ? subNiche : domain} market`
       );
-      const catalogRes = await api.getCatalog();
-      setData(personasRes);
-      setCatalog(catalogRes);
-      setActiveAdPersona(null);
-    } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Failed to analyze domain."
-      );
-    } finally {
-      setLoading(false);
-    }
-  }
+      setError(null);
+      try {
+        const personasRes = await api.discoverDomain(domain, subNiche, customPrompt, true);
+        const catalogRes = await api.getCatalog();
+        setData(personasRes);
+        setCatalog(catalogRes);
+        setActiveAdPersona(null);
+      } catch (err) {
+        setError(err instanceof Error ? err.message : "Failed to analyze domain.");
+      } finally {
+        setLoading(false);
+      }
+    },
+    []
+  );
 
-  async function handleCustomDomainSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    if (!customDomain.trim()) return;
-    await runDomainDiscovery("Custom", "All", customDomain.trim());
-  }
-
-  async function handlePresetSwitch(
-    nextPreset: "d2c_curated" | "amazon_public"
-  ) {
+  const handlePresetSwitch = useCallback(async (nextPreset: Preset) => {
     setPreset(nextPreset);
     setSelectedDomain("All");
     setSelectedSubNiche("All");
     setCustomDomain("");
     setLoading(true);
+    setLoadingLabel(
+      nextPreset === "amazon_public" ? "Re-running on 120 real Amazon reviews" : undefined
+    );
     setError(null);
     try {
       const personasRes = await api.loadPreset(nextPreset, true);
@@ -167,18 +174,23 @@ export default function HomePage() {
       setCatalog(catalogRes);
       setActiveAdPersona(null);
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Failed to switch dataset."
-      );
+      setError(err instanceof Error ? err.message : "Failed to switch dataset.");
     } finally {
       setLoading(false);
     }
+  }, []);
+
+  async function handleCustomDomainSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!customDomain.trim()) return;
+    await runDomainDiscovery("Custom", "All", customDomain.trim());
   }
 
   async function handleFileUpload(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     if (!file) return;
     setLoading(true);
+    setLoadingLabel(`Clustering ${file.name}`);
     setError(null);
     try {
       const res = await api.uploadSignals(file);
@@ -202,314 +214,483 @@ export default function HomePage() {
       utm_source: "meta",
       utm_medium: "social",
       utm_campaign: `persona_${persona.cluster_id}`,
-      utm_content: persona.ad_kit.ad_headlines[0].replace(/\s+/g, "_").slice(0, 50),
+      utm_content: (persona.ad_kit.ad_headlines[0] ?? "").replace(/\s+/g, "_").slice(0, 50),
       utm_term: persona.persona_name.replace(/\s+/g, "_"),
     }).toString();
 
-    const newCampaign: Campaign = {
-      id: `camp_${Date.now()}`,
-      personaId: persona.cluster_id,
-      personaName: persona.persona_name,
-      headline: persona.ad_kit.ad_headlines[0],
-      utmParams,
-      createdAt: new Date().toISOString(),
-    };
-
-    setCampaigns((prev) => [newCampaign, ...prev]);
+    setCampaigns((prev) => [
+      {
+        id: `camp_${Date.now()}`,
+        personaId: persona.cluster_id,
+        personaName: persona.persona_name,
+        headline: persona.ad_kit.ad_headlines[0] ?? "",
+        utmParams,
+        createdAt: new Date().toISOString(),
+      },
+      ...prev,
+    ]);
     setActiveAdPersona(persona);
     setActiveUtmPersonaId(persona.cluster_id);
     setTab("storefront");
   }
 
+  const commands: Command[] = useMemo(() => {
+    const list: Command[] = STAGES.map((s) => ({
+      id: `stage-${s.id}`,
+      group: "Journey",
+      label: `${s.num} · ${s.label}`,
+      hint: s.verb,
+      icon: s.icon,
+      run: () => setTab(s.id),
+    }));
+    list.push({
+      id: "domain-all",
+      group: "Domains",
+      label: "All domains",
+      icon: Layers,
+      run: () => runDomainDiscovery("All", "All"),
+    });
+    for (const d of domains) {
+      list.push({
+        id: `domain-${d.domain}`,
+        group: "Domains",
+        label: d.domain,
+        hint: `${d.signal_count} signals`,
+        icon: Layers,
+        run: () => runDomainDiscovery(d.domain, "All"),
+      });
+      for (const sub of d.sub_niches) {
+        list.push({
+          id: `sub-${d.domain}-${sub}`,
+          group: "Sub-niches",
+          label: `${d.domain} › ${sub}`,
+          icon: Sparkles,
+          run: () => runDomainDiscovery(d.domain, sub),
+        });
+      }
+    }
+    list.push(
+      {
+        id: "preset-d2c",
+        group: "Dataset",
+        label: "KartAI multi-domain (curated D2C)",
+        icon: Database,
+        run: () => handlePresetSwitch("d2c_curated"),
+      },
+      {
+        id: "preset-amazon",
+        group: "Dataset",
+        label: "Amazon public data (120 reviews)",
+        icon: Database,
+        run: () => handlePresetSwitch("amazon_public"),
+      },
+      {
+        id: "custom-niche",
+        group: "Actions",
+        label: "Analyze a custom niche…",
+        icon: Sparkles,
+        run: () => setTimeout(() => nicheInputRef.current?.focus(), 20),
+      },
+      {
+        id: "upload",
+        group: "Actions",
+        label: "Upload signals CSV / JSON",
+        icon: Upload,
+        run: () => fileInputRef.current?.click(),
+      }
+    );
+    return list;
+  }, [domains, runDomainDiscovery, handlePresetSwitch]);
+
+  if (!mounted) {
+    return <div className="min-h-screen bg-ink-950" />;
+  }
+
+  const stageMeta: Record<Tab, string | null> = {
+    explorer: data ? `${data.personas.length} personas · K=${data.best_k}` : null,
+    areas: data?.top_sales_areas[0]?.area_name ?? null,
+    marketing: data ? `${data.personas.length} ad kits` : null,
+    storefront: campaigns.length ? `${campaigns.length} campaigns live` : `${catalog.length} SKUs`,
+  };
+
+  const activeIdx = STAGES.findIndex((s) => s.id === tab);
+  const contextLabel =
+    preset === "amazon_public"
+      ? "Amazon public data"
+      : selectedDomain === "Custom"
+        ? customDomain || "Custom niche"
+        : selectedDomain === "All"
+          ? "All domains"
+          : `${selectedDomain}${selectedSubNiche !== "All" ? ` › ${selectedSubNiche}` : ""}`;
+
   return (
-    <div className="min-h-screen bg-slate-50">
-      {/* Top Navbar */}
-      <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/95 backdrop-blur-sm">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-3 sm:px-6">
-          <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-600 text-sm font-black text-white">
-              CP
+    <div className="flex min-h-screen">
+      <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} commands={commands} />
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept=".csv,.json"
+        onChange={handleFileUpload}
+        className="hidden"
+      />
+
+      {/* ───────────── Journey rail (desktop) ───────────── */}
+      <aside className="sticky top-0 hidden h-screen w-[272px] shrink-0 flex-col border-r border-white/[0.05] bg-ink-900/60 px-5 py-6 backdrop-blur-md lg:flex">
+        <div className="flex items-center gap-3">
+          <Logo />
+          <div>
+            <div className="font-display text-[17px] font-semibold tracking-tight text-fog-50">
+              CartPulse<span className="text-pulse-400">.ai</span>
             </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h1 className="text-base font-extrabold tracking-tight text-slate-900">
-                  CartPulse AI
-                </h1>
-                <span className="rounded-full bg-indigo-50 px-2 py-0.5 text-[11px] font-bold text-indigo-700">
-                  Team Knights • KartAI Ecosystem
-                </span>
+            <div className="text-[11px] text-fog-500">Team Knights · KartAI</div>
+          </div>
+        </div>
+
+        <div className="mt-9 eyebrow">Seller journey</div>
+        <nav className="relative mt-4">
+          {/* rail: node centers sit at 28px + i * 62px */}
+          <div className="absolute left-[15px] top-[28px] w-px bg-white/[0.07]" style={{ height: (STAGES.length - 1) * 62 }} />
+          <div
+            className="absolute left-[15px] top-[28px] w-px bg-gradient-to-b from-pulse-400/40 to-pulse-400 transition-all duration-500"
+            style={{ height: activeIdx * 62 }}
+          />
+          <ul className="space-y-1.5">
+            {STAGES.map((s, i) => {
+              const active = s.id === tab;
+              const passed = i < activeIdx;
+              return (
+                <li key={s.id}>
+                  <button
+                    onClick={() => setTab(s.id)}
+                    className="group relative flex h-14 w-full items-center gap-3 text-left"
+                  >
+                    <span
+                      className={`relative z-10 flex h-[31px] w-[31px] shrink-0 items-center justify-center rounded-full border font-mono text-[10.5px] font-semibold transition ${
+                        active
+                          ? "border-pulse-400 bg-pulse-400 text-ink-950 shadow-[0_0_24px_-2px_rgba(208,255,79,0.6)]"
+                          : passed
+                            ? "border-pulse-400/50 bg-ink-900 text-pulse-400"
+                            : "border-white/10 bg-ink-900 text-fog-500 group-hover:border-white/25 group-hover:text-fog-200"
+                      }`}
+                    >
+                      {s.num}
+                    </span>
+                    <span className="min-w-0">
+                      <span
+                        className={`block text-sm font-semibold ${
+                          active ? "text-fog-50" : "text-fog-400 group-hover:text-fog-200"
+                        }`}
+                      >
+                        {s.label}
+                      </span>
+                      <span className="block truncate text-xs text-fog-600">
+                        {stageMeta[s.id] ?? s.verb}
+                      </span>
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </nav>
+
+        <div className="mt-9 eyebrow">Dataset</div>
+        <div className="mt-3 grid grid-cols-2 gap-1 rounded-xl border border-white/[0.06] bg-ink-950/60 p-1 text-[11.5px] font-semibold">
+          {(
+            [
+              ["d2c_curated", "KartAI D2C"],
+              ["amazon_public", "Amazon"],
+            ] as [Preset, string][]
+          ).map(([id, label]) => (
+            <button
+              key={id}
+              onClick={() => handlePresetSwitch(id)}
+              disabled={loading}
+              className={`rounded-lg px-2 py-1.5 transition ${
+                preset === id ? "bg-white/[0.08] text-fog-50" : "text-fog-500 hover:text-fog-200"
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+        <button
+          onClick={() => fileInputRef.current?.click()}
+          disabled={loading}
+          className="btn-ghost mt-2 w-full text-xs"
+        >
+          <Upload className="h-3.5 w-3.5" />
+          Upload signals
+        </button>
+
+        <div className="mt-auto">
+          <div className="panel p-3.5">
+            <div className="flex items-center gap-2 text-[11px] font-semibold text-fog-200">
+              <LiveDot color={error ? "#f04545" : "#d0ff4f"} />
+              {error ? "Pipeline offline" : loading ? "Pipeline running" : "Pipeline healthy"}
+            </div>
+            <PulseLine width={220} height={28} beats={3} className="mt-2 h-7 w-full" animate={!error} />
+            {data && (
+              <div className="mt-2 space-y-0.5 font-mono text-[10px] leading-relaxed text-fog-600">
+                <div className="truncate">{data.embedding_backend}</div>
+                <div className="truncate">{data.naming_backend}</div>
               </div>
-              <p className="text-[11px] text-slate-500">
-                Seller Domain &rarr; Customer Personas (UMAP + K-Means + GMM)
-                &rarr; Top Sales Areas &amp; Copilot
-              </p>
+            )}
+          </div>
+        </div>
+      </aside>
+
+      {/* ───────────── Main column ───────────── */}
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header className="sticky top-0 z-30 border-b border-white/[0.05] bg-ink-950/75 backdrop-blur-xl">
+          <div className="flex items-center gap-3 px-4 py-3 sm:px-8">
+            <div className="flex items-center gap-2.5 lg:hidden">
+              <Logo size={30} />
+              <span className="font-display font-semibold text-fog-50">CartPulse</span>
+            </div>
+            <div className="hidden min-w-0 items-center gap-2 text-sm lg:flex">
+              <span className="text-fog-500">Market</span>
+              <span className="text-fog-600">/</span>
+              <span className="truncate font-medium text-fog-50">{contextLabel}</span>
+              <span className="text-fog-600">/</span>
+              <span className="text-fog-400">{STAGES[activeIdx].label}</span>
+            </div>
+            <div className="ml-auto flex items-center gap-2">
+              <button
+                onClick={() => setPaletteOpen(true)}
+                className="btn-ghost hidden h-9 gap-3 pr-2 text-xs text-fog-400 sm:inline-flex"
+              >
+                <span>Search or jump…</span>
+                <kbd className="flex items-center gap-0.5 rounded-md border border-white/10 bg-white/[0.04] px-1.5 py-0.5 font-mono text-[10px] text-fog-400">
+                  <CommandIcon className="h-2.5 w-2.5" />K
+                </kbd>
+              </button>
+              <button
+                onClick={loadInitial}
+                disabled={loading}
+                aria-label="Refresh"
+                className="btn-ghost h-9 w-9 p-0"
+              >
+                <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
+              </button>
             </div>
           </div>
 
-          {/* Dataset Controls */}
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="inline-flex rounded-xl border border-slate-200 bg-slate-100 p-1 text-xs font-semibold">
+          {/* mobile stage tabs */}
+          <div className="flex gap-1 overflow-x-auto px-3 pb-2 lg:hidden">
+            {STAGES.map((s) => (
               <button
-                onClick={() => handlePresetSwitch("d2c_curated")}
-                disabled={loading}
-                className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 transition ${
-                  preset === "d2c_curated"
-                    ? "bg-white text-slate-900 shadow-2xs"
-                    : "text-slate-600 hover:text-slate-900"
+                key={s.id}
+                onClick={() => setTab(s.id)}
+                className={`flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold ${
+                  s.id === tab ? "bg-pulse-400 text-ink-950" : "bg-white/[0.04] text-fog-400"
                 }`}
               >
-                <Database className="h-3.5 w-3.5 text-indigo-600" />
-                KartAI Multi-Domain
+                <span className="font-mono text-[10px] opacity-70">{s.num}</span>
+                {s.label}
               </button>
-              <button
-                onClick={() => handlePresetSwitch("amazon_public")}
-                disabled={loading}
-                className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 transition ${
-                  preset === "amazon_public"
-                    ? "bg-white text-slate-900 shadow-2xs"
-                    : "text-slate-600 hover:text-slate-900"
-                }`}
-              >
-                <Database className="h-3.5 w-3.5 text-cyan-600" />
-                Amazon Data (120 Reviews)
-              </button>
-            </div>
-
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept=".csv,.json"
-              onChange={handleFileUpload}
-              className="hidden"
-            />
-            <button
-              onClick={() => fileInputRef.current?.click()}
-              disabled={loading}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
-            >
-              <Upload className="h-3.5 w-3.5" />
-              Upload CSV/JSON
-            </button>
-            <button
-              onClick={loadInitial}
-              disabled={loading}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
-            >
-              <RefreshCw
-                className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`}
-              />
-              Refresh
-            </button>
+            ))}
           </div>
-        </div>
+        </header>
 
-        {/* Workspace Tabs */}
-        <div className="mx-auto flex max-w-7xl flex-wrap gap-2 px-4 sm:px-6">
-          {[
-            {
-              id: "explorer" as Tab,
-              label: "1. Customers (UMAP + GMM)",
-              icon: Compass,
-            },
-            {
-              id: "areas" as Tab,
-              label: "2. Top Sales Areas (Geo)",
-              icon: MapPin,
-            },
-            {
-              id: "marketing" as Tab,
-              label: "3. Ad, IG & WhatsApp Kits",
-              icon: Megaphone,
-            },
-            {
-              id: "storefront" as Tab,
-              label: "4. Ad-to-Cart Demo Store",
-              icon: ShoppingBag,
-            },
-          ].map(({ id, label, icon: Icon }) => {
-            const active = tab === id;
-            return (
-              <button
-                key={id}
-                onClick={() => setTab(id)}
-                className={`inline-flex items-center gap-2 border-b-2 px-4 py-2.5 text-xs font-bold transition ${
-                  active
-                    ? "border-indigo-600 text-indigo-600"
-                    : "border-transparent text-slate-500 hover:text-slate-800"
-                }`}
-              >
-                <Icon className="h-4 w-4" />
-                {label}
-              </button>
-            );
-          })}
-        </div>
-      </header>
+        <main className="mx-auto w-full max-w-[1280px] flex-1 space-y-6 px-4 py-6 sm:px-8 sm:py-8">
+          {/* ── Market selector ── */}
+          {preset === "d2c_curated" ? (
+            <section className="panel relative overflow-hidden p-5">
+              <div className="pointer-events-none absolute -right-24 -top-24 h-64 w-64 rounded-full bg-pulse-400/[0.06] blur-3xl" />
+              <div className="relative flex flex-col gap-5 xl:flex-row xl:items-center xl:justify-between">
+                <div className="min-w-0">
+                  <div className="eyebrow">Step 0 · Choose your market</div>
+                  <div className="mt-3 flex flex-wrap gap-1.5">
+                    <DomainChip
+                      active={selectedDomain === "All"}
+                      disabled={loading}
+                      onClick={() => {
+                        setCustomDomain("");
+                        runDomainDiscovery("All", "All");
+                      }}
+                    >
+                      All domains
+                    </DomainChip>
+                    {domains.map((d) => (
+                      <DomainChip
+                        key={d.domain}
+                        active={selectedDomain === d.domain}
+                        disabled={loading}
+                        count={d.signal_count}
+                        onClick={() => {
+                          setCustomDomain("");
+                          runDomainDiscovery(d.domain, "All");
+                        }}
+                      >
+                        {d.domain}
+                      </DomainChip>
+                    ))}
+                  </div>
+                  {availableSubNiches.length > 0 && (
+                    <div className="mt-3 flex flex-wrap items-center gap-1.5">
+                      <span className="mr-1 font-mono text-[10.5px] text-fog-600">└ niche</span>
+                      {["All", ...availableSubNiches].map((sub) => (
+                        <button
+                          key={sub}
+                          onClick={() => runDomainDiscovery(selectedDomain, sub)}
+                          disabled={loading}
+                          className={`rounded-md px-2.5 py-1 text-xs font-medium transition ${
+                            selectedSubNiche === sub
+                              ? "bg-white/[0.1] text-fog-50 ring-1 ring-white/15"
+                              : "text-fog-400 hover:bg-white/[0.04] hover:text-fog-200"
+                          }`}
+                        >
+                          {sub === "All" ? `All ${selectedDomain}` : sub}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
 
-      {/* Main Content */}
-      <main className="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6">
-        {/* Seller Domain & Specific Sub-Niche Picker */}
-        {preset === "d2c_curated" && (
-          <section className="rounded-2xl border border-indigo-200 bg-white p-4 shadow-xs">
-            <div className="flex flex-wrap items-center justify-between gap-3">
+                <form onSubmit={handleCustomDomainSubmit} className="w-full xl:w-[380px]">
+                  <label className="eyebrow" htmlFor="niche">
+                    Or describe any niche
+                  </label>
+                  <div className="mt-2 flex items-center gap-2 rounded-xl border border-white/[0.08] bg-ink-950/70 p-1.5 pl-3 transition focus-within:border-pulse-400/50 focus-within:ring-4 focus-within:ring-pulse-400/10">
+                    <span className="font-mono text-sm text-pulse-400">›</span>
+                    <input
+                      id="niche"
+                      ref={nicheInputRef}
+                      type="text"
+                      value={customDomain}
+                      onChange={(e) => setCustomDomain(e.target.value)}
+                      placeholder="pet grooming, herbal tea, cricket gear…"
+                      className="min-w-0 flex-1 bg-transparent text-sm text-fog-50 placeholder:text-fog-600 outline-none"
+                    />
+                    <button
+                      type="submit"
+                      disabled={loading || !customDomain.trim()}
+                      className="btn-primary h-8 px-3 text-xs"
+                    >
+                      Analyze
+                      <ArrowRight className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </section>
+          ) : (
+            <section className="panel flex flex-wrap items-center justify-between gap-3 p-5">
               <div>
-                <h2 className="text-sm font-bold text-slate-900">
-                  Step 1: Select Your Product Domain &amp; Specific Niche
-                </h2>
-                <p className="text-xs text-slate-500">
-                  Pick a vertical (Healthcare, Education, Skincare, Ethnic Wear,
-                  Jewelry) or type any custom niche to discover target customers
-                  &amp; top sales areas.
+                <div className="eyebrow">Generalization check</div>
+                <p className="mt-1.5 text-sm text-fog-200">
+                  Same pipeline, real data:{" "}
+                  <span className="text-fog-50">120 public Amazon reviews</span> and{" "}
+                  <span className="text-fog-50">80 retail SKUs</span>.
                 </p>
               </div>
-              <form
-                onSubmit={handleCustomDomainSubmit}
-                className="flex w-full gap-2 sm:w-auto"
-              >
-                <input
-                  type="text"
-                  value={customDomain}
-                  onChange={(e) => setCustomDomain(e.target.value)}
-                  placeholder="Custom domain (e.g. Pet Grooming, Herbal Tea)..."
-                  className="w-full rounded-xl border border-slate-300 px-3 py-1.5 text-xs sm:w-72 focus:border-indigo-500 focus:outline-none"
-                />
-                <button
-                  type="submit"
-                  disabled={loading || !customDomain.trim()}
-                  className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-indigo-600 px-3.5 py-1.5 text-xs font-bold text-white hover:bg-indigo-700 disabled:opacity-50"
-                >
-                  <Sparkles className="h-3.5 w-3.5" />
-                  Analyze Niche
-                </button>
-              </form>
-            </div>
-
-            <div className="mt-3 flex flex-wrap gap-2">
-              <button
-                onClick={() => {
-                  setCustomDomain("");
-                  runDomainDiscovery("All", "All");
-                }}
-                disabled={loading}
-                className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition ${
-                  selectedDomain === "All"
-                    ? "bg-slate-900 text-white"
-                    : "bg-slate-100 text-slate-700 hover:bg-slate-200"
-                }`}
-              >
-                All Domains
+              <button onClick={() => handlePresetSwitch("d2c_curated")} className="btn-ghost text-xs">
+                Back to KartAI D2C
               </button>
-              {domains.map((d) => {
-                const active = selectedDomain === d.domain;
-                return (
-                  <button
-                    key={d.domain}
-                    onClick={() => {
-                      setCustomDomain("");
-                      runDomainDiscovery(d.domain, "All");
-                    }}
-                    disabled={loading}
-                    className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition ${
-                      active
-                        ? "bg-indigo-600 text-white"
-                        : "bg-indigo-50 text-indigo-800 hover:bg-indigo-100"
-                    }`}
-                  >
-                    {d.domain}{" "}
-                    <span className="opacity-75">({d.signal_count})</span>
-                  </button>
-                );
-              })}
-            </div>
+            </section>
+          )}
 
-            {availableSubNiches.length > 0 && (
-              <div className="mt-2.5 flex flex-wrap items-center gap-1.5 border-t border-slate-100 pt-2.5">
-                <span className="text-[11px] font-bold uppercase text-slate-400">
-                  Specific Sub-Niche:
-                </span>
-                <button
-                  onClick={() => runDomainDiscovery(selectedDomain, "All")}
-                  disabled={loading}
-                  className={`rounded-lg px-2.5 py-1 text-xs font-semibold ${
-                    selectedSubNiche === "All"
-                      ? "bg-cyan-600 text-white"
-                      : "bg-slate-100 text-slate-600 hover:bg-slate-200"
-                  }`}
-                >
-                  All {selectedDomain}
-                </button>
-                {availableSubNiches.map((sub) => (
-                  <button
-                    key={sub}
-                    onClick={() => runDomainDiscovery(selectedDomain, sub)}
-                    disabled={loading}
-                    className={`rounded-lg px-2.5 py-1 text-xs font-semibold ${
-                      selectedSubNiche === sub
-                        ? "bg-cyan-600 text-white"
-                        : "bg-cyan-50 text-cyan-800 hover:bg-cyan-100"
-                    }`}
-                  >
-                    {sub}
-                  </button>
-                ))}
+          {error && (
+            <div className="flex items-start gap-3 rounded-2xl border border-bad/30 bg-bad/[0.07] p-4 text-sm">
+              <span className="mt-1">
+                <LiveDot color="#f04545" />
+              </span>
+              <div>
+                <div className="font-semibold text-fog-50">Couldn&apos;t reach the pipeline</div>
+                <div className="mt-0.5 text-fog-400">{error}</div>
+                <div className="mt-1 text-xs text-fog-500">
+                  Locally, start FastAPI on{" "}
+                  <code className="font-mono text-fog-200">127.0.0.1:8000</code> or set{" "}
+                  <code className="font-mono text-fog-200">NEXT_PUBLIC_API_URL</code>. On Vercel the
+                  built-in <code className="font-mono text-fog-200">/api</code> routes are used.
+                </div>
               </div>
-            )}
-          </section>
-        )}
+            </div>
+          )}
 
-        {preset === "amazon_public" && (
-          <div className="rounded-2xl border border-cyan-200 bg-cyan-50/70 px-4 py-3 text-xs text-cyan-950">
-            <strong>Generalization Check (120 Real Amazon Reviews &amp; 80 SKUs):</strong>{" "}
-            Demonstrates the exact same Embeddings &rarr; UMAP &rarr; K-Means &rarr; GMM &rarr; Gemini pipeline running on real public retail reviews.
-          </div>
-        )}
+          {loading ? (
+            <PipelineLoader key={loadingLabel ?? "init"} label={loadingLabel} />
+          ) : data ? (
+            <div key={`${tab}-${data.active_domain}-${data.active_sub_niche}`} className="animate-fade-up">
+              {tab === "explorer" && <PersonaExplorer data={data} />}
+              {tab === "areas" && <SalesAreasPanel data={data} />}
+              {tab === "marketing" && (
+                <MarketingHub
+                  data={data}
+                  onSimulateAdClick={handleSimulateAdClick}
+                  onLaunchCampaign={handleLaunchCampaign}
+                />
+              )}
+              {tab === "storefront" && (
+                <StorefrontCopilot
+                  catalog={catalog}
+                  activeAdPersona={activeAdPersona}
+                  utmPersonaId={activeUtmPersonaId}
+                  campaigns={campaigns}
+                  topAreaName={data.top_sales_areas[0]?.area_name}
+                />
+              )}
 
-        {error && (
-          <div className="rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800">
-            <strong>Backend Connection Notice:</strong> {error}. Make sure the
-            FastAPI server is running on{" "}
-            <code className="rounded bg-rose-100 px-1.5 py-0.5 font-mono text-xs">
-              http://127.0.0.1:8000
-            </code>
-            .
-          </div>
-        )}
+              {/* Next-stage handoff */}
+              {activeIdx < STAGES.length - 1 && (
+                <button
+                  onClick={() => setTab(STAGES[activeIdx + 1].id)}
+                  className="panel panel-hover group mt-8 flex w-full items-center justify-between gap-4 p-5 text-left"
+                >
+                  <div>
+                    <div className="eyebrow">Next · {STAGES[activeIdx + 1].num}</div>
+                    <div className="mt-1 font-display text-lg font-semibold text-fog-50">
+                      {STAGES[activeIdx + 1].verb}
+                    </div>
+                  </div>
+                  <span className="flex h-10 w-10 items-center justify-center rounded-full border border-white/10 text-fog-400 transition group-hover:border-pulse-400 group-hover:bg-pulse-400 group-hover:text-ink-950">
+                    <ArrowRight className="h-4 w-4" />
+                  </span>
+                </button>
+              )}
+            </div>
+          ) : null}
+        </main>
 
-        {loading ? (
-          <div className="flex flex-col items-center justify-center rounded-2xl border border-slate-200 bg-white py-20 text-center">
-            <RefreshCw className="h-8 w-8 animate-spin text-indigo-600" />
-            <p className="mt-4 text-sm font-semibold text-slate-800">
-              Discovering Customers &amp; Top Sales Areas via Embeddings &rarr;
-              UMAP &rarr; K-Means &rarr; GMM &rarr; Gemini...
-            </p>
-            <p className="mt-1 text-xs text-slate-500">
-              Analyzing domain buyer signals, regional intent density, and
-              ad-targeting kits (cold starts on free hosting may take ~20–30s).
-            </p>
-          </div>
-        ) : data ? (
-          <>
-            {tab === "explorer" && <PersonaExplorer data={data} />}
-            {tab === "areas" && <SalesAreasPanel data={data} />}
-            {tab === "marketing" && (
-              <MarketingHub
-                data={data}
-                onSimulateAdClick={handleSimulateAdClick}
-                onLaunchCampaign={handleLaunchCampaign}
-              />
-            )}
-            {tab === "storefront" && (
-              <StorefrontCopilot
-                catalog={catalog}
-                activeAdPersona={activeAdPersona}
-                utmPersonaId={activeUtmPersonaId}
-                campaigns={campaigns}
-                topAreaName={data.top_sales_areas[0]?.area_name}
-              />
-            )}
-          </>
-        ) : null}
-      </main>
+        <footer className="border-t border-white/[0.05] px-4 py-5 text-[11px] text-fog-600 sm:px-8">
+          Shopper signals, DMs, ad clicks, regional baselines and demo checkouts are simulated for the
+          Code to Cart hackathon. The Amazon preset uses real public reviews.
+        </footer>
+      </div>
     </div>
+  );
+}
+
+function DomainChip({
+  active,
+  disabled,
+  count,
+  onClick,
+  children,
+}: {
+  active: boolean;
+  disabled?: boolean;
+  count?: number;
+  onClick: () => void;
+  children: React.ReactNode;
+}) {
+  return (
+    <button
+      onClick={onClick}
+      disabled={disabled}
+      className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-[13px] font-medium transition disabled:opacity-50 ${
+        active
+          ? "border-pulse-400/60 bg-pulse-400/10 text-pulse-300"
+          : "border-white/[0.07] bg-white/[0.02] text-fog-200 hover:border-white/20 hover:bg-white/[0.05]"
+      }`}
+    >
+      {children}
+      {count !== undefined && (
+        <span className={`font-mono text-[10.5px] ${active ? "text-pulse-400/80" : "text-fog-500"}`}>
+          {count}
+        </span>
+      )}
+    </button>
   );
 }
