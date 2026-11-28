@@ -725,10 +725,13 @@ function selectCopilotBundle(
   catalogOverride?: Product[] | null
 ) {
   const { discovery, catalog } = scoringContext(ctx, research, catalogOverride);
-  const softMemberships = computeSoftMemberships(query, discovery);
+  // Sample personas describe the sample shoppers, not a connected store's buyers:
+  // with an imported catalog, only researched personas are used.
+  const personasApply = !catalogOverride || Boolean(research);
+  const softMemberships = personasApply ? computeSoftMemberships(query, discovery) : [];
 
   let detectedPersona = softMemberships[0]?.persona_name ?? null;
-  if (utmPersonaId !== null && utmPersonaId !== undefined) {
+  if (personasApply && utmPersonaId !== null && utmPersonaId !== undefined) {
     const match = discovery.personas.find((p) => p.cluster_id === utmPersonaId);
     if (match) detectedPersona = match.persona_name;
   }
@@ -815,8 +818,13 @@ The shopper's budget is INR ${budget}; this bundle totals INR ${bundle.reduce((s
   }
 }
 
-function formatInr(n: number): string {
-  return `₹${n.toLocaleString("en-IN")}`;
+function formatMoney(n: number, currency?: string): string {
+  if (!currency || currency === "INR") return `₹${n.toLocaleString("en-IN")}`;
+  try {
+    return new Intl.NumberFormat("en-IN", { style: "currency", currency, maximumFractionDigits: 0 }).format(n);
+  } catch {
+    return `${currency} ${n}`;
+  }
 }
 
 function buildFallbackMessage(
@@ -827,9 +835,10 @@ function buildFallbackMessage(
   closestOverBudget: Product | null
 ): string {
   if (bundle.length === 0 && budget && closestOverBudget) {
+    const cur = closestOverBudget.currency;
     return (
-      `Nothing in stock matches this within ${formatInr(budget)}. ` +
-      `The closest option is ${closestOverBudget.name} at ${formatInr(closestOverBudget.price_inr)}. ` +
+      `Nothing in stock matches this within ${formatMoney(budget, cur)}. ` +
+      `The closest option is ${closestOverBudget.name} at ${formatMoney(closestOverBudget.price_inr, cur)}. ` +
       "Raise the budget a little, or we'll flag this on the Demand-Gap Radar."
     );
   }
@@ -845,7 +854,10 @@ function buildFallbackMessage(
   const names = bundle.map((p) => p.name).join(" + ");
   const personaNote = detectedPersona ? ` (matched for ${detectedPersona})` : "";
   const total = bundle.reduce((s, p) => s + p.price_inr, 0);
-  const budgetNote = budget ? ` Total ${formatInr(total)}, within your ${formatInr(budget)} budget.` : "";
+  const cur = bundle[0].currency;
+  const budgetNote = budget
+    ? ` Total ${formatMoney(total, cur)}, within your ${formatMoney(budget, cur)} budget.`
+    : "";
   return (
     `Curated${personaNote}: ${names}. ` +
     `Selected directly from verified in-stock specs — ${bundle[0].highlights}${budgetNote}`
