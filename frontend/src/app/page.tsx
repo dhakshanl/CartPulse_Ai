@@ -76,6 +76,7 @@ export default function HomePage() {
   const [loadingLabel, setLoadingLabel] = useState<string | undefined>();
   const [loadingVariant, setLoadingVariant] = useState<"ml" | "research">("ml");
   const [researchLive, setResearchLive] = useState<boolean | null>(null);
+  const [researchSources, setResearchSources] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [shopify, setShopify] = useState<ShopifyImport | null>(null);
@@ -161,7 +162,10 @@ export default function HomePage() {
     loadInitial();
     api
       .researchStatus()
-      .then((s) => setResearchLive(s.live))
+      .then((s) => {
+        setResearchLive(s.live);
+        setResearchSources(s.sources);
+      })
       .catch(() => setResearchLive(false));
   }, []);
 
@@ -345,7 +349,7 @@ export default function HomePage() {
       {
         id: "research",
         group: "Actions",
-        label: "Research a product on Reddit & YouTube…",
+        label: "Research a product from real shopper posts…",
         icon: Radar,
         run: () => setTimeout(() => researchInputRef.current?.focus(), 20),
       },
@@ -599,6 +603,7 @@ export default function HomePage() {
         <main className="mx-auto w-full max-w-[1280px] flex-1 space-y-6 px-4 py-6 sm:px-8 sm:py-8">
           <ResearchBar
             live={researchLive}
+            sources={researchSources}
             loading={loading}
             onResearch={runProductResearch}
             inputRef={researchInputRef}
@@ -720,7 +725,7 @@ export default function HomePage() {
           )}
 
           {loading ? (
-            <PipelineLoader key={loadingLabel ?? "init"} label={loadingLabel} variant={loadingVariant} />
+            <PipelineLoader key={loadingLabel ?? "init"} label={loadingLabel} variant={loadingVariant} sources={researchSources} />
           ) : data ? (
             <div key={`${tab}-${data.active_domain}-${data.active_sub_niche}`} className="animate-fade-up">
               {tab === "explorer" && (

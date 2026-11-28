@@ -30,6 +30,11 @@ export function liveResearchAvailable(): boolean {
   return redditConfigured() || youtubeConfigured();
 }
 
+/** Which live sources are switched on (for the UI). */
+export function liveSources(): ("youtube" | "reddit")[] {
+  return [...(youtubeConfigured() ? ["youtube" as const] : []), ...(redditConfigured() ? ["reddit" as const] : [])];
+}
+
 function demoSignals(query: string): { signals: FetchedSignal[]; links: SourceLink[] } {
   const qTokens = new Set(tokenize(query));
   const scored = D2C_SIGNALS.map((s) => ({

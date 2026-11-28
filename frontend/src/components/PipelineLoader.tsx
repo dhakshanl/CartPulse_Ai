@@ -14,8 +14,8 @@ const ML_STAGES = [
 ];
 
 const RESEARCH_STAGES = [
-  { key: "reddit", label: "Searching Reddit", detail: "Indian shopping subreddits" },
   { key: "youtube", label: "Reading YouTube comments", detail: "top review videos · IN" },
+  { key: "reddit", label: "Searching Reddit", detail: "Indian shopping subreddits" },
   { key: "clean", label: "Removing names, links & spam", detail: "privacy scrub" },
   { key: "embed", label: "Embedding posts", detail: "Gemini or TF-IDF" },
   { key: "cluster", label: "Clustering buyers", detail: "K-Means + GMM" },
@@ -25,11 +25,17 @@ const RESEARCH_STAGES = [
 export default function PipelineLoader({
   label,
   variant = "ml",
+  sources,
 }: {
   label?: string;
   variant?: "ml" | "research";
+  sources?: string[];
 }) {
-  const STAGES = variant === "research" ? RESEARCH_STAGES : ML_STAGES;
+  // Only show the Reddit step when Reddit is switched on.
+  const STAGES =
+    variant === "research"
+      ? RESEARCH_STAGES.filter((s) => s.key !== "reddit" || sources?.includes("reddit"))
+      : ML_STAGES;
   const [step, setStep] = useState(0);
 
   useEffect(() => {

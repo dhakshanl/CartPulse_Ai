@@ -28,7 +28,8 @@ export default function ResearchSources({ meta }: { meta: ResearchMeta }) {
             {total} public posts about <span className="text-fog-50">“{meta.query}”</span>
             {meta.mode === "live" && (
               <>
-                {" "}· {meta.counts.reddit} from Reddit, {meta.counts.youtube} from YouTube
+                {" "}· {meta.counts.youtube} from YouTube
+                {meta.counts.reddit > 0 && <>, {meta.counts.reddit} from Reddit</>}
               </>
             )}
             <span className="text-fog-500"> · {fetched.toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}</span>

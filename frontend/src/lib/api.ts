@@ -297,10 +297,11 @@ export const api = {
     });
   },
   // Research lives only in the Next.js API routes (not the FastAPI backend), so always call same-origin.
-  researchStatus: async (): Promise<{ live: boolean }> => {
+  researchStatus: async (): Promise<{ live: boolean; sources: string[] }> => {
     const res = await fetch("/api/research/status", { cache: "no-store" });
-    if (!res.ok) return { live: false };
-    return (await res.json()) as { live: boolean };
+    if (!res.ok) return { live: false, sources: [] };
+    const body = (await res.json()) as { live: boolean; sources?: string[] };
+    return { live: body.live, sources: body.sources ?? [] };
   },
   importShopify: async (opts: {
     store?: string;

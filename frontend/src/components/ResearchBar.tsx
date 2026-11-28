@@ -6,13 +6,17 @@ import { LiveDot } from "./ui";
 
 const EXAMPLES = ["gel sunscreen", "anti tarnish earrings", "protein powder", "kurta set for haldi"];
 
+const SOURCE_NAMES: Record<string, string> = { youtube: "YouTube", reddit: "Reddit" };
+
 export default function ResearchBar({
   live,
+  sources = [],
   loading,
   onResearch,
   inputRef,
 }: {
   live: boolean | null;
+  sources?: string[];
   loading: boolean;
   onResearch: (query: string) => void;
   inputRef?: React.Ref<HTMLInputElement>;
@@ -34,7 +38,7 @@ export default function ResearchBar({
             <span className="eyebrow">Research real shoppers</span>
           </div>
           <p className="mt-1.5 text-sm leading-snug text-fog-400">
-            Type your product. We read public Reddit and YouTube posts, remove names and links, and
+            Type your product. We read public YouTube review comments, remove names and links, and
             find the buyer groups.
           </p>
         </div>
@@ -63,7 +67,7 @@ export default function ResearchBar({
                 "Checking sources…"
               ) : live ? (
                 <>
-                  <LiveDot /> Live: Reddit + YouTube
+                  <LiveDot /> Live: {sources.map((s) => SOURCE_NAMES[s] ?? s).join(" + ") || "public posts"}
                 </>
               ) : (
                 <>

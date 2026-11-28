@@ -13,7 +13,7 @@ import {
   sanitizeResearchSnapshot,
 } from "@/lib/serverPipeline";
 import { ShopifyImportError, importShopifyCatalog } from "@/lib/shopify";
-import { ResearchError, liveResearchAvailable, runResearch } from "@/lib/research/pipeline";
+import { ResearchError, liveResearchAvailable, liveSources, runResearch } from "@/lib/research/pipeline";
 import { checkRateLimit, clientKey } from "@/lib/research/rateLimit";
 
 export const runtime = "nodejs";
@@ -69,7 +69,7 @@ export async function GET(
   }
 
   if (path === "research/status") {
-    return NextResponse.json({ live: liveResearchAvailable() });
+    return NextResponse.json({ live: liveResearchAvailable(), sources: liveSources() });
   }
 
   if (path === "catalog") {
