@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { Sparkles, Crosshair, BarChart3, Layers } from "lucide-react";
 import {
   api,
@@ -30,12 +30,18 @@ export default function PersonaExplorer({ data }: Props) {
   );
   const [filterCluster, setFilterCluster] = useState<number | null>(null);
   const [visitorQuery, setVisitorQuery] = useState(
-    "gentle fragrance free acne moisturizer under 600"
+    "haldi mustard kurta set and waterproof anti tarnish earrings under 3000"
   );
-  const [visitorBudget, setVisitorBudget] = useState<string>("600");
+  const [visitorBudget, setVisitorBudget] = useState<string>("3000");
   const [visitorResult, setVisitorResult] =
     useState<ClassifyVisitorResponse | null>(null);
   const [classifying, setClassifying] = useState(false);
+
+  useEffect(() => {
+    setSelectedPoint(data.points[0] ?? null);
+    setFilterCluster(null);
+    setVisitorResult(null);
+  }, [data]);
 
   const personaNameById = useMemo(() => {
     const map: Record<number, string> = {};
@@ -326,13 +332,18 @@ export default function PersonaExplorer({ data }: Props) {
             </h3>
             {selectedPoint ? (
               <div className="mt-3 space-y-3">
-                <div className="flex items-center gap-2 text-xs">
+                <div className="flex flex-wrap items-center gap-2 text-xs">
                   <span className="rounded-md bg-slate-100 px-2 py-0.5 font-semibold text-slate-700">
                     {selectedPoint.source}
                   </span>
                   <span className="rounded-md bg-indigo-50 px-2 py-0.5 font-semibold text-indigo-700">
                     {selectedPoint.category}
                   </span>
+                  {selectedPoint.region && (
+                    <span className="rounded-md bg-emerald-50 px-2 py-0.5 font-semibold text-emerald-700">
+                      {selectedPoint.region}
+                    </span>
+                  )}
                 </div>
                 <p className="rounded-lg bg-slate-50 p-3 text-xs leading-relaxed text-slate-700">
                   &ldquo;{selectedPoint.text}&rdquo;

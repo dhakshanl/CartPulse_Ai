@@ -2,6 +2,7 @@ export interface Product {
   sku: string;
   name: string;
   category: string;
+  sub_niche?: string;
   price_inr: number;
   stock: number;
   rating: number;
@@ -25,6 +26,8 @@ export interface SignalPoint {
   id: string;
   source: string;
   category: string;
+  sub_niche?: string;
+  region?: string;
   price_bucket: string;
   text: string;
   umap_x: number;
@@ -38,6 +41,8 @@ export interface AdKit {
   negative_exclusions: string[];
   ad_headlines: string[];
   ad_primary_copy: string;
+  instagram_reel_hook: string;
+  whatsapp_recovery_msg: string;
   recommended_bundle_angle: string;
 }
 
@@ -65,7 +70,28 @@ export interface DemandGapItem {
   reason: string;
 }
 
+export interface AreaOpportunity {
+  area_name: string;
+  cities: string[];
+  opportunity_score: number;
+  recommended_budget_share_pct: number;
+  signal_count: number;
+  share_of_demand_pct: number;
+  dominant_persona: string;
+  why_this_area: string;
+  best_channels: string[];
+}
+
+export interface DomainInfo {
+  domain: string;
+  sub_niches: string[];
+  sku_count: number;
+  signal_count: number;
+}
+
 export interface PersonaDiscoveryResponse {
+  active_domain: string;
+  active_sub_niche: string;
   embedding_backend: string;
   naming_backend: string;
   total_signals: number;
@@ -77,6 +103,8 @@ export interface PersonaDiscoveryResponse {
   personas: PersonaCluster[];
   points: SignalPoint[];
   demand_gaps: DemandGapItem[];
+  top_sales_areas: AreaOpportunity[];
+  geo_exclusions: string[];
 }
 
 export interface ClassifyVisitorResponse {
@@ -113,7 +141,27 @@ async function requestJson<T>(path: string, init?: RequestInit): Promise<T> {
 
 export const api = {
   getCatalog: () => requestJson<Product[]>("/api/catalog"),
+  getDomains: () => requestJson<DomainInfo[]>("/api/domains"),
   getPersonas: () => requestJson<PersonaDiscoveryResponse>("/api/personas"),
+  discoverDomain: (
+    domain: string,
+    subNiche = "All",
+    customDomainPrompt = "",
+    useGemini = true
+  ) =>
+    requestJson<PersonaDiscoveryResponse>("/api/personas/discover-domain", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        domain,
+        sub_niche: subNiche,
+        custom_domain_prompt: customDomainPrompt,
+        cluster_dim: 8,
+        k_min: 3,
+        k_max: 8,
+        use_gemini: useGemini,
+      }),
+    }),
   discoverPersonas: (clusterDim = 8, kMin = 3, kMax = 8, useGemini = true) =>
     requestJson<PersonaDiscoveryResponse>("/api/personas/discover", {
       method: "POST",
