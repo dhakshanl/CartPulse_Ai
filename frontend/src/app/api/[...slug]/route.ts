@@ -9,8 +9,10 @@ import {
   getDomains,
   getPersonas,
   parseUploadedSignals,
+  sanitizeCatalog,
   sanitizeResearchSnapshot,
 } from "@/lib/serverPipeline";
+import { ShopifyImportError, importShopifyCatalog } from "@/lib/shopify";
 import { ResearchError, liveResearchAvailable, runResearch } from "@/lib/research/pipeline";
 import { checkRateLimit, clientKey } from "@/lib/research/rateLimit";
 
@@ -140,6 +142,39 @@ export async function POST(
     }
   }
 
+  if (path === "shopify/import") {
+    const limit = checkRateLimit(`shopify:${clientKey(req.headers)}`);
+    if (!limit.ok) {
+      return NextResponse.json(
+        { detail: `Too many imports. Try again in ${Math.ceil(limit.retryAfterSec / 60)} min.` },
+        { status: 429, headers: { "Retry-After": String(limit.retryAfterSec) } }
+      );
+    }
+    const body = (await req.json().catch(() => ({}))) as {
+      store?: string;
+      token?: string;
+      demo?: boolean;
+      owner_confirmed?: boolean;
+    };
+    if (!body.demo && body.owner_confirmed !== true) {
+      return NextResponse.json(
+        { detail: "Confirm that you own or manage this store before importing its catalog." },
+        { status: 400 }
+      );
+    }
+    try {
+      return NextResponse.json(
+        await importShopifyCatalog({ store: body.store, token: body.token, demo: body.demo === true })
+      );
+    } catch (err) {
+      const status = err instanceof ShopifyImportError ? err.status : 502;
+      return NextResponse.json(
+        { detail: err instanceof Error ? err.message : "Import failed." },
+        { status }
+      );
+    }
+  }
+
   if (path === "research") {
     const limit = checkRateLimit(clientKey(req.headers));
     if (!limit.ok) {
@@ -148,9 +183,9 @@ export async function POST(
         { status: 429, headers: { "Retry-After": String(limit.retryAfterSec) } }
       );
     }
-    const body = (await req.json().catch(() => ({}))) as { query?: string };
+    const body = (await req.json().catch(() => ({}))) as { query?: string; catalog?: unknown };
     try {
-      return NextResponse.json(await runResearch(body.query ?? ""));
+      return NextResponse.json(await runResearch(body.query ?? "", sanitizeCatalog(body.catalog)));
     } catch (err) {
       const status = err instanceof ResearchError ? err.status : 500;
       return NextResponse.json(
@@ -165,6 +200,7 @@ export async function POST(
       query?: string;
       budget_max_inr?: number | null;
       research?: unknown;
+      catalog?: unknown;
     };
     if (!body.query?.trim()) {
       return NextResponse.json({ detail: "Query is required." }, { status: 400 });
@@ -174,7 +210,8 @@ export async function POST(
         ctx,
         body.query.trim(),
         body.budget_max_inr ?? null,
-        sanitizeResearchSnapshot(body.research)
+        sanitizeResearchSnapshot(body.research),
+        sanitizeCatalog(body.catalog)
       )
     );
   }
@@ -186,6 +223,7 @@ export async function POST(
       utm_persona_id?: number | null;
       use_gemini?: boolean;
       research?: unknown;
+      catalog?: unknown;
     };
     if (!body.query?.trim()) {
       return NextResponse.json({ detail: "Query is required." }, { status: 400 });
@@ -196,7 +234,8 @@ export async function POST(
       body.budget_max_inr ?? null,
       body.utm_persona_id ?? null,
       body.use_gemini ?? true,
-      sanitizeResearchSnapshot(body.research)
+      sanitizeResearchSnapshot(body.research),
+      sanitizeCatalog(body.catalog)
     );
     return NextResponse.json(result);
   }
@@ -208,6 +247,7 @@ export async function POST(
       utm_persona_id?: number | null;
       use_gemini?: boolean;
       research?: unknown;
+      catalog?: unknown;
     };
     if (!body.query?.trim()) {
       return NextResponse.json({ detail: "Query is required." }, { status: 400 });
@@ -218,7 +258,8 @@ export async function POST(
       body.budget_max_inr ?? null,
       body.utm_persona_id ?? null,
       body.use_gemini ?? true,
-      sanitizeResearchSnapshot(body.research)
+      sanitizeResearchSnapshot(body.research),
+      sanitizeCatalog(body.catalog)
     );
     return new NextResponse(stream, {
       headers: {
