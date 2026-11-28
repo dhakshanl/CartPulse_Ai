@@ -13,6 +13,7 @@ import {
   MessageCircle,
   Rocket,
   Send,
+  ShoppingBag,
   X,
 } from "lucide-react";
 import { PersonaCluster, PersonaDiscoveryResponse } from "@/lib/api";
@@ -195,7 +196,7 @@ export default function MarketingHub({ data, onSimulateAdClick, onLaunchCampaign
             <div className="overflow-hidden rounded-2xl border border-white/[0.08] bg-[#fafafa] text-[#111]">
               <div className="flex items-center gap-2.5 px-4 py-3">
                 <div className="flex h-8 w-8 items-center justify-center rounded-full text-xs font-bold text-white" style={{ backgroundColor: color }}>
-                  {data.active_domain.slice(0, 1)}
+                  <ShoppingBag className="h-3.5 w-3.5" />
                 </div>
                 <div className="leading-tight">
                   <div className="text-[13px] font-semibold">Your Store</div>
@@ -276,7 +277,7 @@ export default function MarketingHub({ data, onSimulateAdClick, onLaunchCampaign
             <div className="flex aspect-[9/14] flex-col overflow-hidden rounded-2xl border border-white/[0.08] bg-[#0b141a]">
               <div className="flex items-center gap-2.5 bg-[#1f2c34] px-3 py-2.5">
                 <div className="flex h-7 w-7 items-center justify-center rounded-full text-[11px] font-bold text-white" style={{ backgroundColor: color }}>
-                  {data.active_domain.slice(0, 1)}
+                  <ShoppingBag className="h-3.5 w-3.5" />
                 </div>
                 <div className="leading-tight">
                   <div className="text-[12.5px] font-semibold text-[#e9edef]">Your Store</div>
