@@ -18,12 +18,14 @@ import {
 } from "lucide-react";
 import { PersonaCluster, PersonaDiscoveryResponse } from "@/lib/api";
 import { seriesColor } from "@/lib/palette";
-import { SectionHeader, Swatch } from "./ui";
+import { SectionHeader, Swatch, formatPrice } from "./ui";
 
 interface Props {
   data: PersonaDiscoveryResponse;
   onSimulateAdClick: (persona: PersonaCluster) => void;
   onLaunchCampaign?: (persona: PersonaCluster) => void;
+  /** Connected Shopify store, if any. */
+  storeName?: string;
 }
 
 function useCopy() {
@@ -58,7 +60,7 @@ function downloadAdKit(p: PersonaCluster) {
   URL.revokeObjectURL(url);
 }
 
-export default function MarketingHub({ data, onSimulateAdClick, onLaunchCampaign }: Props) {
+export default function MarketingHub({ data, onSimulateAdClick, onLaunchCampaign, storeName }: Props) {
   const [activeId, setActiveId] = useState<number>(data.personas[0]?.cluster_id ?? 0);
   const [headlineIdx, setHeadlineIdx] = useState(0);
   const [reviewPersona, setReviewPersona] = useState<PersonaCluster | null>(null);
@@ -74,7 +76,9 @@ export default function MarketingHub({ data, onSimulateAdClick, onLaunchCampaign
   const color = seriesColor(persona.cluster_id);
   const kit = persona.ad_kit;
   const headline = kit.ad_headlines[headlineIdx] ?? kit.ad_headlines[0] ?? "";
-  const hero = persona.recommended_skus[0];
+  // Sample personas recommend sample products: don't advertise those for a connected store.
+  const sampleOverStore = Boolean(storeName) && !data.research_meta;
+  const hero = sampleOverStore ? undefined : persona.recommended_skus[0];
 
   function handleLaunch() {
     if (!reviewPersona) return;
@@ -102,6 +106,14 @@ export default function MarketingHub({ data, onSimulateAdClick, onLaunchCampaign
         }
         description="Gemini wrote each persona its own targeting, ad copy, reel hook and WhatsApp follow-up. Preview them as shoppers would see them."
       />
+
+      {sampleOverStore && (
+        <p className="rounded-xl border border-warn/25 bg-warn/[0.06] px-4 py-2.5 text-xs text-fog-200">
+          These ad kits come from sample shoppers, so they don&apos;t feature your products. Run{" "}
+          <span className="font-semibold text-fog-50">Research real shoppers</span> on one of your products to get
+          ads built around {storeName}&apos;s catalog.
+        </p>
+      )}
 
       {/* Persona switcher */}
       <div className="flex gap-2 overflow-x-auto pb-1">
@@ -199,18 +211,22 @@ export default function MarketingHub({ data, onSimulateAdClick, onLaunchCampaign
                   <ShoppingBag className="h-3.5 w-3.5" />
                 </div>
                 <div className="leading-tight">
-                  <div className="text-[13px] font-semibold">Your Store</div>
+                  <div className="text-[13px] font-semibold">{storeName ?? "Your Store"}</div>
                   <div className="text-[11px] text-[#666]">Sponsored</div>
                 </div>
               </div>
               <p className="px-4 pb-3 text-[13px] leading-relaxed text-[#222]">{kit.ad_primary_copy}</p>
               <div
-                className="relative flex aspect-[2/1] items-end p-4"
+                className="relative flex aspect-[2/1] items-end overflow-hidden p-4"
                 style={{ background: `linear-gradient(135deg, ${color}, #11131a 140%)` }}
               >
+                {hero?.image_url && (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={hero.image_url} alt="" className="absolute inset-0 h-full w-full object-cover" />
+                )}
                 {hero && (
-                  <div className="rounded-lg bg-black/35 px-3 py-1.5 text-xs font-medium text-white backdrop-blur">
-                    {hero.name} · ₹{hero.price_inr}
+                  <div className="relative rounded-lg bg-black/45 px-3 py-1.5 text-xs font-medium text-white backdrop-blur">
+                    {hero.name} · {formatPrice(hero.price_inr, hero.currency)}
                   </div>
                 )}
               </div>

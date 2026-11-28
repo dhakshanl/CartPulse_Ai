@@ -817,6 +817,7 @@ export default function HomePage() {
                   data={data}
                   onSimulateAdClick={handleSimulateAdClick}
                   onLaunchCampaign={handleLaunchCampaign}
+                  storeName={shopify?.store}
                 />
               )}
               {tab === "storefront" && (
