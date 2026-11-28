@@ -3,6 +3,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowUp,
+  ExternalLink,
   CheckCircle2,
   Mic,
   MicOff,
@@ -16,7 +17,7 @@ import {
 } from "lucide-react";
 import { api, CopilotResponse, PersonaCluster, Product, ResearchSnapshot } from "@/lib/api";
 import { SERIES, seriesColor } from "@/lib/palette";
-import { SectionHeader, Swatch, formatInr } from "./ui";
+import { SectionHeader, Swatch, formatPrice } from "./ui";
 
 interface Campaign {
   id: string;
@@ -36,6 +37,9 @@ interface Props {
   /** Researched personas to score against instead of the sample set. */
   research?: ResearchSnapshot | null;
   researchQuery?: string;
+  /** Seller's imported catalog (e.g. Shopify), sent with copilot calls. */
+  importedCatalog?: Product[] | null;
+  storeName?: string;
 }
 
 interface DemoReceipt {
@@ -67,7 +71,11 @@ export default function StorefrontCopilot({
   topAreaName = "Mumbai & Coastal West",
   research = null,
   researchQuery,
+  importedCatalog = null,
+  storeName,
 }: Props) {
+  const currency = catalog.find((p) => p.currency)?.currency;
+  const money = (n: number) => formatPrice(n, currency);
   const [selectedCategory, setSelectedCategory] = useState<string>("All");
   const [query, setQuery] = useState<string>("haldi mustard kurta set and lightweight earrings under 3000");
   const [budget, setBudget] = useState<string>("3000");
@@ -150,7 +158,7 @@ export default function StorefrontCopilot({
     messageRef.current = "";
     try {
       let dataReceived = false;
-      for await (const event of api.copilotRecommendStream(q, maxBudget, personaId, research)) {
+      for await (const event of api.copilotRecommendStream(q, maxBudget, personaId, research, importedCatalog)) {
         if (event.type === "data") {
           dataReceived = true;
           setCopilotRes({
@@ -173,11 +181,11 @@ export default function StorefrontCopilot({
         }
       }
       if (!dataReceived) {
-        setCopilotRes(await api.copilotRecommend(q, maxBudget, personaId, research));
+        setCopilotRes(await api.copilotRecommend(q, maxBudget, personaId, research, importedCatalog));
       }
     } catch {
       try {
-        setCopilotRes(await api.copilotRecommend(q, maxBudget, personaId, research));
+        setCopilotRes(await api.copilotRecommend(q, maxBudget, personaId, research, importedCatalog));
       } catch (err) {
         setCopilotRes(null);
         setCopilotError(err instanceof Error ? err.message : "Copilot unavailable.");
@@ -349,7 +357,7 @@ export default function StorefrontCopilot({
                   {copilotRes?.budget_inr ? (
                     <div className="flex items-center gap-1.5 px-1 text-[11px] text-fog-500">
                       <span className="rounded-md bg-white/[0.05] px-1.5 py-0.5 font-mono text-fog-200">
-                        Budget {formatInr(copilotRes.budget_inr)}
+                        Budget {money(copilotRes.budget_inr)}
                       </span>
                       {copilotRes.budget_source === "query" ? "read from the shopper's message" : "from the budget box"}
                     </div>
@@ -359,14 +367,19 @@ export default function StorefrontCopilot({
                     <div className="rounded-2xl border border-white/[0.06] bg-ink-950/40 p-3">
                       <div className="flex items-center justify-between px-1 text-xs">
                         <span className="text-fog-500">Suggested bundle</span>
-                        <span className="font-mono text-fog-50">{formatInr(copilotRes.bundle_total_inr)}</span>
+                        <span className="font-mono text-fog-50">{money(copilotRes.bundle_total_inr)}</span>
                       </div>
                       <div className="mt-2 space-y-1.5">
                         {copilotRes.bundle_products.map((p) => (
                           <div key={p.sku} className="flex items-center gap-2.5 rounded-lg bg-white/[0.03] px-2.5 py-2 text-xs">
-                            <span className="h-6 w-6 shrink-0 rounded-md" style={{ background: `linear-gradient(135deg, ${categoryColor(p.category, productCategories)}, #11131a)` }} />
+                            {p.image_url ? (
+                              // eslint-disable-next-line @next/next/no-img-element
+                              <img src={p.image_url} alt="" className="h-6 w-6 shrink-0 rounded-md object-cover" loading="lazy" />
+                            ) : (
+                              <span className="h-6 w-6 shrink-0 rounded-md" style={{ background: `linear-gradient(135deg, ${categoryColor(p.category, productCategories)}, #11131a)` }} />
+                            )}
                             <span className="min-w-0 flex-1 truncate text-fog-50">{p.name}</span>
-                            <span className="font-mono text-fog-400">{formatInr(p.price_inr)}</span>
+                            <span className="font-mono text-fog-400">{money(p.price_inr)}</span>
                           </div>
                         ))}
                       </div>
@@ -493,12 +506,12 @@ export default function StorefrontCopilot({
                         <Plus className="h-3 w-3" />
                       </button>
                     </div>
-                    <span className="w-16 text-right font-mono text-xs text-fog-50">{formatInr(product.price_inr * qty)}</span>
+                    <span className="w-16 text-right font-mono text-xs text-fog-50">{money(product.price_inr * qty)}</span>
                   </div>
                 ))}
                 <div className="flex items-baseline justify-between border-t border-white/[0.05] pt-3">
                   <span className="text-sm text-fog-400">Total</span>
-                  <span className="font-display text-xl font-semibold text-fog-50">{formatInr(cartTotal)}</span>
+                  <span className="font-display text-xl font-semibold text-fog-50">{money(cartTotal)}</span>
                 </div>
                 <button onClick={completeDemoCheckout} className="btn-primary w-full">
                   <CheckCircle2 className="h-4 w-4" />
@@ -517,13 +530,13 @@ export default function StorefrontCopilot({
                 {receipt.items.map((it, i) => (
                   <div key={`${it.sku}-${i}`} className="flex justify-between gap-3">
                     <span className="truncate">{it.name}</span>
-                    <span>{formatInr(it.price_inr)}</span>
+                    <span>{money(it.price_inr)}</span>
                   </div>
                 ))}
                 <div className="my-3 border-t border-dashed border-ink-900/25" />
                 <div className="flex justify-between text-sm font-semibold">
                   <span>TOTAL</span>
-                  <span>{formatInr(receipt.totalInr)}</span>
+                  <span>{money(receipt.totalInr)}</span>
                 </div>
                 <div className="mt-3 space-y-0.5 text-[10.5px] text-ink-900/70">
                   <div>persona · {receipt.persona}</div>
@@ -540,7 +553,9 @@ export default function StorefrontCopilot({
         <div className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h3 className="font-display text-base font-semibold text-fog-50">
-              Storefront <span className="font-mono text-xs font-normal text-fog-500">{visibleCatalog.length} SKUs</span>
+              Storefront
+              {storeName && <span className="ml-2 text-sm font-normal text-[#95bf47]">· {storeName}</span>}{" "}
+              <span className="font-mono text-xs font-normal text-fog-500">{visibleCatalog.length} SKUs</span>
             </h3>
             <div className="flex flex-wrap gap-1">
               {categories.map((cat) => (
@@ -567,30 +582,66 @@ export default function StorefrontCopilot({
                   key={product.sku}
                   className={`panel panel-hover group flex flex-col overflow-hidden ${inBundle ? "!border-pulse-400/40 ring-1 ring-pulse-400/20" : ""}`}
                 >
-                  <div className="relative h-28 overflow-hidden" style={{ background: `radial-gradient(120% 120% at 20% 0%, ${color}55, transparent 60%), linear-gradient(160deg, #1b1f2b, #0c0e14)` }}>
-                    <div className="dot-grid absolute inset-0 opacity-40" />
-                    <div className="absolute bottom-3 left-4 font-display text-4xl font-semibold tracking-tighter text-white/[0.08]">
-                      {product.sku}
-                    </div>
+                  <div
+                    className={`relative overflow-hidden ${product.image_url ? "h-44 bg-white" : "h-28"}`}
+                    style={product.image_url ? undefined : { background: `radial-gradient(120% 120% at 20% 0%, ${color}55, transparent 60%), linear-gradient(160deg, #1b1f2b, #0c0e14)` }}
+                  >
+                    {product.image_url ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={product.image_url}
+                        alt={product.name}
+                        loading="lazy"
+                        className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]"
+                      />
+                    ) : (
+                      <>
+                        <div className="dot-grid absolute inset-0 opacity-40" />
+                        <div className="absolute bottom-3 left-4 font-display text-4xl font-semibold tracking-tighter text-white/[0.08]">
+                          {product.sku}
+                        </div>
+                      </>
+                    )}
                     <div className="absolute left-3 top-3 flex gap-1.5">
                       <span className="rounded-md bg-black/40 px-2 py-0.5 text-[10.5px] text-fog-200 backdrop-blur">{product.category}</span>
                       {inBundle && (
                         <span className="rounded-md bg-pulse-400 px-2 py-0.5 text-[10.5px] font-semibold text-ink-950">copilot pick</span>
                       )}
                     </div>
-                    <span className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-md bg-black/40 px-1.5 py-0.5 text-[10.5px] text-fog-50 backdrop-blur">
-                      <Star className="h-3 w-3 fill-warn text-warn" />
-                      {product.rating}
-                    </span>
+                    {product.rating > 0 && (
+                      <span className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-md bg-black/40 px-1.5 py-0.5 text-[10.5px] text-fog-50 backdrop-blur">
+                        <Star className="h-3 w-3 fill-warn text-warn" />
+                        {product.rating}
+                      </span>
+                    )}
                   </div>
                   <div className="flex flex-1 flex-col p-4">
-                    <h4 className="text-sm font-semibold leading-snug text-fog-50">{product.name}</h4>
+                    <h4 className="text-sm font-semibold leading-snug text-fog-50">
+                      {product.url ? (
+                        <a href={product.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-start gap-1 hover:underline">
+                          {product.name}
+                          <ExternalLink className="mt-0.5 h-3 w-3 shrink-0 text-fog-500" />
+                        </a>
+                      ) : (
+                        product.name
+                      )}
+                    </h4>
                     <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-fog-500">{product.highlights}</p>
                     <div className="mt-auto flex items-center justify-between pt-4">
                       <div>
-                        <div className="font-display text-lg font-semibold text-fog-50">{formatInr(product.price_inr)}</div>
-                        <div className={`text-[10.5px] ${out ? "text-bad" : product.stock < 10 ? "text-warn" : "text-fog-600"}`}>
-                          {out ? "Out of stock" : product.stock < 10 ? `Only ${product.stock} left` : `${product.stock} in stock`}
+                        <div className="font-display text-lg font-semibold text-fog-50">{money(product.price_inr)}</div>
+                        <div
+                          className={`text-[10.5px] ${
+                            out ? "text-bad" : product.stock_known !== false && product.stock < 10 ? "text-warn" : "text-fog-600"
+                          }`}
+                        >
+                          {out
+                            ? "Out of stock"
+                            : product.stock_known === false
+                              ? "In stock"
+                              : product.stock < 10
+                                ? `Only ${product.stock} left`
+                                : `${product.stock} in stock`}
                         </div>
                       </div>
                       <button
