@@ -1,4 +1,4 @@
-"""Embedding generation using Gemini embeddings with a deterministic offline semantic fallback."""
+"""Embedding generation using Gemini embeddings with caching and deterministic offline fallback."""
 
 from __future__ import annotations
 
@@ -9,6 +9,9 @@ from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.preprocessing import normalize
 
 from .config import settings
+
+# Process-level cache avoids burning free-tier Gemini RPM when switching domains
+_GEMINI_TEXT_CACHE: dict[str, list[float]] = {}
 
 
 def _l2_normalize(vectors: np.ndarray) -> np.ndarray:
@@ -34,16 +37,21 @@ class EmbeddingEngine:
 
         self._vectorizer: Optional[TfidfVectorizer] = None
         self._svd: Optional[TruncatedSVD] = None
+        self._fitted_docs: list[str] = []
 
     def _embed_with_gemini(self, texts: list[str], task_type: str = "CLUSTERING") -> np.ndarray:
-        """Batch-embed texts via google-genai gemini-embedding-001."""
+        """Batch-embed uncached texts via google-genai gemini-embedding-001."""
         from google.genai import types
 
         assert self._client is not None
-        all_vectors: list[list[float]] = []
-        batch_size = 50
-        for i in range(0, len(texts), batch_size):
-            batch = texts[i : i + batch_size]
+        uncached = [t for t in dict.fromkeys(texts) if f"{task_type}:{t}" not in _GEMINI_TEXT_CACHE]
+        # Guard against Gemini Free Tier 100 RPM limit on large bulk batches
+        if len(uncached) > 45:
+            raise RuntimeError("Batch exceeds safe free-tier RPM budget; using fast local embeddings.")
+
+        batch_size = 45
+        for i in range(0, len(uncached), batch_size):
+            batch = uncached[i : i + batch_size]
             response = self._client.models.embed_content(
                 model=settings.embed_model,
                 contents=batch,
@@ -52,23 +60,13 @@ class EmbeddingEngine:
                     output_dimensionality=self.output_dim,
                 ),
             )
-            for emb in response.embeddings:
-                all_vectors.append(list(emb.values))
-        return _l2_normalize(np.asarray(all_vectors, dtype=np.float32))
+            for text_item, emb in zip(batch, response.embeddings):
+                _GEMINI_TEXT_CACHE[f"{task_type}:{text_item}"] = list(emb.values)
 
-    def fit_transform_documents(self, texts: list[str]) -> np.ndarray:
-        """Fit local fallback (if used) and return normalized dense embeddings for documents."""
-        if not texts:
-            raise ValueError("Cannot embed an empty list of texts.")
+        vectors = [_GEMINI_TEXT_CACHE[f"{task_type}:{t}"] for t in texts]
+        return _l2_normalize(np.asarray(vectors, dtype=np.float32))
 
-        if self.use_gemini:
-            try:
-                return self._embed_with_gemini(texts, task_type="CLUSTERING")
-            except Exception:
-                # Fall back seamlessly if API quota or network fails during demo
-                self.use_gemini = False
-                self.backend_name = "local-tfidf-svd"
-
+    def _fit_local(self, texts: list[str]) -> np.ndarray:
         self._vectorizer = TfidfVectorizer(
             ngram_range=(1, 2),
             sublinear_tf=True,
@@ -86,20 +84,45 @@ class EmbeddingEngine:
             dense = self._svd.fit_transform(tfidf_matrix).astype(np.float32)
         return _l2_normalize(dense)
 
-    def transform_texts(self, texts: list[str], task_type: str = "CLUSTERING") -> np.ndarray:
-        """Embed unseen texts (e.g. catalog items or live visitor queries) into the same space."""
-        if not texts:
-            return np.empty((0, 0), dtype=np.float32)
-
-        if self.use_gemini:
-            return self._embed_with_gemini(texts, task_type=task_type)
-
+    def _transform_local(self, texts: list[str]) -> np.ndarray:
         if self._vectorizer is None:
-            raise RuntimeError("Local embedder must be fitted with fit_transform_documents first.")
-
+            if not self._fitted_docs:
+                raise RuntimeError("Local embedder must be fitted with fit_transform_documents first.")
+            self._fit_local(self._fitted_docs)
+        assert self._vectorizer is not None
         tfidf_matrix = self._vectorizer.transform(texts)
         if self._svd is not None:
             dense = self._svd.transform(tfidf_matrix).astype(np.float32)
         else:
             dense = tfidf_matrix.toarray().astype(np.float32)
         return _l2_normalize(dense)
+
+    def fit_transform_documents(self, texts: list[str]) -> np.ndarray:
+        """Fit local fallback (always ready) and return normalized dense embeddings for documents."""
+        if not texts:
+            raise ValueError("Cannot embed an empty list of texts.")
+
+        self._fitted_docs = list(texts)
+        if self.use_gemini:
+            try:
+                return self._embed_with_gemini(texts, task_type="CLUSTERING")
+            except Exception:
+                self.use_gemini = False
+                self.backend_name = "local-tfidf-svd"
+
+        return self._fit_local(texts)
+
+    def transform_texts(self, texts: list[str], task_type: str = "CLUSTERING") -> np.ndarray:
+        """Embed unseen texts (e.g. catalog items or live visitor queries) into the same space."""
+        if not texts:
+            return np.empty((0, 0), dtype=np.float32)
+
+        if self.use_gemini:
+            try:
+                return self._embed_with_gemini(texts, task_type=task_type)
+            except Exception:
+                # Never fail mid-request on 429; fall back cleanly in aligned local space
+                self.use_gemini = False
+                self.backend_name = "local-tfidf-svd"
+
+        return self._transform_local(texts)
