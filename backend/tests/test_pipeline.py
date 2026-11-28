@@ -144,3 +144,11 @@ def test_fastapi_routes_and_openapi() -> None:
     )
     assert custom_res.total_signals == 12
     assert custom_res.top_sales_areas
+
+    # Verify precomputed cache + lazy model fitting for live visitor queries
+    cached_pipe = CartPulsePipeline()
+    cached_pipe._use_gemini = False
+    cached = cached_pipe.get_or_discover()
+    assert cached.best_k >= 3
+    lazy_vis = cached_pipe.classify_visitor("gentle cleanser for sensitive skin under 600", budget_max_inr=600)
+    assert lazy_vis.soft_memberships
