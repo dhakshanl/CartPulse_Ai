@@ -242,6 +242,23 @@ export const api = {
       body: formData,
     });
   },
+  // Research lives only in the Next.js API routes (not the FastAPI backend), so always call same-origin.
+  researchStatus: async (): Promise<{ live: boolean }> => {
+    const res = await fetch("/api/research/status", { cache: "no-store" });
+    if (!res.ok) return { live: false };
+    return (await res.json()) as { live: boolean };
+  },
+  researchProduct: async (query: string): Promise<PersonaDiscoveryResponse> => {
+    const res = await fetch("/api/research", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ query }),
+      signal: AbortSignal.timeout(75000),
+    });
+    const json = (await res.json().catch(() => ({}))) as { detail?: string };
+    if (!res.ok) throw new Error(json.detail || `Research failed (${res.status})`);
+    return json as PersonaDiscoveryResponse;
+  },
   classifyVisitor: (query: string, budgetMaxInr?: number) =>
     requestJson<ClassifyVisitorResponse>("/api/personas/classify-visitor", {
       method: "POST",
