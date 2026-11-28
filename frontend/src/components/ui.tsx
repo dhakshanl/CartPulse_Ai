@@ -170,3 +170,13 @@ export function Swatch({ color, size = 8 }: { color: string; size?: number }) {
 export function formatInr(n: number): string {
   return `₹${Math.round(n).toLocaleString("en-IN")}`;
 }
+
+/** Price in the product's own currency (imported stores may not use INR). */
+export function formatPrice(n: number, currency?: string): string {
+  if (!currency || currency === "INR") return formatInr(n);
+  try {
+    return new Intl.NumberFormat("en-IN", { style: "currency", currency, maximumFractionDigits: 0 }).format(n);
+  } catch {
+    return `${currency} ${Math.round(n)}`;
+  }
+}
