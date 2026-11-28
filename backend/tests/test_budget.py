@@ -36,3 +36,9 @@ def test_nothing_fits_returns_closest_option() -> None:
     built = build_budgeted_bundle(ranked, 1000)
     assert built.bundle == [] and built.closest_over_budget is not None
     assert built.closest_over_budget.sku == "C"
+
+
+def test_closest_option_ignores_weak_matches() -> None:
+    ranked = [(_p("ANARKALI", 2699), 0.6), (_p("SUNSCREEN", 599), 0.1)]
+    built = build_budgeted_bundle(ranked, 500)
+    assert built.closest_over_budget is not None and built.closest_over_budget.sku == "ANARKALI"

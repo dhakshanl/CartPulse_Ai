@@ -66,7 +66,10 @@ def build_budgeted_bundle(
         total += product.price_inr
     closest = None
     if not bundle and budget is not None and relevant:
-        closest = min((p for p, _ in relevant), key=lambda p: p.price_inr)
+        # Cheapest of the strongly relevant items (>= half the top score), not anything loosely related.
+        top_score = max(s for _, s in relevant)
+        strong = [p for p, s in relevant if s >= top_score * 0.5]
+        closest = min(strong, key=lambda p: p.price_inr)
     return BudgetedBundle(bundle=bundle, total=total, closest_over_budget=closest)
 
 

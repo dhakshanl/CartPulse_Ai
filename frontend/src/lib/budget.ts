@@ -35,7 +35,7 @@ export function resolveBudget(
 export interface BudgetedBundle {
   bundle: Product[];
   total: number;
-  /** Best-matching relevant item that is over budget, when nothing fits. */
+  /** Cheapest strongly relevant item (≥ half the top score), when nothing fits the budget. */
   closestOverBudget: Product | null;
 }
 
@@ -57,9 +57,11 @@ export function buildBudgetedBundle(
     bundle.push(product);
     total += product.price_inr;
   }
+  const topScore = relevant[0]?.score ?? 0;
+  const strong = relevant.filter((r) => r.score >= topScore * 0.5);
   const closestOverBudget =
     bundle.length === 0 && budget !== null
-      ? [...relevant].sort((a, b) => a.product.price_inr - b.product.price_inr)[0]?.product ?? null
+      ? [...strong].sort((a, b) => a.product.price_inr - b.product.price_inr)[0]?.product ?? null
       : null;
   return { bundle, total, closestOverBudget };
 }
