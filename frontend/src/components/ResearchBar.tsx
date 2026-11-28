@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import { ArrowRight, Radar } from "lucide-react";
 import { LiveDot } from "./ui";
 
-const EXAMPLES = ["gel sunscreen", "anti tarnish earrings", "protein powder", "kurta set for haldi"];
+const EXAMPLES = ["gel sunscreen", "anti tarnish earrings", "probiotic supplement", "kurta set for haldi"];
 
 const SOURCE_NAMES: Record<string, string> = { youtube: "YouTube", reddit: "Reddit" };
 
