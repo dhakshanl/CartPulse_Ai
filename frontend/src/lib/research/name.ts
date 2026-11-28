@@ -22,7 +22,14 @@ function titleCase(s: string): string {
 
 export function fallbackCopy(product: string, b: ClusterBrief, idx: number): PersonaCopy {
   const [k1 = product, k2 = "value"] = b.keywords;
-  const name = `${titleCase(k1)} & ${titleCase(k2)} Seekers`;
+  const corpus = b.samples.join(" ").toLowerCase();
+  // Keep real phrases together ("anti tarnish"), otherwise join two themes.
+  const phrase = corpus.includes(`${k1} ${k2}`)
+    ? `${k1} ${k2}`
+    : corpus.includes(`${k2} ${k1}`)
+      ? `${k2} ${k1}`
+      : null;
+  const name = phrase ? `${titleCase(phrase)} Seekers` : `${titleCase(k1)} & ${titleCase(k2)} Seekers`;
   return {
     persona_name: b.keywords.length ? name : `${titleCase(product)} Shoppers ${idx + 1}`,
     tagline: `People researching ${product} who keep raising ${b.keywords.slice(0, 3).join(", ") || "quality"}.`,

@@ -7,7 +7,9 @@ const STOP = new Set(
     "those i me my we our you your he she they them their his her what which who whom do does did doing have has had " +
     "having not no so too very can will just should would could also than then there here about into over after before " +
     "up down out off again more most some any all each only own same such both few other am im ive dont didnt doesnt " +
-    "cant wont isnt arent really get got like one even much still use used using"
+    "cant wont isnt arent really get got like one even much still use used using need needs needed looking " +
+    "want wants wanted under year years old please help buy bought best good great thanks anyone someone know " +
+    "think make made going well way day days time times thing things lot new"
   ).split(" ")
 );
 
