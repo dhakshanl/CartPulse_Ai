@@ -100,3 +100,39 @@ npm --prefix frontend run build
 ## Deployment Notes (Vercel)
 - **Single-Click Vercel Deployment**: Import this repository on Vercel, set **Root Directory** to `frontend`, and click **Deploy**. Built-in Next.js App Router API routes ([frontend/src/app/api/[...slug]/route.ts](frontend/src/app/api/%5B...slug%5D/route.ts)) serve precomputed UMAP + KMeans + GMM snapshots, soft membership scoring, top sales areas, and SSE copilot streaming directly on Vercel with zero external backend server setup.
 - **Optional Gemini Live Copy on Vercel**: Add `GEMINI_API_KEY` (and optional `GEMINI_CHAT_MODEL=gemini-3.5-flash-lite`) in Vercel Project Environment Variables. Leave `NEXT_PUBLIC_API_URL` unset so all browser requests use same-origin `/api/*` serverless endpoints.
+
+---
+
+## Live Product Research (Reddit + YouTube)
+Type a product in **Research real shoppers** and CartPulse builds personas from real public posts:
+
+```text
+Product name
+   ├──► Reddit Data API (app-only OAuth): Indian shopping subreddits + "<product> india"
+   ├──► YouTube Data API v3: comments on top review videos (regionCode=IN)
+   ▼
+Privacy scrub: usernames, @handles, links, emails, phone numbers removed; spam/short/non-Latin posts dropped
+   ▼
+Embeddings: gemini-embedding-001 (TF-IDF fallback without GEMINI_API_KEY)
+   ▼
+PCA → 16D cluster space → K-Means (K=3..10, best silhouette, min group 5%) → spherical GMM (EM) soft membership
+   ▼
+Gemini names each persona + ad kit from its own posts (template fallback)
+```
+
+Code: [frontend/src/lib/research/](frontend/src/lib/research/) · endpoint `POST /api/research` (`GET /api/research/status` reports live/demo).
+
+**Setup on Vercel** (Project → Settings → Environment Variables), all server-side only, never `NEXT_PUBLIC_`:
+| Variable | Where to get it |
+|---|---|
+| `REDDIT_CLIENT_ID`, `REDDIT_CLIENT_SECRET` | https://www.reddit.com/prefs/apps → create app (type *script*) |
+| `YOUTUBE_API_KEY` | Google Cloud Console → enable *YouTube Data API v3* → Credentials → API key |
+| `GEMINI_API_KEY` (recommended) | Google AI Studio: better embeddings and persona names |
+
+Either Reddit or YouTube alone is enough for live mode. Without any of them the feature runs in **demo mode** on the bundled simulated signals and says so in the UI.
+
+**Limits and data use**
+- YouTube quota: a search costs 100 units and each comment page 1 unit; the default 10,000 units/day allows ~90 research runs per day.
+- Research is rate-limited to 6 runs per visitor per 10 minutes (best effort on serverless). Set quota/budget alerts on all keys.
+- Only post text plus the public thread/video link is used; no author data is stored. Results are not persisted.
+- Follow Reddit's Data API terms and YouTube's API Services terms; commercial use may need separate agreements.
