@@ -28,6 +28,7 @@ app = FastAPI(
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.cors_origins,
+    allow_origin_regex=settings.cors_origin_regex or None,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -42,6 +43,9 @@ def health() -> dict[str, object]:
         "status": "ok",
         "products_loaded": len(pipeline.products),
         "signals_loaded": len(pipeline.signals),
+        "active_domain": pipeline.active_domain,
+        "active_preset": pipeline.active_preset,
+        "cache_warmed": pipeline._last_discovery is not None,
         "gemini_configured": settings.has_live_gemini,
     }
 
