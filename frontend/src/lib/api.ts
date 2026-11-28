@@ -3,11 +3,18 @@ export interface Product {
   name: string;
   category: string;
   sub_niche?: string;
+  /** Price in the store's currency (INR unless `currency` says otherwise). */
   price_inr: number;
   stock: number;
+  /** False when the source only says in/out of stock (e.g. Shopify's public feed). */
+  stock_known?: boolean;
+  /** 0 means no rating is available. */
   rating: number;
   tags: string[];
   highlights: string;
+  image_url?: string;
+  url?: string;
+  currency?: string;
 }
 
 export interface KSearchResult {
