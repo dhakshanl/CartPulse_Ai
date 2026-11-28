@@ -169,6 +169,14 @@ class CopilotRequest(BaseModel):
     use_gemini: Optional[bool] = None
 
 
+class EvidenceSnippet(BaseModel):
+    """Supporting evidence from catalog or reviews for a product recommendation."""
+    source: Literal["catalog", "review"] = "catalog"
+    sku: Optional[str] = None
+    text: str
+    score: float = 0.0  # similarity score (lower = better for Chroma distance)
+
+
 class CopilotResponse(BaseModel):
     query: str
     detected_persona: Optional[str] = None
@@ -177,3 +185,4 @@ class CopilotResponse(BaseModel):
     bundle_total_inr: int
     copilot_message: str
     is_demand_gap: bool = False
+    evidence: list[EvidenceSnippet] = []

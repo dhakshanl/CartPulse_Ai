@@ -16,6 +16,7 @@ from .copilot import StorefrontCopilot, product_to_text
 from .embeddings import EmbeddingEngine
 from .geo import compute_area_opportunities
 from .namer import ClusterNamer, extract_top_keywords, synthesize_custom_domain
+from .retrieval import ChromaRetriever
 from .schemas import (
     ClassifyVisitorResponse,
     CopilotResponse,
@@ -111,6 +112,7 @@ class CartPulsePipeline:
         self._embedder: Optional[EmbeddingEngine] = None
         self._clusterer: Optional[PersonaClusterer] = None
         self._copilot: Optional[StorefrontCopilot] = None
+        self._retriever: Optional[ChromaRetriever] = None
         self._use_gemini: bool = True
         self._persona_names: dict[int, str] = {}
         self._persona_map: dict[int, PersonaCluster] = {}
@@ -257,7 +259,16 @@ class CartPulsePipeline:
         clusterer = PersonaClusterer(cluster_dim=cluster_dim, k_min=k_min, k_max=k_max)
         clustering = clusterer.fit_predict(signal_embeddings)
 
-        copilot = StorefrontCopilot(products=self.products, embedder=embedder, product_embeddings=product_embeddings)
+        # Initialize ChromaDB retriever (ephemeral in-memory)
+        retriever = ChromaRetriever(embedder)
+        retriever.initialize(self.products, self.signals)
+
+        copilot = StorefrontCopilot(
+            products=self.products,
+            embedder=embedder,
+            product_embeddings=product_embeddings,
+            retriever=retriever,
+        )
         namer = ClusterNamer(use_gemini=use_gemini)
 
         # Group signals per cluster ID
@@ -351,6 +362,7 @@ class CartPulsePipeline:
         self._embedder = embedder
         self._clusterer = clusterer
         self._copilot = copilot
+        self._retriever = retriever
         self._persona_names = persona_names
         self._persona_map = {p.cluster_id: p for p in personas}
 

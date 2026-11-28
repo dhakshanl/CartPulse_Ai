@@ -2,12 +2,13 @@
 
 from __future__ import annotations
 
-from typing import Optional
+from typing import Optional, Literal
 import numpy as np
 
 from .config import settings
 from .embeddings import EmbeddingEngine
-from .schemas import CopilotResponse, MembershipScore, Product
+from .retrieval import ChromaRetriever
+from .schemas import CopilotResponse, EvidenceSnippet, MembershipScore, Product
 
 
 def product_to_text(product: Product) -> str:
@@ -19,14 +20,22 @@ def product_to_text(product: Product) -> str:
 
 
 class StorefrontCopilot:
-    """Recommends grounded catalog products and bundles with zero SKU hallucinations."""
+    """Recommends grounded catalog products and bundles with evidence from catalog/reviews."""
 
-    def __init__(self, products: list[Product], embedder: EmbeddingEngine, product_embeddings: np.ndarray) -> None:
+    def __init__(
+        self,
+        products: list[Product],
+        embedder: EmbeddingEngine,
+        product_embeddings: np.ndarray,
+        retriever: Optional[ChromaRetriever] = None,
+    ) -> None:
         self.products = products
         self.embedder = embedder
         self.product_embeddings = product_embeddings
+        self.retriever = retriever
         self._client = None
         self._failed_models: set[str] = set()
+        self._use_chroma = retriever is not None and retriever.is_enabled()
 
     def rank_products(
         self,
@@ -34,7 +43,36 @@ class StorefrontCopilot:
         budget_max_inr: Optional[int] = None,
         top_k: int = 3,
     ) -> list[tuple[Product, float]]:
-        """Rank in-stock catalog items by cosine similarity + optional budget filter."""
+        """
+        Rank in-stock catalog items by cosine similarity + optional budget filter.
+        Uses ChromaDB if available, falls back to NumPy cosine similarity.
+        """
+        if self._use_chroma and self.retriever:
+            try:
+                chroma_results = self.retriever.search_products(
+                    query=query,
+                    budget_max_inr=budget_max_inr,
+                    top_k=top_k,
+                )
+                if chroma_results:
+                    # Convert Chroma results to (Product, score) tuples
+                    sku_to_product = {p.sku: p for p in self.products}
+                    ranked = []
+                    for r in chroma_results:
+                        sku = r["metadata"].get("sku")
+                        if sku and sku in sku_to_product:
+                            # Chroma returns cosine distance (0=identical, 2=opposite)
+                            # Convert to similarity: 1 - distance/2
+                            distance = r.get("distance", 1.0)
+                            similarity = max(0.0, 1.0 - distance / 2.0)
+                            ranked.append((sku_to_product[sku], similarity))
+                    if ranked:
+                        return ranked[:top_k]
+            except Exception:
+                # Fall through to NumPy fallback
+                pass
+
+        # NumPy fallback (original implementation)
         query_vec = self.embedder.transform_texts([query], task_type="RETRIEVAL_QUERY")[0]
         sims = self.product_embeddings @ query_vec
 
@@ -49,6 +87,68 @@ class StorefrontCopilot:
         scored.sort(key=lambda item: item[1], reverse=True)
         return scored[:top_k]
 
+    def _gather_evidence(
+        self,
+        query: str,
+        bundle: list[Product],
+        detected_persona: Optional[str],
+    ) -> list[EvidenceSnippet]:
+        """Gather supporting evidence from catalog descriptions and review snippets."""
+        evidence: list[EvidenceSnippet] = []
+
+        if not self._use_chroma or not self.retriever:
+            # Fallback: add catalog highlights as evidence
+            for p in bundle:
+                evidence.append(EvidenceSnippet(
+                    source="catalog",
+                    sku=p.sku,
+                    text=p.highlights,
+                    score=0.0,
+                ))
+            return evidence
+
+        try:
+            # 1. Catalog evidence for each bundle product
+            for p in bundle:
+                cat_results = self.retriever.search_products(
+                    query=f"{p.name} {p.highlights}",
+                    top_k=1,
+                )
+                if cat_results:
+                    r = cat_results[0]
+                    evidence.append(EvidenceSnippet(
+                        source="catalog",
+                        sku=r["metadata"].get("sku"),
+                        text=r["document"],
+                        score=r.get("distance", 1.0),
+                    ))
+
+            # 2. Review evidence matching the query + persona
+            persona_context = f" {detected_persona}" if detected_persona else ""
+            review_results = self.retriever.search_reviews(
+                query=f"{query}{persona_context}",
+                top_k=3,
+            )
+            for r in review_results:
+                evidence.append(EvidenceSnippet(
+                    source="review",
+                    sku=None,
+                    text=r["document"],
+                    score=r.get("distance", 1.0),
+                ))
+
+        except Exception:
+            # Fallback to catalog highlights
+            for p in bundle:
+                evidence.append(EvidenceSnippet(
+                    source="catalog",
+                    sku=p.sku,
+                    text=p.highlights,
+                    score=0.0,
+                ))
+
+        return evidence
+
     def recommend_bundle(
         self,
         query: str,
@@ -57,7 +157,7 @@ class StorefrontCopilot:
         detected_persona: Optional[str] = None,
         use_gemini: bool = True,
     ) -> CopilotResponse:
-        """Build a 2-3 item grounded bundle and concise conversion pitch."""
+        """Build a 2-3 item grounded bundle and concise conversion pitch with evidence."""
         ranked = self.rank_products(query=query, budget_max_inr=budget_max_inr, top_k=3)
         is_demand_gap = not ranked or ranked[0][1] < 0.12
 
@@ -77,12 +177,16 @@ class StorefrontCopilot:
             bundle = [ranked[0][0]]
             running_total = bundle[0].price_inr
 
+        # Gather evidence for the response
+        evidence = self._gather_evidence(query, bundle, detected_persona)
+
         copilot_message = self._compose_message(
             query=query,
             bundle=bundle,
             detected_persona=detected_persona,
             is_demand_gap=is_demand_gap,
             use_gemini=use_gemini,
+            evidence=evidence,
         )
 
         return CopilotResponse(
@@ -93,6 +197,7 @@ class StorefrontCopilot:
             bundle_total_inr=running_total,
             copilot_message=copilot_message,
             is_demand_gap=is_demand_gap,
+            evidence=evidence,
         )
 
     def _compose_message(
@@ -102,6 +207,7 @@ class StorefrontCopilot:
         detected_persona: Optional[str],
         is_demand_gap: bool,
         use_gemini: bool,
+        evidence: list[EvidenceSnippet],
     ) -> str:
         if is_demand_gap:
             return (
@@ -114,9 +220,20 @@ class StorefrontCopilot:
                 from google import genai
 
                 self._client = genai.Client(api_key=settings.gemini_api_key)
+
+            # Build evidence context for Gemini (catalog facts + review snippets)
+            catalog_facts = "\n".join(
+                f"- {e.sku}: {e.text}" for e in evidence if e.source == "catalog" and e.sku
+            )
+            review_snippets = "\n".join(
+                f"- \"{e.text}\"" for e in evidence if e.source == "review"
+            )
+
             sku_text = "; ".join(f"{p.name} (INR {p.price_inr}): {p.highlights}" for p in bundle)
             prompt = (
                 f"Shopper intent: '{query}'. Matched persona: {detected_persona or 'General'}.\n"
+                f"Available products (grounded in catalog data):\n{catalog_facts}\n"
+                f"Relevant shopper feedback:\n{review_snippets}\n\n"
                 f"Recommend ONLY these real in-stock products in 2 crisp sentences explaining why they fit: {sku_text}"
             )
             for model_name in dict.fromkeys([settings.chat_model, "gemini-3.5-flash-lite", "gemini-3.1-flash-lite"]):
@@ -130,6 +247,7 @@ class StorefrontCopilot:
                     self._failed_models.add(model_name)
                     continue
 
+        # Fallback message
         names = " + ".join(p.name for p in bundle)
         persona_note = f" (matched for {detected_persona})" if detected_persona else ""
         return (
