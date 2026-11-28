@@ -1,0 +1,2912 @@
+{
+  "active_domain": "All",
+  "active_sub_niche": "All",
+  "embedding_backend": "local-tfidf-svd",
+  "naming_backend": "gemini-3.5-flash-lite",
+  "total_signals": 90,
+  "cluster_dim": 8,
+  "best_k": 8,
+  "best_silhouette_score": 0.441,
+  "gmm_bic": 296.69,
+  "k_diagnostics": [
+    {
+      "k": 3,
+      "silhouette_score": 0.259
+    },
+    {
+      "k": 4,
+      "silhouette_score": 0.3015
+    },
+    {
+      "k": 5,
+      "silhouette_score": 0.3415
+    },
+    {
+      "k": 6,
+      "silhouette_score": 0.3719
+    },
+    {
+      "k": 7,
+      "silhouette_score": 0.3888
+    },
+    {
+      "k": 8,
+      "silhouette_score": 0.441
+    }
+  ],
+  "personas": [
+    {
+      "cluster_id": 6,
+      "persona_name": "WFH Gut Health Seekers",
+      "tagline": "Busy desk workers seeking vegan probiotics and current affairs vaults to solve daily post-lunch bloating and exam stress.",
+      "signal_count": 14,
+      "share_pct": 15.6,
+      "top_keywords": [
+        "ranksprint",
+        "upsc",
+        "daily",
+        "bloating",
+        "tarnish",
+        "anti tarnish"
+      ],
+      "pain_points": [
+        "Uncomfortable post-lunch bloating ruining productivity during WFH hours",
+        "Finding reliable, bilingual offline PDF resources for UPSC and State PSC exams",
+        "Synthesizing daily current affairs without spending hours sorting through clutter"
+      ],
+      "buying_triggers": [
+        "Delayed-release 30 billion CFU vegan probiotic capsules for gentle gut healing",
+        "Comprehensive bilingual monthly current affairs vaults under ₹1000",
+        "Subscribe-and-save monthly convenience for daily wellness routines"
+      ],
+      "dominant_price_bucket": "500_to_1000",
+      "centroid_2d": [
+        -0.472,
+        -0.4612
+      ],
+      "sample_signals": [
+        "best vegan probiotic 30 billion cfu for daily bloating and acidity",
+        "GutBloom stopped my post-lunch bloating within 10 days of WFH lunches, easy delayed-release capsule",
+        "Looking for daily gut probiotic + vitamin c immunity pack for monsoon travel",
+        "Do I get a monthly subscribe-and-save discount on GutBloom 3-bottle pack?"
+      ],
+      "recommended_skus": [
+        {
+          "sku": "JWL-501",
+          "name": "18K Gold-Plated Anti-Tarnish Croissant Hoops",
+          "category": "Jewelry & Gifting",
+          "sub_niche": "Anti-Tarnish Daily Gold",
+          "price_inr": 699,
+          "stock": 80,
+          "rating": 4.9,
+          "tags": [
+            "anti-tarnish",
+            "waterproof-jewelry",
+            "daily-wear",
+            "hypoallergenic",
+            "office-chic"
+          ],
+          "highlights": "316L surgical steel base with PVD 18K gold plating — sweatproof & shower-safe."
+        },
+        {
+          "sku": "JWL-503",
+          "name": "Anti-Tarnish Minimalist Snake Chain Necklace",
+          "category": "Jewelry & Gifting",
+          "sub_niche": "Anti-Tarnish Daily Gold",
+          "price_inr": 849,
+          "stock": 65,
+          "rating": 4.8,
+          "tags": [
+            "anti-tarnish",
+            "waterproof-jewelry",
+            "layering",
+            "gift-worthy",
+            "under-1k"
+          ],
+          "highlights": "Tarnish-free PVD gold herringbone chain built for humid coastal weather."
+        },
+        {
+          "sku": "EDU-301",
+          "name": "RankSprint UPSC & State PSC Current Affairs Vault",
+          "category": "Education",
+          "sub_niche": "Competitive Exam Prep",
+          "price_inr": 999,
+          "stock": 200,
+          "rating": 4.8,
+          "tags": [
+            "upsc-prep",
+            "mock-tests",
+            "bilingual-notes",
+            "affordable",
+            "offline-pdf"
+          ],
+          "highlights": "12-month curated notes, 40 full-length mock tests, and Hindi/English audio summaries."
+        }
+      ],
+      "ad_kit": {
+        "meta_google_keywords": [
+          "vegan probiotic 30 billion cfu india",
+          "cure daily post lunch bloating wfh",
+          "upsc current affairs bilingual pdf vault",
+          "best gut health supplement for acidity",
+          "subscribe and save probiotic capsules",
+          "state psc daily current affairs notes"
+        ],
+        "negative_exclusions": [
+          "heavy weight gain protein",
+          "skin whitening pills",
+          "expensive offline coaching classes",
+          "fashion jewelry",
+          "kitchen appliances"
+        ],
+        "ad_headlines": [
+          "Stop Post-Lunch Bloating in 10 Days of WFH",
+          "30 Billion CFU Vegan Probiotic for Daily Gut Comfort",
+          "The Ultimate Bilingual UPSC Current Affairs Vault Under ₹1000"
+        ],
+        "ad_primary_copy": "Struggling with post-lunch bloating and acidity during long WFH hours? Our 30 Billion CFU Vegan Probiotic restores gut balance gently within 10 days, while keeping your daily wellness routine effortless and affordable.",
+        "instagram_reel_hook": "POV: You finally fixed your daily WFH post-lunch bloating without changing your entire diet.",
+        "whatsapp_recovery_msg": "Hi there! Left our Vegan Probiotics in your cart? Take control of your gut health today with our monthly subscribe-and-save discount (up to 20% off). Reply GUT to activate your discount instantly!",
+        "recommended_bundle_angle": "Pair our Vegan Probiotic with the Vitamin C Immunity Pack in the 'WFH Daily Wellness' bundle to stay energized and bloat-free."
+      }
+    },
+    {
+      "cluster_id": 2,
+      "persona_name": "Monsoon College Commuters",
+      "tagline": "Budget-conscious college students battling extreme humidity and sudden breakouts without greasy residue or heavy spending.",
+      "signal_count": 13,
+      "share_pct": 14.4,
+      "top_keywords": [
+        "skin",
+        "oatmilk",
+        "fragrance free",
+        "spf",
+        "acne",
+        "cream"
+      ],
+      "pain_points": [
+        "Sticky, heavy sunscreens and moisturizers clogging pores in humid weather",
+        "Sudden acne flare-ups during monsoon commutes in Mumbai or Chennai",
+        "Strict student budget constraints under ₹600 per skincare item"
+      ],
+      "buying_triggers": [
+        "Fragrance-free, non-comedogenic formulas with zero white cast on brown skin",
+        "Ultra-lightweight gel textures that absorb instantly in high humidity",
+        "Pocket-friendly college budget pricing under ₹600"
+      ],
+      "dominant_price_bucket": "under_600",
+      "centroid_2d": [
+        1.0991,
+        -1.2025
+      ],
+      "sample_signals": [
+        "Need salicylic acid serum for humid Mumbai monsoon breakouts under 600 college budget",
+        "ClearDrop cleared my forehead acne in 2 weeks without drying out in humid weather",
+        "Will HydraCloud niacinamide gel feel sticky in Chennai humidity or clog oily pores?",
+        "no white cast gel sunscreen spf 50 for oily acne skin under 600"
+      ],
+      "recommended_skus": [
+        {
+          "sku": "SKN-105",
+          "name": "OatMilk Ceramide Soothing Barrier Cream",
+          "category": "Skincare",
+          "sub_niche": "Sensitive Barrier Repair",
+          "price_inr": 699,
+          "stock": 54,
+          "rating": 4.8,
+          "tags": [
+            "sensitive-skin",
+            "eczema-safe",
+            "fragrance-free",
+            "redness-relief",
+            "ceramides"
+          ],
+          "highlights": "Colloidal oat + 5 essential ceramides to calm stinging, redness, and compromised skin."
+        },
+        {
+          "sku": "SKN-101",
+          "name": "CicaCalm Barrier Repair Gel Cleanser",
+          "category": "Skincare",
+          "sub_niche": "Sensitive Barrier Repair",
+          "price_inr": 449,
+          "stock": 85,
+          "rating": 4.7,
+          "tags": [
+            "sensitive-skin",
+            "fragrance-free",
+            "gentle",
+            "student-budget",
+            "daily-cleanser"
+          ],
+          "highlights": "pH 5.5 amino-acid cleanser with Centella Asiatica; zero fragrance, zero sulfates."
+        },
+        {
+          "sku": "SKN-104",
+          "name": "DewShield Invisible Gel Sunscreen SPF 50",
+          "category": "Skincare",
+          "sub_niche": "Humid Acne & Oil Control",
+          "price_inr": 599,
+          "stock": 110,
+          "rating": 4.7,
+          "tags": [
+            "no-white-cast",
+            "humid-weather",
+            "acne-safe",
+            "student-budget",
+            "daily-spf"
+          ],
+          "highlights": "Zero white cast, zero grease, non-stinging formula built for humid Indian summers."
+        }
+      ],
+      "ad_kit": {
+        "meta_google_keywords": [
+          "best gel sunscreen under 600",
+          "oatmilk ceramide barrier cream budget",
+          "fragrance free gel moisturizer for acne skin",
+          "non sticky sunscreen for brown skin",
+          "monsoon acne skincare routine india",
+          "cica calm cleanser for oily skin"
+        ],
+        "negative_exclusions": [
+          "luxury anti aging cream",
+          "heavy winter cold cream",
+          "expensive bridal facial kits",
+          "chemical peel clinic",
+          "foundation makeup"
+        ],
+        "ad_headlines": [
+          "Zero White Cast. Zero Stickiness. 100% Sweat-Proof.",
+          "Clear Acne & Protect Your Skin on a College Budget",
+          "The Holy Grail Gel Sunscreen & Barrier Cream for Humidity"
+        ],
+        "ad_primary_copy": "Tired of sunscreens that leave a white cast and melt off during your college commute? Our DewShield SPF 50 and OatMilk Barrier Cream give you feather-light hydration and ironclad UV protection designed specifically for humid Indian weather.",
+        "instagram_reel_hook": "POV: You finally found a sunscreen under ₹600 that leaves zero white cast on brown skin in 90% humidity.",
+        "whatsapp_recovery_msg": "Hey! Left your DewShield Sunscreen & Barrier Cream in the cart? Don't let the humidity win—grab your college-budget holy grail today with free shipping on orders above ₹499. Use code HUMIDITY50!",
+        "recommended_bundle_angle": "Grab the 'Monsoon Acne Defense' bundle combining the CicaCalm Cleanser and DewShield SPF for complete breakout protection."
+      }
+    },
+    {
+      "cluster_id": 3,
+      "persona_name": "Haldi & Mehendi Stylers",
+      "tagline": "Festive shoppers seeking breathable, traditional ethnic wear with soft mulmul linings for outdoor daytime wedding celebrations.",
+      "signal_count": 13,
+      "share_pct": 14.4,
+      "top_keywords": [
+        "set",
+        "kurta",
+        "haldi kurta",
+        "linen",
+        "chikankari",
+        "kurti"
+      ],
+      "pain_points": [
+        "Itchy, heavy synthetic fabrics causing discomfort during outdoor daytime wedding events",
+        "Worrying about sizing discrepancies and complicated exchange policies",
+        "Finding premium-looking ethnic wear under ₹2000 with proper cotton lining"
+      ],
+      "buying_triggers": [
+        "Breathable chanderi, mulmul, and cotton lining for all-day outdoor comfort",
+        "Hassle-free size exchange policy",
+        "Vibrant traditional colors like mustard and ivory that wash cleanly"
+      ],
+      "dominant_price_bucket": "1500_to_2500",
+      "centroid_2d": [
+        3.0806,
+        -0.5404
+      ],
+      "sample_signals": [
+        "Need mustard yellow Haldi kurta set with cotton lining under 2000 delivered before Friday",
+        "Chanderi Haldi Kurta Set has breathable mulmul lining, comfortable even in outdoor wedding sun",
+        "Do you offer easy size exchange on Chikankari Ivory Kurta Palazzo set?",
+        "hand embroidered chikankari palazzo set and haldi kurta under 2000"
+      ],
+      "recommended_skus": [
+        {
+          "sku": "ETH-401",
+          "name": "Chanderi Zari Haldi Mustard Kurta Set",
+          "category": "Ethnic Wear",
+          "sub_niche": "Haldi & Wedding Guestwear",
+          "price_inr": 1799,
+          "stock": 38,
+          "rating": 4.8,
+          "tags": [
+            "haldi-outfit",
+            "festive-wear",
+            "breathable-cotton-lining",
+            "wedding-guest",
+            "ethnic"
+          ],
+          "highlights": "Pure Chanderi silk-blend kurta with soft mulmul lining and scalloped organza dupatta."
+        },
+        {
+          "sku": "ETH-406",
+          "name": "Chikankari Ivory Straight Kurta + Palazzo",
+          "category": "Ethnic Wear",
+          "sub_niche": "Haldi & Wedding Guestwear",
+          "price_inr": 1599,
+          "stock": 44,
+          "rating": 4.8,
+          "tags": [
+            "chikankari",
+            "day-wedding",
+            "breathable",
+            "hand-embroidered",
+            "festive"
+          ],
+          "highlights": "Hand-embroidered Lucknowi Chikankari modal-cotton set for daytime celebrations."
+        },
+        {
+          "sku": "ETH-402",
+          "name": "Jaipuri Block-Print Cotton Co-ord Set",
+          "category": "Ethnic Wear",
+          "sub_niche": "Breathable Office Cotton",
+          "price_inr": 1299,
+          "stock": 55,
+          "rating": 4.7,
+          "tags": [
+            "office-ethnic",
+            "breathable-cotton",
+            "summer-wear",
+            "pockets",
+            "daily-comfort"
+          ],
+          "highlights": "Hand-block printed 60s cambric cotton kurta-pant set with deep phone pockets."
+        }
+      ],
+      "ad_kit": {
+        "meta_google_keywords": [
+          "mustard yellow haldi kurta set under 2000",
+          "chikankari ivory palazzo set cotton",
+          "breathable chanderi haldi outfit",
+          "jaipuri block print co ord set",
+          "wedding guest kurta set with cotton lining",
+          "easy exchange ethnic wear india"
+        ],
+        "negative_exclusions": [
+          "heavy bridal lehenga heavy budget",
+          "western party dresses",
+          "synthetic polyester sarees",
+          "mens sherwani",
+          "kids festive wear"
+        ],
+        "ad_headlines": [
+          "The Perfect Haldi & Mehendi Outfits Under ₹2000",
+          "Breathable Chanderi & Chikankari Sets for Daytime Weddings",
+          "Look Graceful All Day With 100% Pure Cotton Lining"
+        ],
+        "ad_primary_copy": "Planning your outfit for the upcoming Haldi or Mehendi function? Stay cool and comfortable under the sun with our Chanderi Haldi Kurta and Chikankari Sets featuring breathable cotton lining and effortless festive elegance.",
+        "instagram_reel_hook": "POV: You found a haldi outfit under ₹2,000 that actually has a soft cotton lining and doesn't itch in the sun.",
+        "whatsapp_recovery_msg": "Hey there! We noticed you saved our Chanderi Haldi Kurta Set. Worried about sizing? We offer hassle-free door-step size exchanges so you're 100% ready for the festivities. Complete your order now with code HALDI15!",
+        "recommended_bundle_angle": "Pair any Haldi Kurta Set with our Handcrafted Terracotta Lamp or Soy Candles for the ultimate festive gifting and styling pairing."
+      }
+    },
+    {
+      "cluster_id": 1,
+      "persona_name": "Pre-Wedding Gift Shoppers",
+      "tagline": "Detail-oriented wedding planners and siblings hunting for royal, price-tag-free bridal glow kits delivered on tight deadlines.",
+      "signal_count": 12,
+      "share_pct": 13.3,
+      "top_keywords": [
+        "need",
+        "gift",
+        "invoice",
+        "sangeet",
+        "wedding",
+        "glow"
+      ],
+      "pain_points": [
+        "Fear of skincare gift hampers arriving with visible price tags for close relatives",
+        "Strict delivery deadlines ahead of pre-wedding sangeet or mehendi ceremonies",
+        "Dull pre-wedding skin needing quick, natural radiance boosts"
+      ],
+      "buying_triggers": [
+        "Royal, spa-grade gift packaging with custom ribbon and engraving options",
+        "Guaranteed express delivery before upcoming wedding events",
+        "Saffron and peptide formulas that fade bridal dullness in weeks"
+      ],
+      "dominant_price_bucket": "1200_plus",
+      "centroid_2d": [
+        0.8762,
+        3.4774
+      ],
+      "sample_signals": [
+        "Want Saffron Peptide Bridal Radiance Kit gift wrapped without price tag for sister wedding",
+        "Saffron Radiance Kit faded pre-wedding dullness in 3 weeks and the ribbon gift box looks royal",
+        "Can you deliver 5 bridal glow skincare boxes to Gurgaon before Friday sangeet?",
+        "vitamin c peptide festive skincare gift box for bride to be under 2000"
+      ],
+      "recommended_skus": [
+        {
+          "sku": "JWL-506",
+          "name": "Festive Dry-Fruit & Soy Glow Gift Hamper",
+          "category": "Jewelry & Gifting",
+          "sub_niche": "Wedding & Corporate Hampers",
+          "price_inr": 1699,
+          "stock": 35,
+          "rating": 4.9,
+          "tags": [
+            "wedding-return-gift",
+            "corporate-gifting",
+            "gift-box",
+            "express-dispatch",
+            "festive"
+          ],
+          "highlights": "Curated keepsake box with soy candle, roasted almonds, and custom handwritten gift card."
+        },
+        {
+          "sku": "SKN-106",
+          "name": "Saffron & Peptide Bridal Radiance Kit",
+          "category": "Skincare",
+          "sub_niche": "Bridal & Festive Glow",
+          "price_inr": 1799,
+          "stock": 30,
+          "rating": 4.9,
+          "tags": [
+            "bridal-glow",
+            "gift-box",
+            "vitamin-c",
+            "dark-spots",
+            "wedding"
+          ],
+          "highlights": "3-piece ribbon-wrapped radiance ritual for pre-wedding glow and dark-spot brightening."
+        },
+        {
+          "sku": "ETH-403",
+          "name": "MirrorWork Bandhani Festive Anarkali",
+          "category": "Ethnic Wear",
+          "sub_niche": "Festive Bridal Trousseau",
+          "price_inr": 2699,
+          "stock": 24,
+          "rating": 4.9,
+          "tags": [
+            "sangeet-ready",
+            "festive-wear",
+            "bridal-trousseau",
+            "handcrafted",
+            "ethnic"
+          ],
+          "highlights": "Flared georgette Bandhani Anarkali with real hand-tacked mirror yoke."
+        }
+      ],
+      "ad_kit": {
+        "meta_google_keywords": [
+          "bridal radiance kit online",
+          "luxury skincare gift hamper for wedding",
+          "saffron peptide glow box",
+          "sangeet return gifts skincare",
+          "customized bridal gift box india",
+          "under 2000 wedding gift set"
+        ],
+        "negative_exclusions": [
+          "cheap drugstore skincare",
+          "anti aging cream for men",
+          "daily sunscreen lotion",
+          "acne spot treatment",
+          "wholesale cosmetic bulk"
+        ],
+        "ad_headlines": [
+          "The Ultimate Luxury Bridal Glow Kit Under ₹2000",
+          "Royal Saffron & Peptide Skincare Gifts for Brides",
+          "Express Delivery for Your Sister's Sangeet & Wedding"
+        ],
+        "ad_primary_copy": "Looking for the perfect bridal gift box that looks royal without breaking the bank? Our Saffron & Peptide Bridal Radiance Kit delivers stunning pre-wedding glow and comes in luxury ribbon packaging—with zero price tags attached.",
+        "instagram_reel_hook": "POV: You ordered bridesmaid gifts that actually look like they cost ₹5,000+ but came under ₹2,000.",
+        "whatsapp_recovery_msg": "Hi there! We saw you left our Saffron & Peptide Bridal Radiance Kit in your cart. Need it delivered before this weekend's sangeet? Reply with your city and we will guarantee express shipping! Plus, enjoy free luxury gift wrapping on us.",
+        "recommended_bundle_angle": "Upgrade to the Festive Bride & Groom Hamper by combining the Saffron Radiance Kit with Dry-Fruits for the ultimate wedding gift set."
+      }
+    },
+    {
+      "cluster_id": 4,
+      "persona_name": "Dutiful Elder Caretakers",
+      "tagline": "Caring children purchasing lab-tested joint support and soothing herbal balms to ease chronic senior knee pain.",
+      "signal_count": 11,
+      "share_pct": 12.2,
+      "top_keywords": [
+        "knee",
+        "robospark",
+        "robotics",
+        "orthowarm",
+        "year old",
+        "roll"
+      ],
+      "pain_points": [
+        "Skepticism regarding supplement safety and heavy-metal purity for elderly parents",
+        "Greasy balms staining clothes and furniture during daily application",
+        "Seeing aging parents struggle with morning knee stiffness and stair pain"
+      ],
+      "buying_triggers": [
+        "Lab-tested heavy-metal purity COA and nano-curcumin bioavailability",
+        "Non-greasy, fast-absorbing herbal balms safe for daily clothing",
+        "Noticeable relief in senior joint mobility and stair climbing within weeks"
+      ],
+      "dominant_price_bucket": "1000_to_1800",
+      "centroid_2d": [
+        -1.6633,
+        2.0169
+      ],
+      "sample_signals": [
+        "Ordered Saffron Glow Kits for bridesmaid favors, everyone loved the spa-grade packaging",
+        "Does CurcuFlex nano turmeric help 62-year-old mother with knee stair pain?",
+        "Ordered CurcuFlex + OrthoWarm balm for my father in Kochi, morning knee stiffness improved noticeably",
+        "collagen curcumin supplement and ayurvedic knee pain relief roll on for seniors"
+      ],
+      "recommended_skus": [
+        {
+          "sku": "HLT-204",
+          "name": "OrthoWarm Herbal Knee & Back Relief Balm",
+          "category": "Healthcare",
+          "sub_niche": "Joint & Senior Mobility",
+          "price_inr": 499,
+          "stock": 66,
+          "rating": 4.7,
+          "tags": [
+            "knee-pain",
+            "senior-care",
+            "fast-relief",
+            "non-greasy",
+            "ayurvedic"
+          ],
+          "highlights": "Wintergreen, Boswellia, and Nilgiri oil roll-on for fast soothing joint warmth."
+        },
+        {
+          "sku": "EDU-305",
+          "name": "RoboSpark DIY Robotics & Coding Kit (Ages 8-14)",
+          "category": "Education",
+          "sub_niche": "Kids STEM & Spoken English",
+          "price_inr": 1699,
+          "stock": 65,
+          "rating": 4.8,
+          "tags": [
+            "kids-stem",
+            "screen-free-play",
+            "gift-box",
+            "robotics",
+            "cbse-aligned"
+          ],
+          "highlights": "Zero-soldering sensor kit + visual block-coding workbook for 12 working STEM projects."
+        },
+        {
+          "sku": "HLT-202",
+          "name": "CurcuFlex Nano-Turmeric + Collagen Joint Support",
+          "category": "Healthcare",
+          "sub_niche": "Joint & Senior Mobility",
+          "price_inr": 1299,
+          "stock": 48,
+          "rating": 4.8,
+          "tags": [
+            "joint-pain",
+            "knee-support",
+            "senior-care",
+            "anti-inflammatory",
+            "mobility"
+          ],
+          "highlights": "High-absorption Curcumin + Type-II Collagen for stiff knees and morning mobility."
+        }
+      ],
+      "ad_kit": {
+        "meta_google_keywords": [
+          "curcumin joint supplement for elders",
+          "ayurvedic knee pain relief balm non greasy",
+          "nano turmeric for joint stiffness",
+          "collagen supplement for 60 year old parents",
+          "best knee pain roll on india",
+          "safe joint pain tablets with lab report"
+        ],
+        "negative_exclusions": [
+          "bodybuilding protein powders",
+          "kids growth supplements",
+          "weight loss pills",
+          "skincare anti aging",
+          "hair vitamin gummies"
+        ],
+        "ad_headlines": [
+          "Help Parents Move Freely Again Without Knee Pain",
+          "Lab-Tested Nano-Turmeric & Collagen for Senior Joint Relief",
+          "Non-Greasy Herbal Knee Balm That Won't Stain Clothes"
+        ],
+        "ad_primary_copy": "Watching your parents struggle with morning knee stiffness is heartbreaking. Give them the gift of effortless movement with our lab-tested CurcuFlex Nano-Turmeric and non-greasy OrthoWarm Balm, designed specifically for safe, daily senior joint relief.",
+        "instagram_reel_hook": "POV: You finally found a joint relief balm for your parents that actually absorbs instantly without ruining their favorite clothes.",
+        "whatsapp_recovery_msg": "Hi! We saw you looking at the CurcuFlex & OrthoWarm joint care combo for your parents. Rest assured, all our batches come with strict lab-tested purity reports. Reply here if you have any questions about dosage for seniors!",
+        "recommended_bundle_angle": "Get the 'Parental Mobility' bundle combining CurcuFlex Joint Capsules and OrthoWarm Relief Balm for comprehensive inside-out care."
+      }
+    },
+    {
+      "cluster_id": 0,
+      "persona_name": "Late-Night Corporate Coders",
+      "tagline": "Burnout-prone IT professionals seeking clean, sugar-free sleep and focus aids that prevent next-day grogginess.",
+      "signal_count": 10,
+      "share_pct": 11.1,
+      "top_keywords": [
+        "theanine",
+        "morning",
+        "sugar",
+        "gummies",
+        "calmnight",
+        "jee"
+      ],
+      "pain_points": [
+        "Waking up feeling heavily groggy or mentally sluggish before morning standups",
+        "Anxiety about sugar-heavy supplements impacting health goals",
+        "Difficulty winding down after late-night coding sessions or screen time"
+      ],
+      "buying_triggers": [
+        "Zero-sugar and non-habit-forming formulation",
+        "Clinically proven magnesium glycinate and L-theanine combination",
+        "Wakes up fresh with zero morning brain fog"
+      ],
+      "dominant_price_bucket": "600_to_1200",
+      "centroid_2d": [
+        -0.4554,
+        0.311
+      ],
+      "sample_signals": [
+        "Are AmlaZinc immunity tablets sugar free and safe for diabetic parents?",
+        "Sugar-free AmlaZinc fizzy tabs taste fresh and boosted my parents morning energy",
+        "Does CalmNight magnesium glycinate cause morning grogginess before 9am standup?",
+        "CalmNight + L-Theanine gummies fixed my late-night coding insomnia without feeling drowsy next morning"
+      ],
+      "recommended_skus": [
+        {
+          "sku": "HLT-206",
+          "name": "L-Theanine Focus & Calm Gummies (Zero Sugar)",
+          "category": "Healthcare",
+          "sub_niche": "Sleep & Stress Recovery",
+          "price_inr": 699,
+          "stock": 58,
+          "rating": 4.7,
+          "tags": [
+            "stress-relief",
+            "focus",
+            "work-from-home",
+            "caffeine-free",
+            "gummies"
+          ],
+          "highlights": "200mg Suntheanine + Lemon Balm for calm deep-work focus without afternoon jitters."
+        },
+        {
+          "sku": "HLT-203",
+          "name": "CalmNight Magnesium Glycinate + Ashwagandha",
+          "category": "Healthcare",
+          "sub_niche": "Sleep & Stress Recovery",
+          "price_inr": 799,
+          "stock": 90,
+          "rating": 4.9,
+          "tags": [
+            "deep-sleep",
+            "stress-relief",
+            "tech-burnout",
+            "non-habit-forming",
+            "magnesium"
+          ],
+          "highlights": "Chelated Magnesium Glycinate + KSM-66 Ashwagandha for restorative sleep without grogginess."
+        },
+        {
+          "sku": "HLT-205",
+          "name": "AmlaZinc Effervescent Immunity & Energy Tabs",
+          "category": "Healthcare",
+          "sub_niche": "Gut & Immunity Daily Care",
+          "price_inr": 449,
+          "stock": 120,
+          "rating": 4.6,
+          "tags": [
+            "immunity",
+            "vitamin-c",
+            "sugar-free",
+            "daily-energy",
+            "family-pack"
+          ],
+          "highlights": "Natural Amla Vitamin C + Zinc + Vitamin D3 fizzy tablets with zero added sugar."
+        }
+      ],
+      "ad_kit": {
+        "meta_google_keywords": [
+          "l-theanine focus gummies",
+          "magnesium glycinate sleep supplement india",
+          "sugar free sleep gummies",
+          "cure insomnia without drowsiness",
+          "ashwagandha magnesium for techies",
+          "best calm night supplement india"
+        ],
+        "negative_exclusions": [
+          "cheap melatonin drops",
+          "prescription sleeping pills",
+          "weight loss gummies",
+          "kids melatonin",
+          "heavy sedatives"
+        ],
+        "ad_headlines": [
+          "Fix Late-Night Insomnia Without Next-Day Grogginess",
+          "Deep Sleep & Calm Focus: Zero Sugar, Zero Drowsiness",
+          "The Ultimate Stack for Late-Night Coders & WFH Pros"
+        ],
+        "ad_primary_copy": "Tired of tossing and turning after a late-night sprint, only to feel groggy during your 9 AM standup? Our zero-sugar L-Theanine & Magnesium Glycinate gummies help you wind down naturally, delivering deep, restorative sleep without any morning brain fog.",
+        "instagram_reel_hook": "POV: You finally found a sleep supplement that doesn't make you feel like a zombie at your 9am standup.",
+        "whatsapp_recovery_msg": "Hey! Noticed you were checking out our CalmNight Magnesium & L-Theanine gummies. Quick question—worried about morning grogginess? Our formula is specifically designed to wake you up refreshed at 9 AM with zero drowsiness. Use code SLEEP10 for 10% off your first pack!",
+        "recommended_bundle_angle": "Pair our CalmNight Magnesium with L-Theanine Focus Gummies in the 'Deep Work & Deep Sleep' bundle to save 15% and conquer your workday."
+      }
+    },
+    {
+      "cluster_id": 5,
+      "persona_name": "Upskilling Tech Career Switchers",
+      "tagline": "Driven freshers and working professionals investing in project-heavy tech bootcamps using real Indian datasets.",
+      "signal_count": 10,
+      "share_pct": 11.1,
+      "top_keywords": [
+        "bootcamp",
+        "genai bootcamp",
+        "python",
+        "organza saree",
+        "blouse",
+        "does"
+      ],
+      "pain_points": [
+        "Generic bootcamps using boring toy datasets instead of real-world business scenarios",
+        "Uncertainty over whether courses include modern RAG projects and LLM agent deployment",
+        "Doubt about whether non-CS freshers can successfully switch careers"
+      ],
+      "buying_triggers": [
+        "Hands-on weekend mentor code reviews and real Indian retail dataset projects",
+        "Comprehensive GenAI curriculum featuring LLM agents and RAG system design",
+        "Affordable career-track pricing tailored for career switchers"
+      ],
+      "dominant_price_bucket": "1500_to_2500",
+      "centroid_2d": [
+        -2.9755,
+        -0.258
+      ],
+      "sample_signals": [
+        "Need lab-tested heavy-metal purity COA report before ordering CurcuFlex for elders",
+        "Does the GenAI Bootcamp include RAG projects, LLM agents, and weekend mentor code review?",
+        "Built two deployed LLM agent apps in the GenAI Bootcamp and cracked my product startup interview",
+        "Is Python & SQL Data Analytics track good for non-CS fresher looking to switch jobs?"
+      ],
+      "recommended_skus": [
+        {
+          "sku": "EDU-304",
+          "name": "Python & SQL Data Analytics Career Track",
+          "category": "Education",
+          "sub_niche": "AI & Coding Upskilling",
+          "price_inr": 1499,
+          "stock": 180,
+          "rating": 4.7,
+          "tags": [
+            "data-analytics",
+            "python-sql",
+            "job-switch",
+            "placement-prep",
+            "certificate"
+          ],
+          "highlights": "Self-paced + mentor code reviews with 6 real Indian e-commerce & fintech datasets."
+        },
+        {
+          "sku": "ETH-405",
+          "name": "Banarasi Organza Pastel Saree + Stitched Blouse",
+          "category": "Ethnic Wear",
+          "sub_niche": "Festive Bridal Trousseau",
+          "price_inr": 2999,
+          "stock": 20,
+          "rating": 4.9,
+          "tags": [
+            "bridal-trousseau",
+            "reception-wear",
+            "lightweight-saree",
+            "zari",
+            "wedding"
+          ],
+          "highlights": "Featherlight woven organza saree with ready-to-wear padded cotton-lined blouse."
+        },
+        {
+          "sku": "EDU-303",
+          "name": "GenAI & Full-Stack System Design Bootcamp",
+          "category": "Education",
+          "sub_niche": "AI & Coding Upskilling",
+          "price_inr": 2499,
+          "stock": 150,
+          "rating": 4.9,
+          "tags": [
+            "ai-engineering",
+            "coding-interview",
+            "weekend-cohort",
+            "portfolio-projects",
+            "upskilling"
+          ],
+          "highlights": "8-week weekend live cohort building RAG apps, LLM agents, and mock FAANG interviews."
+        }
+      ],
+      "ad_kit": {
+        "meta_google_keywords": [
+          "genai bootcamp with llm agents india",
+          "python and sql data analytics career track",
+          "practical data science bootcamp for freshers",
+          "weekend mentor code review tech course",
+          "rag projects system design bootcamp",
+          "affordable tech upskilling courses india"
+        ],
+        "negative_exclusions": [
+          "kids coding toys",
+          "school mathematics tuition",
+          "free youtube tutorials without certificate",
+          "expensive ivy league masters",
+          "basic computer typing class"
+        ],
+        "ad_headlines": [
+          "Crack Product Startup Interviews with Real GenAI Projects",
+          "Python & SQL Data Analytics Track Built for Career Switchers",
+          "Master LLM Agents & RAG Systems with Weekend Mentors"
+        ],
+        "ad_primary_copy": "Tired of boring toy datasets and outdated coding bootcamps? Our GenAI & Python Analytics tracks use real Indian business data, live weekend mentor code reviews, and production-ready LLM agent projects to get you hired faster.",
+        "instagram_reel_hook": "POV: You stopped watching endless YouTube tutorials and actually built deployed LLM agent apps that cracked your startup interview.",
+        "whatsapp_recovery_msg": "Hey! Notice you were checking out our GenAI & Full-Stack System Design Bootcamp. Have questions about the curriculum or mentor support? Reply to chat with our lead instructor and grab your early-bird enrollment discount!",
+        "recommended_bundle_angle": "Combine the Python & SQL Analytics Track with the GenAI Bootcamp in the 'Full-Stack Data & AI Masterpass' for a complete career transformation."
+      }
+    },
+    {
+      "cluster_id": 7,
+      "persona_name": "Artisan Home Stylers",
+      "tagline": "Eco-conscious interior enthusiasts looking for plastic-free, hand-poured soy candles and terracotta lamps for housewarming gifts.",
+      "signal_count": 7,
+      "share_pct": 7.8,
+      "top_keywords": [
+        "terracotta",
+        "lamp",
+        "soy",
+        "brass",
+        "terracotta lamp",
+        "housewarming"
+      ],
+      "pain_points": [
+        "Synthetic scented candles causing headaches and burning with toxic black smoke",
+        "Worrying about fragile ceramic or glass decor items arriving shattered in transit",
+        "Finding unique, artisan-made housewarming gifts with plastic-free packaging"
+      ],
+      "buying_triggers": [
+        "Clean-burning, non-toxic hand-poured soy wax with warm botanical scents",
+        "100% plastic-free, bubble-wrapped secure transit packaging",
+        "Customizable handwritten housewarming notes included with orders"
+      ],
+      "dominant_price_bucket": "1000_to_2000",
+      "centroid_2d": [
+        2.2705,
+        1.9254
+      ],
+      "sample_signals": [
+        "Do Saffron Oudh Soy Candles burn cleanly without synthetic chemical headache?",
+        "Hand-poured brass urli soy candles smell warm and calming, look gorgeous on coffee table",
+        "artisan terracotta table lamp and soy candle housewarming gift under 2000",
+        "Terracotta & Brass Lamp arrived bubble-wrapped safely with zero plastic, warm cozy light"
+      ],
+      "recommended_skus": [
+        {
+          "sku": "JWL-505",
+          "name": "Handcrafted Terracotta & Brass Table Lamp",
+          "category": "Jewelry & Gifting",
+          "sub_niche": "Handmade Candles & Decor",
+          "price_inr": 1899,
+          "stock": 20,
+          "rating": 4.8,
+          "tags": [
+            "artisan-made",
+            "housewarming-gift",
+            "home-decor",
+            "warm-lighting",
+            "handcrafted"
+          ],
+          "highlights": "Artisan wheel-thrown terracotta base with warm linen shade for cozy living corners."
+        },
+        {
+          "sku": "JWL-504",
+          "name": "Saffron & Oudh Hand-Poured Soy Candle Trio",
+          "category": "Jewelry & Gifting",
+          "sub_niche": "Handmade Candles & Decor",
+          "price_inr": 1299,
+          "stock": 42,
+          "rating": 4.9,
+          "tags": [
+            "handmade-gift",
+            "diwali-hamper",
+            "soy-wax",
+            "home-decor",
+            "gift-box"
+          ],
+          "highlights": "Small-batch wooden-wick soy candles in reusable brass urli jars with gift ribbon."
+        },
+        {
+          "sku": "JWL-506",
+          "name": "Festive Dry-Fruit & Soy Glow Gift Hamper",
+          "category": "Jewelry & Gifting",
+          "sub_niche": "Wedding & Corporate Hampers",
+          "price_inr": 1699,
+          "stock": 35,
+          "rating": 4.9,
+          "tags": [
+            "wedding-return-gift",
+            "corporate-gifting",
+            "gift-box",
+            "express-dispatch",
+            "festive"
+          ],
+          "highlights": "Curated keepsake box with soy candle, roasted almonds, and custom handwritten gift card."
+        }
+      ],
+      "ad_kit": {
+        "meta_google_keywords": [
+          "handcrafted terracotta table lamp online",
+          "soy wax scented candles non toxic",
+          "artisan housewarming gift under 2000",
+          "brass urli soy candles warm lighting",
+          "plastic free home decor gifts india",
+          "saffron oudh scented candle trio"
+        ],
+        "negative_exclusions": [
+          "cheap paraffin wax candles",
+          "plastic artificial flowers",
+          "commercial LED strip lights",
+          "heavy furniture",
+          "kitchen cookware sets"
+        ],
+        "ad_headlines": [
+          "Cozy Up Your Living Room With Artisan Terracotta & Soy",
+          "Clean-Burning Saffron & Oudh Candles With Zero Toxins",
+          "The Perfect Plastic-Free Housewarming Gift Under ₹2000"
+        ],
+        "ad_primary_copy": "Transform your living space with the warm, golden glow of our Handcrafted Terracotta & Brass Table Lamp and Sourced Soy Candle Trio. 100% plastic-free packaging and clean-burning fragrances guaranteed to elevate any coffee table.",
+        "instagram_reel_hook": "POV: You unboxed the coziest housewarming gift that smells like luxury and arrived with zero plastic waste.",
+        "whatsapp_recovery_msg": "Hey! We saw you checking out our Handcrafted Terracotta Lamp & Soy Candle Trio. Need us to tuck a personalized handwritten housewarming note inside the parcel? Reply with your message and we'll add it for free!",
+        "recommended_bundle_angle": "Combine the Terracotta Lamp and Saffron & Oudh Soy Candle Trio in the 'Artisan Cozy Home' bundle for the ultimate aesthetic living room upgrade."
+      }
+    }
+  ],
+  "points": [
+    {
+      "id": "SKN-01",
+      "source": "instagram_dm",
+      "category": "Skincare",
+      "sub_niche": "Humid Acne & Oil Control",
+      "region": "Mumbai & Coastal West",
+      "price_bucket": "under_600",
+      "text": "Need salicylic acid serum for humid Mumbai monsoon breakouts under 600 college budget",
+      "umap_x": -1.3746,
+      "umap_y": -1.8086,
+      "cluster_id": 2,
+      "soft_memberships": [
+        {
+          "cluster_id": 2,
+          "persona_name": "Monsoon College Commuters",
+          "probability": 1.0,
+          "percentage_label": "100% Monsoon College Commuters"
+        }
+      ]
+    },
+    {
+      "id": "SKN-02",
+      "source": "review",
+      "category": "Skincare",
+      "sub_niche": "Humid Acne & Oil Control",
+      "region": "Mumbai & Coastal West",
+      "price_bucket": "under_600",
+      "text": "ClearDrop cleared my forehead acne in 2 weeks without drying out in humid weather",
+      "umap_x": -1.2561,
+      "umap_y": -2.4395,
+      "cluster_id": 2,
+      "soft_memberships": [
+        {
+          "cluster_id": 2,
+          "persona_name": "Monsoon College Commuters",
+          "probability": 1.0,
+          "percentage_label": "100% Monsoon College Commuters"
+        }
+      ]
+    },
+    {
+      "id": "SKN-03",
+      "source": "whatsapp_inquiry",
+      "category": "Skincare",
+      "sub_niche": "Humid Acne & Oil Control",
+      "region": "Chennai & Hyderabad",
+      "price_bucket": "under_600",
+      "text": "Will HydraCloud niacinamide gel feel sticky in Chennai humidity or clog oily pores?",
+      "umap_x": 1.1121,
+      "umap_y": 0.4663,
+      "cluster_id": 2,
+      "soft_memberships": [
+        {
+          "cluster_id": 2,
+          "persona_name": "Monsoon College Commuters",
+          "probability": 1.0,
+          "percentage_label": "100% Monsoon College Commuters"
+        }
+      ]
+    },
+    {
+      "id": "SKN-04",
+      "source": "search_query",
+      "category": "Skincare",
+      "sub_niche": "Humid Acne & Oil Control",
+      "region": "Chennai & Hyderabad",
+      "price_bucket": "under_600",
+      "text": "no white cast gel sunscreen spf 50 for oily acne skin under 600",
+      "umap_x": 1.1913,
+      "umap_y": -0.6245,
+      "cluster_id": 2,
+      "soft_memberships": [
+        {
+          "cluster_id": 2,
+          "persona_name": "Monsoon College Commuters",
+          "probability": 1.0,
+          "percentage_label": "100% Monsoon College Commuters"
+        }
+      ]
+    },
+    {
+      "id": "SKN-05",
+      "source": "review",
+      "category": "Skincare",
+      "sub_niche": "Humid Acne & Oil Control",
+      "region": "Pune & Student Hubs",
+      "price_bucket": "under_600",
+      "text": "DewShield SPF leaves zero white cast on brown skin during my Pune college commute",
+      "umap_x": 1.3552,
+      "umap_y": -0.6897,
+      "cluster_id": 2,
+      "soft_memberships": [
+        {
+          "cluster_id": 2,
+          "persona_name": "Monsoon College Commuters",
+          "probability": 1.0,
+          "percentage_label": "100% Monsoon College Commuters"
+        }
+      ]
+    },
+    {
+      "id": "SKN-06",
+      "source": "cart_exit",
+      "category": "Skincare",
+      "sub_niche": "Humid Acne & Oil Control",
+      "region": "Pune & Student Hubs",
+      "price_bucket": "under_600",
+      "text": "Looking for budget hostel acne serum + sunscreen combo under 1100 with COD",
+      "umap_x": -1.561,
+      "umap_y": -2.0369,
+      "cluster_id": 2,
+      "soft_memberships": [
+        {
+          "cluster_id": 2,
+          "persona_name": "Monsoon College Commuters",
+          "probability": 1.0,
+          "percentage_label": "100% Monsoon College Commuters"
+        }
+      ]
+    },
+    {
+      "id": "SKN-07",
+      "source": "instagram_dm",
+      "category": "Skincare",
+      "sub_niche": "Sensitive Barrier Repair",
+      "region": "Delhi NCR",
+      "price_bucket": "600_to_1200",
+      "text": "Is CicaCalm cleanser 100% fragrance free for rosacea and winter barrier redness?",
+      "umap_x": 2.1762,
+      "umap_y": -1.7907,
+      "cluster_id": 2,
+      "soft_memberships": [
+        {
+          "cluster_id": 2,
+          "persona_name": "Monsoon College Commuters",
+          "probability": 1.0,
+          "percentage_label": "100% Monsoon College Commuters"
+        }
+      ]
+    },
+    {
+      "id": "SKN-08",
+      "source": "review",
+      "category": "Skincare",
+      "sub_niche": "Sensitive Barrier Repair",
+      "region": "Delhi NCR",
+      "price_bucket": "600_to_1200",
+      "text": "OatMilk Ceramide Cream healed my flaking skin barrier after retinoid burn with zero stinging",
+      "umap_x": 2.0954,
+      "umap_y": -0.8143,
+      "cluster_id": 2,
+      "soft_memberships": [
+        {
+          "cluster_id": 2,
+          "persona_name": "Monsoon College Commuters",
+          "probability": 1.0,
+          "percentage_label": "100% Monsoon College Commuters"
+        }
+      ]
+    },
+    {
+      "id": "SKN-09",
+      "source": "whatsapp_inquiry",
+      "category": "Skincare",
+      "sub_niche": "Sensitive Barrier Repair",
+      "region": "Bengaluru & Tech Hubs",
+      "price_bucket": "600_to_1200",
+      "text": "Can you share full ingredient list of OatMilk cream for ultra-sensitive eczema skin?",
+      "umap_x": 2.1011,
+      "umap_y": -0.841,
+      "cluster_id": 2,
+      "soft_memberships": [
+        {
+          "cluster_id": 2,
+          "persona_name": "Monsoon College Commuters",
+          "probability": 1.0,
+          "percentage_label": "100% Monsoon College Commuters"
+        }
+      ]
+    },
+    {
+      "id": "SKN-10",
+      "source": "search_query",
+      "category": "Skincare",
+      "sub_niche": "Sensitive Barrier Repair",
+      "region": "Bengaluru & Tech Hubs",
+      "price_bucket": "600_to_1200",
+      "text": "fragrance free pH 5.5 amino acid cleanser and ceramide moisturizer",
+      "umap_x": 2.2296,
+      "umap_y": -1.8295,
+      "cluster_id": 2,
+      "soft_memberships": [
+        {
+          "cluster_id": 2,
+          "persona_name": "Monsoon College Commuters",
+          "probability": 1.0,
+          "percentage_label": "100% Monsoon College Commuters"
+        }
+      ]
+    },
+    {
+      "id": "SKN-11",
+      "source": "review",
+      "category": "Skincare",
+      "sub_niche": "Sensitive Barrier Repair",
+      "region": "Delhi NCR",
+      "price_bucket": "600_to_1200",
+      "text": "CicaCalm + OatMilk duo calmed my itchy dry cheeks in 5 days without any perfume",
+      "umap_x": 1.8297,
+      "umap_y": -1.5066,
+      "cluster_id": 2,
+      "soft_memberships": [
+        {
+          "cluster_id": 2,
+          "persona_name": "Monsoon College Commuters",
+          "probability": 1.0,
+          "percentage_label": "100% Monsoon College Commuters"
+        }
+      ]
+    },
+    {
+      "id": "SKN-12",
+      "source": "cart_exit",
+      "category": "Skincare",
+      "sub_niche": "Sensitive Barrier Repair",
+      "region": "Mumbai & Coastal West",
+      "price_bucket": "600_to_1200",
+      "text": "Need fragrance-free tinted mineral SPF 50 for sensitive skin — currently out of stock",
+      "umap_x": 2.3087,
+      "umap_y": -1.6412,
+      "cluster_id": 2,
+      "soft_memberships": [
+        {
+          "cluster_id": 2,
+          "persona_name": "Monsoon College Commuters",
+          "probability": 1.0,
+          "percentage_label": "100% Monsoon College Commuters"
+        }
+      ]
+    },
+    {
+      "id": "SKN-13",
+      "source": "instagram_dm",
+      "category": "Skincare",
+      "sub_niche": "Bridal & Festive Glow",
+      "region": "Jaipur & Wedding Belt",
+      "price_bucket": "1200_plus",
+      "text": "Want Saffron Peptide Bridal Radiance Kit gift wrapped without price tag for sister wedding",
+      "umap_x": 0.7158,
+      "umap_y": 4.073,
+      "cluster_id": 1,
+      "soft_memberships": [
+        {
+          "cluster_id": 1,
+          "persona_name": "Pre-Wedding Gift Shoppers",
+          "probability": 1.0,
+          "percentage_label": "100% Pre-Wedding Gift Shoppers"
+        }
+      ]
+    },
+    {
+      "id": "SKN-14",
+      "source": "review",
+      "category": "Skincare",
+      "sub_niche": "Bridal & Festive Glow",
+      "region": "Jaipur & Wedding Belt",
+      "price_bucket": "1200_plus",
+      "text": "Saffron Radiance Kit faded pre-wedding dullness in 3 weeks and the ribbon gift box looks royal",
+      "umap_x": 0.8523,
+      "umap_y": 3.9455,
+      "cluster_id": 1,
+      "soft_memberships": [
+        {
+          "cluster_id": 1,
+          "persona_name": "Pre-Wedding Gift Shoppers",
+          "probability": 1.0,
+          "percentage_label": "100% Pre-Wedding Gift Shoppers"
+        }
+      ]
+    },
+    {
+      "id": "SKN-15",
+      "source": "whatsapp_inquiry",
+      "category": "Skincare",
+      "sub_niche": "Bridal & Festive Glow",
+      "region": "Delhi NCR",
+      "price_bucket": "1200_plus",
+      "text": "Can you deliver 5 bridal glow skincare boxes to Gurgaon before Friday sangeet?",
+      "umap_x": 1.2591,
+      "umap_y": 3.8481,
+      "cluster_id": 1,
+      "soft_memberships": [
+        {
+          "cluster_id": 1,
+          "persona_name": "Pre-Wedding Gift Shoppers",
+          "probability": 1.0,
+          "percentage_label": "100% Pre-Wedding Gift Shoppers"
+        }
+      ]
+    },
+    {
+      "id": "SKN-16",
+      "source": "search_query",
+      "category": "Skincare",
+      "sub_niche": "Bridal & Festive Glow",
+      "region": "Delhi NCR",
+      "price_bucket": "1200_plus",
+      "text": "vitamin c peptide festive skincare gift box for bride to be under 2000",
+      "umap_x": 1.119,
+      "umap_y": 4.0113,
+      "cluster_id": 1,
+      "soft_memberships": [
+        {
+          "cluster_id": 1,
+          "persona_name": "Pre-Wedding Gift Shoppers",
+          "probability": 1.0,
+          "percentage_label": "100% Pre-Wedding Gift Shoppers"
+        }
+      ]
+    },
+    {
+      "id": "SKN-17",
+      "source": "review",
+      "category": "Skincare",
+      "sub_niche": "Bridal & Festive Glow",
+      "region": "Mumbai & Coastal West",
+      "price_bucket": "1200_plus",
+      "text": "Ordered Saffron Glow Kits for bridesmaid favors, everyone loved the spa-grade packaging",
+      "umap_x": -0.6607,
+      "umap_y": 2.3612,
+      "cluster_id": 4,
+      "soft_memberships": [
+        {
+          "cluster_id": 4,
+          "persona_name": "Dutiful Elder Caretakers",
+          "probability": 1.0,
+          "percentage_label": "100% Dutiful Elder Caretakers"
+        }
+      ]
+    },
+    {
+      "id": "SKN-18",
+      "source": "cart_exit",
+      "category": "Skincare",
+      "sub_niche": "Bridal & Festive Glow",
+      "region": "Jaipur & Wedding Belt",
+      "price_bucket": "1200_plus",
+      "text": "Need custom engraved gold foil bride name on gift box — minimum quantity?",
+      "umap_x": -0.1066,
+      "umap_y": 4.0177,
+      "cluster_id": 1,
+      "soft_memberships": [
+        {
+          "cluster_id": 1,
+          "persona_name": "Pre-Wedding Gift Shoppers",
+          "probability": 1.0,
+          "percentage_label": "100% Pre-Wedding Gift Shoppers"
+        }
+      ]
+    },
+    {
+      "id": "HLT-01",
+      "source": "search_query",
+      "category": "Healthcare",
+      "sub_niche": "Gut & Immunity Daily Care",
+      "region": "Bengaluru & Tech Hubs",
+      "price_bucket": "500_to_1000",
+      "text": "best vegan probiotic 30 billion cfu for daily bloating and acidity",
+      "umap_x": -0.7045,
+      "umap_y": -1.008,
+      "cluster_id": 6,
+      "soft_memberships": [
+        {
+          "cluster_id": 6,
+          "persona_name": "WFH Gut Health Seekers",
+          "probability": 1.0,
+          "percentage_label": "100% WFH Gut Health Seekers"
+        }
+      ]
+    },
+    {
+      "id": "HLT-02",
+      "source": "review",
+      "category": "Healthcare",
+      "sub_niche": "Gut & Immunity Daily Care",
+      "region": "Bengaluru & Tech Hubs",
+      "price_bucket": "500_to_1000",
+      "text": "GutBloom stopped my post-lunch bloating within 10 days of WFH lunches, easy delayed-release capsule",
+      "umap_x": -0.2263,
+      "umap_y": -1.5737,
+      "cluster_id": 6,
+      "soft_memberships": [
+        {
+          "cluster_id": 6,
+          "persona_name": "WFH Gut Health Seekers",
+          "probability": 1.0,
+          "percentage_label": "100% WFH Gut Health Seekers"
+        }
+      ]
+    },
+    {
+      "id": "HLT-03",
+      "source": "whatsapp_inquiry",
+      "category": "Healthcare",
+      "sub_niche": "Gut & Immunity Daily Care",
+      "region": "Mumbai & Coastal West",
+      "price_bucket": "500_to_1000",
+      "text": "Are AmlaZinc immunity tablets sugar free and safe for diabetic parents?",
+      "umap_x": -0.4639,
+      "umap_y": 1.1203,
+      "cluster_id": 0,
+      "soft_memberships": [
+        {
+          "cluster_id": 0,
+          "persona_name": "Late-Night Corporate Coders",
+          "probability": 1.0,
+          "percentage_label": "100% Late-Night Corporate Coders"
+        }
+      ]
+    },
+    {
+      "id": "HLT-04",
+      "source": "instagram_dm",
+      "category": "Healthcare",
+      "sub_niche": "Gut & Immunity Daily Care",
+      "region": "Delhi NCR",
+      "price_bucket": "500_to_1000",
+      "text": "Looking for daily gut probiotic + vitamin c immunity pack for monsoon travel",
+      "umap_x": -0.8637,
+      "umap_y": -1.3125,
+      "cluster_id": 6,
+      "soft_memberships": [
+        {
+          "cluster_id": 6,
+          "persona_name": "WFH Gut Health Seekers",
+          "probability": 1.0,
+          "percentage_label": "100% WFH Gut Health Seekers"
+        }
+      ]
+    },
+    {
+      "id": "HLT-05",
+      "source": "review",
+      "category": "Healthcare",
+      "sub_niche": "Gut & Immunity Daily Care",
+      "region": "Mumbai & Coastal West",
+      "price_bucket": "500_to_1000",
+      "text": "Sugar-free AmlaZinc fizzy tabs taste fresh and boosted my parents morning energy",
+      "umap_x": -0.4401,
+      "umap_y": 1.1826,
+      "cluster_id": 0,
+      "soft_memberships": [
+        {
+          "cluster_id": 0,
+          "persona_name": "Late-Night Corporate Coders",
+          "probability": 1.0,
+          "percentage_label": "100% Late-Night Corporate Coders"
+        }
+      ]
+    },
+    {
+      "id": "HLT-06",
+      "source": "cart_exit",
+      "category": "Healthcare",
+      "sub_niche": "Gut & Immunity Daily Care",
+      "region": "Chennai & Hyderabad",
+      "price_bucket": "500_to_1000",
+      "text": "Do I get a monthly subscribe-and-save discount on GutBloom 3-bottle pack?",
+      "umap_x": -0.1428,
+      "umap_y": -2.2158,
+      "cluster_id": 6,
+      "soft_memberships": [
+        {
+          "cluster_id": 6,
+          "persona_name": "WFH Gut Health Seekers",
+          "probability": 1.0,
+          "percentage_label": "100% WFH Gut Health Seekers"
+        }
+      ]
+    },
+    {
+      "id": "HLT-07",
+      "source": "whatsapp_inquiry",
+      "category": "Healthcare",
+      "sub_niche": "Joint & Senior Mobility",
+      "region": "Tier-2 Emerging Cities",
+      "price_bucket": "1000_to_1800",
+      "text": "Does CurcuFlex nano turmeric help 62-year-old mother with knee stair pain?",
+      "umap_x": -2.2993,
+      "umap_y": 1.9255,
+      "cluster_id": 4,
+      "soft_memberships": [
+        {
+          "cluster_id": 4,
+          "persona_name": "Dutiful Elder Caretakers",
+          "probability": 1.0,
+          "percentage_label": "100% Dutiful Elder Caretakers"
+        }
+      ]
+    },
+    {
+      "id": "HLT-08",
+      "source": "review",
+      "category": "Healthcare",
+      "sub_niche": "Joint & Senior Mobility",
+      "region": "Tier-2 Emerging Cities",
+      "price_bucket": "1000_to_1800",
+      "text": "Ordered CurcuFlex + OrthoWarm balm for my father in Kochi, morning knee stiffness improved noticeably",
+      "umap_x": -1.848,
+      "umap_y": 1.2104,
+      "cluster_id": 4,
+      "soft_memberships": [
+        {
+          "cluster_id": 4,
+          "persona_name": "Dutiful Elder Caretakers",
+          "probability": 1.0,
+          "percentage_label": "100% Dutiful Elder Caretakers"
+        }
+      ]
+    },
+    {
+      "id": "HLT-09",
+      "source": "search_query",
+      "category": "Healthcare",
+      "sub_niche": "Joint & Senior Mobility",
+      "region": "Delhi NCR",
+      "price_bucket": "1000_to_1800",
+      "text": "collagen curcumin supplement and ayurvedic knee pain relief roll on for seniors",
+      "umap_x": -2.163,
+      "umap_y": 1.2804,
+      "cluster_id": 4,
+      "soft_memberships": [
+        {
+          "cluster_id": 4,
+          "persona_name": "Dutiful Elder Caretakers",
+          "probability": 1.0,
+          "percentage_label": "100% Dutiful Elder Caretakers"
+        }
+      ]
+    },
+    {
+      "id": "HLT-10",
+      "source": "instagram_dm",
+      "category": "Healthcare",
+      "sub_niche": "Joint & Senior Mobility",
+      "region": "Pune & Student Hubs",
+      "price_bucket": "1000_to_1800",
+      "text": "Is OrthoWarm balm non-greasy and safe for daily use without staining clothes?",
+      "umap_x": -1.3643,
+      "umap_y": 1.1241,
+      "cluster_id": 4,
+      "soft_memberships": [
+        {
+          "cluster_id": 4,
+          "persona_name": "Dutiful Elder Caretakers",
+          "probability": 1.0,
+          "percentage_label": "100% Dutiful Elder Caretakers"
+        }
+      ]
+    },
+    {
+      "id": "HLT-11",
+      "source": "review",
+      "category": "Healthcare",
+      "sub_niche": "Joint & Senior Mobility",
+      "region": "Tier-2 Emerging Cities",
+      "price_bucket": "1000_to_1800",
+      "text": "OrthoWarm roll-on warms the joint gently in 5 minutes without harsh chemical smell",
+      "umap_x": -2.007,
+      "umap_y": 1.6614,
+      "cluster_id": 4,
+      "soft_memberships": [
+        {
+          "cluster_id": 4,
+          "persona_name": "Dutiful Elder Caretakers",
+          "probability": 1.0,
+          "percentage_label": "100% Dutiful Elder Caretakers"
+        }
+      ]
+    },
+    {
+      "id": "HLT-12",
+      "source": "cart_exit",
+      "category": "Healthcare",
+      "sub_niche": "Joint & Senior Mobility",
+      "region": "Delhi NCR",
+      "price_bucket": "1000_to_1800",
+      "text": "Need lab-tested heavy-metal purity COA report before ordering CurcuFlex for elders",
+      "umap_x": -3.1912,
+      "umap_y": 1.2116,
+      "cluster_id": 5,
+      "soft_memberships": [
+        {
+          "cluster_id": 5,
+          "persona_name": "Upskilling Tech Career Switchers",
+          "probability": 1.0,
+          "percentage_label": "100% Upskilling Tech Career Switchers"
+        }
+      ]
+    },
+    {
+      "id": "HLT-13",
+      "source": "instagram_dm",
+      "category": "Healthcare",
+      "sub_niche": "Sleep & Stress Recovery",
+      "region": "Bengaluru & Tech Hubs",
+      "price_bucket": "600_to_1200",
+      "text": "Does CalmNight magnesium glycinate cause morning grogginess before 9am standup?",
+      "umap_x": -1.6616,
+      "umap_y": -0.0948,
+      "cluster_id": 0,
+      "soft_memberships": [
+        {
+          "cluster_id": 0,
+          "persona_name": "Late-Night Corporate Coders",
+          "probability": 1.0,
+          "percentage_label": "100% Late-Night Corporate Coders"
+        }
+      ]
+    },
+    {
+      "id": "HLT-14",
+      "source": "review",
+      "category": "Healthcare",
+      "sub_niche": "Sleep & Stress Recovery",
+      "region": "Bengaluru & Tech Hubs",
+      "price_bucket": "600_to_1200",
+      "text": "CalmNight + L-Theanine gummies fixed my late-night coding insomnia without feeling drowsy next morning",
+      "umap_x": 0.1465,
+      "umap_y": 0.2373,
+      "cluster_id": 0,
+      "soft_memberships": [
+        {
+          "cluster_id": 0,
+          "persona_name": "Late-Night Corporate Coders",
+          "probability": 1.0,
+          "percentage_label": "100% Late-Night Corporate Coders"
+        }
+      ]
+    },
+    {
+      "id": "HLT-15",
+      "source": "search_query",
+      "category": "Healthcare",
+      "sub_niche": "Sleep & Stress Recovery",
+      "region": "Mumbai & Coastal West",
+      "price_bucket": "600_to_1200",
+      "text": "magnesium glycinate ashwagandha sleep supplement non habit forming india",
+      "umap_x": -1.3878,
+      "umap_y": 0.1521,
+      "cluster_id": 0,
+      "soft_memberships": [
+        {
+          "cluster_id": 0,
+          "persona_name": "Late-Night Corporate Coders",
+          "probability": 1.0,
+          "percentage_label": "100% Late-Night Corporate Coders"
+        }
+      ]
+    },
+    {
+      "id": "HLT-16",
+      "source": "whatsapp_inquiry",
+      "category": "Healthcare",
+      "sub_niche": "Sleep & Stress Recovery",
+      "region": "Chennai & Hyderabad",
+      "price_bucket": "600_to_1200",
+      "text": "Can software engineers take L-Theanine calm gummies with morning black coffee?",
+      "umap_x": 0.3975,
+      "umap_y": 0.5567,
+      "cluster_id": 0,
+      "soft_memberships": [
+        {
+          "cluster_id": 0,
+          "persona_name": "Late-Night Corporate Coders",
+          "probability": 1.0,
+          "percentage_label": "100% Late-Night Corporate Coders"
+        }
+      ]
+    },
+    {
+      "id": "HLT-17",
+      "source": "review",
+      "category": "Healthcare",
+      "sub_niche": "Sleep & Stress Recovery",
+      "region": "Bengaluru & Tech Hubs",
+      "price_bucket": "600_to_1200",
+      "text": "Zero sugar L-Theanine gummies keep afternoon sprint stress super calm and focused",
+      "umap_x": 0.3651,
+      "umap_y": 0.5895,
+      "cluster_id": 0,
+      "soft_memberships": [
+        {
+          "cluster_id": 0,
+          "persona_name": "Late-Night Corporate Coders",
+          "probability": 1.0,
+          "percentage_label": "100% Late-Night Corporate Coders"
+        }
+      ]
+    },
+    {
+      "id": "HLT-18",
+      "source": "cart_exit",
+      "category": "Healthcare",
+      "sub_niche": "Sleep & Stress Recovery",
+      "region": "Mumbai & Coastal West",
+      "price_bucket": "600_to_1200",
+      "text": "Looking for corporate wellness gift bundle of CalmNight + L-Theanine for 50 employees",
+      "umap_x": 0.1935,
+      "umap_y": -0.4207,
+      "cluster_id": 0,
+      "soft_memberships": [
+        {
+          "cluster_id": 0,
+          "persona_name": "Late-Night Corporate Coders",
+          "probability": 1.0,
+          "percentage_label": "100% Late-Night Corporate Coders"
+        }
+      ]
+    },
+    {
+      "id": "EDU-01",
+      "source": "whatsapp_inquiry",
+      "category": "Education",
+      "sub_niche": "Competitive Exam Prep",
+      "region": "Kota & North Exam Belt",
+      "price_bucket": "700_to_1200",
+      "text": "Are JEE/NEET Formula Flashcards updated for latest 2026 NCERT reduced syllabus?",
+      "umap_x": -0.857,
+      "umap_y": 0.0415,
+      "cluster_id": 0,
+      "soft_memberships": [
+        {
+          "cluster_id": 0,
+          "persona_name": "Late-Night Corporate Coders",
+          "probability": 1.0,
+          "percentage_label": "100% Late-Night Corporate Coders"
+        }
+      ]
+    },
+    {
+      "id": "EDU-02",
+      "source": "review",
+      "category": "Education",
+      "sub_niche": "Competitive Exam Prep",
+      "region": "Kota & North Exam Belt",
+      "price_bucket": "700_to_1200",
+      "text": "The 600 JEE/NEET flashcards + PYQ QR videos saved my last 30-day revision in Kota",
+      "umap_x": -0.8465,
+      "umap_y": -0.2541,
+      "cluster_id": 0,
+      "soft_memberships": [
+        {
+          "cluster_id": 0,
+          "persona_name": "Late-Night Corporate Coders",
+          "probability": 1.0,
+          "percentage_label": "100% Late-Night Corporate Coders"
+        }
+      ]
+    },
+    {
+      "id": "EDU-03",
+      "source": "search_query",
+      "category": "Education",
+      "sub_niche": "Competitive Exam Prep",
+      "region": "Delhi NCR",
+      "price_bucket": "700_to_1200",
+      "text": "upsc current affairs bilingual notes and mock tests under 1000 offline pdf",
+      "umap_x": 0.3397,
+      "umap_y": -3.2774,
+      "cluster_id": 6,
+      "soft_memberships": [
+        {
+          "cluster_id": 6,
+          "persona_name": "WFH Gut Health Seekers",
+          "probability": 1.0,
+          "percentage_label": "100% WFH Gut Health Seekers"
+        }
+      ]
+    },
+    {
+      "id": "EDU-04",
+      "source": "instagram_dm",
+      "category": "Education",
+      "sub_niche": "Competitive Exam Prep",
+      "region": "Tier-2 Emerging Cities",
+      "price_bucket": "700_to_1200",
+      "text": "Can RankSprint UPSC notes and audio summaries run offline on low bandwidth in Patna?",
+      "umap_x": 0.3552,
+      "umap_y": -3.5706,
+      "cluster_id": 6,
+      "soft_memberships": [
+        {
+          "cluster_id": 6,
+          "persona_name": "WFH Gut Health Seekers",
+          "probability": 1.0,
+          "percentage_label": "100% WFH Gut Health Seekers"
+        }
+      ]
+    },
+    {
+      "id": "EDU-05",
+      "source": "review",
+      "category": "Education",
+      "sub_niche": "Competitive Exam Prep",
+      "region": "Delhi NCR",
+      "price_bucket": "700_to_1200",
+      "text": "RankSprint monthly current affairs vault is crisp, bilingual, and super affordable for aspirants",
+      "umap_x": 0.0694,
+      "umap_y": -3.14,
+      "cluster_id": 6,
+      "soft_memberships": [
+        {
+          "cluster_id": 6,
+          "persona_name": "WFH Gut Health Seekers",
+          "probability": 1.0,
+          "percentage_label": "100% WFH Gut Health Seekers"
+        }
+      ]
+    },
+    {
+      "id": "EDU-06",
+      "source": "cart_exit",
+      "category": "Education",
+      "sub_niche": "Competitive Exam Prep",
+      "region": "Kota & North Exam Belt",
+      "price_bucket": "700_to_1200",
+      "text": "Want Hindi medium physical printed book option for RankSprint UPSC vault — out of stock",
+      "umap_x": 0.2864,
+      "umap_y": -3.5289,
+      "cluster_id": 6,
+      "soft_memberships": [
+        {
+          "cluster_id": 6,
+          "persona_name": "WFH Gut Health Seekers",
+          "probability": 1.0,
+          "percentage_label": "100% WFH Gut Health Seekers"
+        }
+      ]
+    },
+    {
+      "id": "EDU-07",
+      "source": "instagram_dm",
+      "category": "Education",
+      "sub_niche": "AI & Coding Upskilling",
+      "region": "Bengaluru & Tech Hubs",
+      "price_bucket": "1500_to_2500",
+      "text": "Does the GenAI Bootcamp include RAG projects, LLM agents, and weekend mentor code review?",
+      "umap_x": -2.6745,
+      "umap_y": -0.6518,
+      "cluster_id": 5,
+      "soft_memberships": [
+        {
+          "cluster_id": 5,
+          "persona_name": "Upskilling Tech Career Switchers",
+          "probability": 1.0,
+          "percentage_label": "100% Upskilling Tech Career Switchers"
+        }
+      ]
+    },
+    {
+      "id": "EDU-08",
+      "source": "review",
+      "category": "Education",
+      "sub_niche": "AI & Coding Upskilling",
+      "region": "Bengaluru & Tech Hubs",
+      "price_bucket": "1500_to_2500",
+      "text": "Built two deployed LLM agent apps in the GenAI Bootcamp and cracked my product startup interview",
+      "umap_x": -2.6503,
+      "umap_y": -1.027,
+      "cluster_id": 5,
+      "soft_memberships": [
+        {
+          "cluster_id": 5,
+          "persona_name": "Upskilling Tech Career Switchers",
+          "probability": 1.0,
+          "percentage_label": "100% Upskilling Tech Career Switchers"
+        }
+      ]
+    },
+    {
+      "id": "EDU-09",
+      "source": "search_query",
+      "category": "Education",
+      "sub_niche": "AI & Coding Upskilling",
+      "region": "Chennai & Hyderabad",
+      "price_bucket": "1500_to_2500",
+      "text": "weekend generative ai and system design coding cohort under 2500",
+      "umap_x": 0.1514,
+      "umap_y": -1.412,
+      "cluster_id": 6,
+      "soft_memberships": [
+        {
+          "cluster_id": 6,
+          "persona_name": "WFH Gut Health Seekers",
+          "probability": 1.0,
+          "percentage_label": "100% WFH Gut Health Seekers"
+        }
+      ]
+    },
+    {
+      "id": "EDU-10",
+      "source": "whatsapp_inquiry",
+      "category": "Education",
+      "sub_niche": "AI & Coding Upskilling",
+      "region": "Pune & Student Hubs",
+      "price_bucket": "1500_to_2500",
+      "text": "Is Python & SQL Data Analytics track good for non-CS fresher looking to switch jobs?",
+      "umap_x": -2.5328,
+      "umap_y": -1.4504,
+      "cluster_id": 5,
+      "soft_memberships": [
+        {
+          "cluster_id": 5,
+          "persona_name": "Upskilling Tech Career Switchers",
+          "probability": 1.0,
+          "percentage_label": "100% Upskilling Tech Career Switchers"
+        }
+      ]
+    },
+    {
+      "id": "EDU-11",
+      "source": "review",
+      "category": "Education",
+      "sub_niche": "AI & Coding Upskilling",
+      "region": "Chennai & Hyderabad",
+      "price_bucket": "1500_to_2500",
+      "text": "Python SQL track uses real Indian retail datasets instead of boring toy examples, mentor feedback helped a lot",
+      "umap_x": -2.7731,
+      "umap_y": -1.225,
+      "cluster_id": 5,
+      "soft_memberships": [
+        {
+          "cluster_id": 5,
+          "persona_name": "Upskilling Tech Career Switchers",
+          "probability": 1.0,
+          "percentage_label": "100% Upskilling Tech Career Switchers"
+        }
+      ]
+    },
+    {
+      "id": "EDU-12",
+      "source": "cart_exit",
+      "category": "Education",
+      "sub_niche": "AI & Coding Upskilling",
+      "region": "Bengaluru & Tech Hubs",
+      "price_bucket": "1500_to_2500",
+      "text": "Can I get a combo discount if I enroll in both Python Analytics + GenAI Bootcamp?",
+      "umap_x": -2.5957,
+      "umap_y": -1.1552,
+      "cluster_id": 5,
+      "soft_memberships": [
+        {
+          "cluster_id": 5,
+          "persona_name": "Upskilling Tech Career Switchers",
+          "probability": 1.0,
+          "percentage_label": "100% Upskilling Tech Career Switchers"
+        }
+      ]
+    },
+    {
+      "id": "EDU-13",
+      "source": "instagram_dm",
+      "category": "Education",
+      "sub_niche": "Kids STEM & Spoken English",
+      "region": "Mumbai & Coastal West",
+      "price_bucket": "900_to_1800",
+      "text": "Is RoboSpark DIY Robotics Kit safe without soldering for my 9-year-old birthday gift?",
+      "umap_x": -1.726,
+      "umap_y": 2.587,
+      "cluster_id": 4,
+      "soft_memberships": [
+        {
+          "cluster_id": 4,
+          "persona_name": "Dutiful Elder Caretakers",
+          "probability": 1.0,
+          "percentage_label": "100% Dutiful Elder Caretakers"
+        }
+      ]
+    },
+    {
+      "id": "EDU-14",
+      "source": "review",
+      "category": "Education",
+      "sub_niche": "Kids STEM & Spoken English",
+      "region": "Mumbai & Coastal West",
+      "price_bucket": "900_to_1800",
+      "text": "RoboSpark kept my son off YouTube for whole weekend building 4 working sensor robots",
+      "umap_x": -1.5594,
+      "umap_y": 2.7112,
+      "cluster_id": 4,
+      "soft_memberships": [
+        {
+          "cluster_id": 4,
+          "persona_name": "Dutiful Elder Caretakers",
+          "probability": 1.0,
+          "percentage_label": "100% Dutiful Elder Caretakers"
+        }
+      ]
+    },
+    {
+      "id": "EDU-15",
+      "source": "whatsapp_inquiry",
+      "category": "Education",
+      "sub_niche": "Kids STEM & Spoken English",
+      "region": "Tier-2 Emerging Cities",
+      "price_bucket": "900_to_1800",
+      "text": "My daughter is shy speaking English at school — does SpeakFluent give live feedback?",
+      "umap_x": -2.6121,
+      "umap_y": -0.3644,
+      "cluster_id": 5,
+      "soft_memberships": [
+        {
+          "cluster_id": 5,
+          "persona_name": "Upskilling Tech Career Switchers",
+          "probability": 1.0,
+          "percentage_label": "100% Upskilling Tech Career Switchers"
+        }
+      ]
+    },
+    {
+      "id": "EDU-16",
+      "source": "search_query",
+      "category": "Education",
+      "sub_niche": "Kids STEM & Spoken English",
+      "region": "Bengaluru & Tech Hubs",
+      "price_bucket": "900_to_1800",
+      "text": "screen free stem robotics gift kit and kids phonics spoken english club",
+      "umap_x": -1.2225,
+      "umap_y": 2.3973,
+      "cluster_id": 4,
+      "soft_memberships": [
+        {
+          "cluster_id": 4,
+          "persona_name": "Dutiful Elder Caretakers",
+          "probability": 1.0,
+          "percentage_label": "100% Dutiful Elder Caretakers"
+        }
+      ]
+    },
+    {
+      "id": "EDU-17",
+      "source": "review",
+      "category": "Education",
+      "sub_niche": "Kids STEM & Spoken English",
+      "region": "Tier-2 Emerging Cities",
+      "price_bucket": "900_to_1800",
+      "text": "15 minutes daily on SpeakFluent Story Club improved my 7-year-old reading confidence hugely",
+      "umap_x": -2.1323,
+      "umap_y": 2.2248,
+      "cluster_id": 4,
+      "soft_memberships": [
+        {
+          "cluster_id": 4,
+          "persona_name": "Dutiful Elder Caretakers",
+          "probability": 1.0,
+          "percentage_label": "100% Dutiful Elder Caretakers"
+        }
+      ]
+    },
+    {
+      "id": "EDU-18",
+      "source": "cart_exit",
+      "category": "Education",
+      "sub_niche": "Kids STEM & Spoken English",
+      "region": "Pune & Student Hubs",
+      "price_bucket": "900_to_1800",
+      "text": "Want bulk school lab pricing for 25 RoboSpark robotics kits",
+      "umap_x": -1.3137,
+      "umap_y": 2.7028,
+      "cluster_id": 4,
+      "soft_memberships": [
+        {
+          "cluster_id": 4,
+          "persona_name": "Dutiful Elder Caretakers",
+          "probability": 1.0,
+          "percentage_label": "100% Dutiful Elder Caretakers"
+        }
+      ]
+    },
+    {
+      "id": "ETH-01",
+      "source": "instagram_dm",
+      "category": "Ethnic Wear",
+      "sub_niche": "Haldi & Wedding Guestwear",
+      "region": "Jaipur & Wedding Belt",
+      "price_bucket": "1500_to_2500",
+      "text": "Need mustard yellow Haldi kurta set with cotton lining under 2000 delivered before Friday",
+      "umap_x": 4.1568,
+      "umap_y": -0.267,
+      "cluster_id": 3,
+      "soft_memberships": [
+        {
+          "cluster_id": 3,
+          "persona_name": "Haldi & Mehendi Stylers",
+          "probability": 1.0,
+          "percentage_label": "100% Haldi & Mehendi Stylers"
+        }
+      ]
+    },
+    {
+      "id": "ETH-02",
+      "source": "review",
+      "category": "Ethnic Wear",
+      "sub_niche": "Haldi & Wedding Guestwear",
+      "region": "Jaipur & Wedding Belt",
+      "price_bucket": "1500_to_2500",
+      "text": "Chanderi Haldi Kurta Set has breathable mulmul lining, comfortable even in outdoor wedding sun",
+      "umap_x": 4.1745,
+      "umap_y": -0.1656,
+      "cluster_id": 3,
+      "soft_memberships": [
+        {
+          "cluster_id": 3,
+          "persona_name": "Haldi & Mehendi Stylers",
+          "probability": 1.0,
+          "percentage_label": "100% Haldi & Mehendi Stylers"
+        }
+      ]
+    },
+    {
+      "id": "ETH-03",
+      "source": "whatsapp_inquiry",
+      "category": "Ethnic Wear",
+      "sub_niche": "Haldi & Wedding Guestwear",
+      "region": "Delhi NCR",
+      "price_bucket": "1500_to_2500",
+      "text": "Do you offer easy size exchange on Chikankari Ivory Kurta Palazzo set?",
+      "umap_x": 4.1411,
+      "umap_y": 0.5529,
+      "cluster_id": 3,
+      "soft_memberships": [
+        {
+          "cluster_id": 3,
+          "persona_name": "Haldi & Mehendi Stylers",
+          "probability": 1.0,
+          "percentage_label": "100% Haldi & Mehendi Stylers"
+        }
+      ]
+    },
+    {
+      "id": "ETH-04",
+      "source": "search_query",
+      "category": "Ethnic Wear",
+      "sub_niche": "Haldi & Wedding Guestwear",
+      "region": "Jaipur & Wedding Belt",
+      "price_bucket": "1500_to_2500",
+      "text": "hand embroidered chikankari palazzo set and haldi kurta under 2000",
+      "umap_x": 4.0955,
+      "umap_y": 0.2084,
+      "cluster_id": 3,
+      "soft_memberships": [
+        {
+          "cluster_id": 3,
+          "persona_name": "Haldi & Mehendi Stylers",
+          "probability": 1.0,
+          "percentage_label": "100% Haldi & Mehendi Stylers"
+        }
+      ]
+    },
+    {
+      "id": "ETH-05",
+      "source": "review",
+      "category": "Ethnic Wear",
+      "sub_niche": "Haldi & Wedding Guestwear",
+      "region": "Delhi NCR",
+      "price_bucket": "1500_to_2500",
+      "text": "Chikankari ivory set looks super graceful for daytime mehendi and washes cleanly",
+      "umap_x": 3.6535,
+      "umap_y": 1.1354,
+      "cluster_id": 3,
+      "soft_memberships": [
+        {
+          "cluster_id": 3,
+          "persona_name": "Haldi & Mehendi Stylers",
+          "probability": 1.0,
+          "percentage_label": "100% Haldi & Mehendi Stylers"
+        }
+      ]
+    },
+    {
+      "id": "ETH-06",
+      "source": "cart_exit",
+      "category": "Ethnic Wear",
+      "sub_niche": "Haldi & Wedding Guestwear",
+      "region": "Jaipur & Wedding Belt",
+      "price_bucket": "1500_to_2500",
+      "text": "Need plus size 3XL customization in Chanderi Haldi Kurta Set, currently out of stock",
+      "umap_x": 4.3246,
+      "umap_y": -0.3117,
+      "cluster_id": 3,
+      "soft_memberships": [
+        {
+          "cluster_id": 3,
+          "persona_name": "Haldi & Mehendi Stylers",
+          "probability": 1.0,
+          "percentage_label": "100% Haldi & Mehendi Stylers"
+        }
+      ]
+    },
+    {
+      "id": "ETH-07",
+      "source": "instagram_dm",
+      "category": "Ethnic Wear",
+      "sub_niche": "Breathable Office Cotton",
+      "region": "Bengaluru & Tech Hubs",
+      "price_bucket": "800_to_1400",
+      "text": "Looking for Jaipuri block-print cotton co-ord set with deep pockets for office commute",
+      "umap_x": 2.9887,
+      "umap_y": -0.9417,
+      "cluster_id": 3,
+      "soft_memberships": [
+        {
+          "cluster_id": 3,
+          "persona_name": "Haldi & Mehendi Stylers",
+          "probability": 1.0,
+          "percentage_label": "100% Haldi & Mehendi Stylers"
+        }
+      ]
+    },
+    {
+      "id": "ETH-08",
+      "source": "review",
+      "category": "Ethnic Wear",
+      "sub_niche": "Breathable Office Cotton",
+      "region": "Bengaluru & Tech Hubs",
+      "price_bucket": "800_to_1400",
+      "text": "Jaipuri Co-ord Set holds my phone in deep pockets and zero shrinkage after 5 washes",
+      "umap_x": 3.0681,
+      "umap_y": -0.6597,
+      "cluster_id": 3,
+      "soft_memberships": [
+        {
+          "cluster_id": 3,
+          "persona_name": "Haldi & Mehendi Stylers",
+          "probability": 1.0,
+          "percentage_label": "100% Haldi & Mehendi Stylers"
+        }
+      ]
+    },
+    {
+      "id": "ETH-09",
+      "source": "search_query",
+      "category": "Ethnic Wear",
+      "sub_niche": "Breathable Office Cotton",
+      "region": "Mumbai & Coastal West",
+      "price_bucket": "800_to_1400",
+      "text": "wrinkle free pastel linen kurti and breathable cotton office ethnic wear",
+      "umap_x": 1.2397,
+      "umap_y": -2.3995,
+      "cluster_id": 3,
+      "soft_memberships": [
+        {
+          "cluster_id": 3,
+          "persona_name": "Haldi & Mehendi Stylers",
+          "probability": 1.0,
+          "percentage_label": "100% Haldi & Mehendi Stylers"
+        }
+      ]
+    },
+    {
+      "id": "ETH-10",
+      "source": "whatsapp_inquiry",
+      "category": "Ethnic Wear",
+      "sub_niche": "Breathable Office Cotton",
+      "region": "Chennai & Hyderabad",
+      "price_bucket": "800_to_1400",
+      "text": "Can you share real daylight video of Linen Pastel Kurti before I order 3 colors?",
+      "umap_x": 1.136,
+      "umap_y": -2.5403,
+      "cluster_id": 3,
+      "soft_memberships": [
+        {
+          "cluster_id": 3,
+          "persona_name": "Haldi & Mehendi Stylers",
+          "probability": 1.0,
+          "percentage_label": "100% Haldi & Mehendi Stylers"
+        }
+      ]
+    },
+    {
+      "id": "ETH-11",
+      "source": "review",
+      "category": "Ethnic Wear",
+      "sub_niche": "Breathable Office Cotton",
+      "region": "Mumbai & Coastal West",
+      "price_bucket": "800_to_1400",
+      "text": "Linen-Weave Kurti stays crisp even after local train commute in humid weather",
+      "umap_x": 0.1771,
+      "umap_y": -2.6258,
+      "cluster_id": 3,
+      "soft_memberships": [
+        {
+          "cluster_id": 3,
+          "persona_name": "Haldi & Mehendi Stylers",
+          "probability": 1.0,
+          "percentage_label": "100% Haldi & Mehendi Stylers"
+        }
+      ]
+    },
+    {
+      "id": "ETH-12",
+      "source": "cart_exit",
+      "category": "Ethnic Wear",
+      "sub_niche": "Breathable Office Cotton",
+      "region": "Chennai & Hyderabad",
+      "price_bucket": "800_to_1400",
+      "text": "Looking for 3-kurti office bundle discount under 2500",
+      "umap_x": 0.2257,
+      "umap_y": -1.8618,
+      "cluster_id": 6,
+      "soft_memberships": [
+        {
+          "cluster_id": 6,
+          "persona_name": "WFH Gut Health Seekers",
+          "probability": 1.0,
+          "percentage_label": "100% WFH Gut Health Seekers"
+        }
+      ]
+    },
+    {
+      "id": "ETH-13",
+      "source": "instagram_dm",
+      "category": "Ethnic Wear",
+      "sub_niche": "Festive Bridal Trousseau",
+      "region": "Delhi NCR",
+      "price_bucket": "2500_plus",
+      "text": "Need MirrorWork Bandhani Anarkali for sister sangeet with express alteration",
+      "umap_x": 0.7791,
+      "umap_y": 2.9337,
+      "cluster_id": 1,
+      "soft_memberships": [
+        {
+          "cluster_id": 1,
+          "persona_name": "Pre-Wedding Gift Shoppers",
+          "probability": 1.0,
+          "percentage_label": "100% Pre-Wedding Gift Shoppers"
+        }
+      ]
+    },
+    {
+      "id": "ETH-14",
+      "source": "review",
+      "category": "Ethnic Wear",
+      "sub_niche": "Festive Bridal Trousseau",
+      "region": "Delhi NCR",
+      "price_bucket": "2500_plus",
+      "text": "MirrorWork Bandhani Anarkali twirls amazingly in sangeet reels and looks boutique-made",
+      "umap_x": 0.7453,
+      "umap_y": 2.3334,
+      "cluster_id": 1,
+      "soft_memberships": [
+        {
+          "cluster_id": 1,
+          "persona_name": "Pre-Wedding Gift Shoppers",
+          "probability": 1.0,
+          "percentage_label": "100% Pre-Wedding Gift Shoppers"
+        }
+      ]
+    },
+    {
+      "id": "ETH-15",
+      "source": "whatsapp_inquiry",
+      "category": "Ethnic Wear",
+      "sub_niche": "Festive Bridal Trousseau",
+      "region": "Jaipur & Wedding Belt",
+      "price_bucket": "2500_plus",
+      "text": "Does Banarasi Organza Saree include padded stitched blouse in size M/L?",
+      "umap_x": -3.4663,
+      "umap_y": 0.5015,
+      "cluster_id": 5,
+      "soft_memberships": [
+        {
+          "cluster_id": 5,
+          "persona_name": "Upskilling Tech Career Switchers",
+          "probability": 1.0,
+          "percentage_label": "100% Upskilling Tech Career Switchers"
+        }
+      ]
+    },
+    {
+      "id": "ETH-16",
+      "source": "search_query",
+      "category": "Ethnic Wear",
+      "sub_niche": "Festive Bridal Trousseau",
+      "region": "Jaipur & Wedding Belt",
+      "price_bucket": "2500_plus",
+      "text": "lightweight pastel banarasi organza saree stitched blouse bridal trousseau",
+      "umap_x": -3.6412,
+      "umap_y": 0.6507,
+      "cluster_id": 5,
+      "soft_memberships": [
+        {
+          "cluster_id": 5,
+          "persona_name": "Upskilling Tech Career Switchers",
+          "probability": 1.0,
+          "percentage_label": "100% Upskilling Tech Career Switchers"
+        }
+      ]
+    },
+    {
+      "id": "ETH-17",
+      "source": "review",
+      "category": "Ethnic Wear",
+      "sub_niche": "Festive Bridal Trousseau",
+      "region": "Mumbai & Coastal West",
+      "price_bucket": "2500_plus",
+      "text": "Organza saree drapes effortlessly without feeling heavy, blouse fit was spot-on",
+      "umap_x": -3.6177,
+      "umap_y": 0.93,
+      "cluster_id": 5,
+      "soft_memberships": [
+        {
+          "cluster_id": 5,
+          "persona_name": "Upskilling Tech Career Switchers",
+          "probability": 1.0,
+          "percentage_label": "100% Upskilling Tech Career Switchers"
+        }
+      ]
+    },
+    {
+      "id": "ETH-18",
+      "source": "cart_exit",
+      "category": "Ethnic Wear",
+      "sub_niche": "Festive Bridal Trousseau",
+      "region": "Delhi NCR",
+      "price_bucket": "2500_plus",
+      "text": "Worried if mirror yoke will scratch skin without soft backing",
+      "umap_x": 2.0813,
+      "umap_y": -0.0763,
+      "cluster_id": 2,
+      "soft_memberships": [
+        {
+          "cluster_id": 2,
+          "persona_name": "Monsoon College Commuters",
+          "probability": 1.0,
+          "percentage_label": "100% Monsoon College Commuters"
+        }
+      ]
+    },
+    {
+      "id": "JWL-01",
+      "source": "instagram_dm",
+      "category": "Jewelry & Gifting",
+      "sub_niche": "Anti-Tarnish Daily Gold",
+      "region": "Mumbai & Coastal West",
+      "price_bucket": "600_to_1200",
+      "text": "Are your 18K gold croissant hoops really anti-tarnish and shower-safe in Goa humidity?",
+      "umap_x": -1.6238,
+      "umap_y": 4.1193,
+      "cluster_id": 6,
+      "soft_memberships": [
+        {
+          "cluster_id": 6,
+          "persona_name": "WFH Gut Health Seekers",
+          "probability": 1.0,
+          "percentage_label": "100% WFH Gut Health Seekers"
+        }
+      ]
+    },
+    {
+      "id": "JWL-02",
+      "source": "review",
+      "category": "Jewelry & Gifting",
+      "sub_niche": "General",
+      "region": "Mumbai & Coastal West",
+      "price_bucket": "600_to_1200",
+      "text": "Wore Croissant Hoops + Snake Chain daily for 3 months in Mumbai rain, zero fading or green marks",
+      "umap_x": -1.8039,
+      "umap_y": 3.8058,
+      "cluster_id": 6,
+      "soft_memberships": [
+        {
+          "cluster_id": 6,
+          "persona_name": "WFH Gut Health Seekers",
+          "probability": 1.0,
+          "percentage_label": "100% WFH Gut Health Seekers"
+        }
+      ]
+    },
+    {
+      "id": "JWL-03",
+      "source": "search_query",
+      "category": "Jewelry & Gifting",
+      "sub_niche": "Anti-Tarnish Daily Gold",
+      "region": "Bengaluru & Tech Hubs",
+      "price_bucket": "600_to_1200",
+      "text": "hypoallergenic waterproof anti tarnish gold hoops and chain under 1500",
+      "umap_x": -1.4461,
+      "umap_y": 4.215,
+      "cluster_id": 6,
+      "soft_memberships": [
+        {
+          "cluster_id": 6,
+          "persona_name": "WFH Gut Health Seekers",
+          "probability": 1.0,
+          "percentage_label": "100% WFH Gut Health Seekers"
+        }
+      ]
+    },
+    {
+      "id": "JWL-04",
+      "source": "whatsapp_inquiry",
+      "category": "Jewelry & Gifting",
+      "sub_niche": "Anti-Tarnish Daily Gold",
+      "region": "Jaipur & Wedding Belt",
+      "price_bucket": "600_to_1200",
+      "text": "Are Kundan Pearl Chandbalis lightweight enough to wear 6 hours at wedding?",
+      "umap_x": 3.0023,
+      "umap_y": 1.079,
+      "cluster_id": 3,
+      "soft_memberships": [
+        {
+          "cluster_id": 3,
+          "persona_name": "Haldi & Mehendi Stylers",
+          "probability": 1.0,
+          "percentage_label": "100% Haldi & Mehendi Stylers"
+        }
+      ]
+    },
+    {
+      "id": "JWL-05",
+      "source": "review",
+      "category": "Jewelry & Gifting",
+      "sub_niche": "General",
+      "region": "Jaipur & Wedding Belt",
+      "price_bucket": "600_to_1200",
+      "text": "Kundan Chandbalis didn't pull my ears at all and paired beautifully with yellow Haldi kurta",
+      "umap_x": 3.8893,
+      "umap_y": -0.0895,
+      "cluster_id": 3,
+      "soft_memberships": [
+        {
+          "cluster_id": 3,
+          "persona_name": "Haldi & Mehendi Stylers",
+          "probability": 1.0,
+          "percentage_label": "100% Haldi & Mehendi Stylers"
+        }
+      ]
+    },
+    {
+      "id": "JWL-06",
+      "source": "cart_exit",
+      "category": "Jewelry & Gifting",
+      "sub_niche": "General",
+      "region": "Bengaluru & Tech Hubs",
+      "price_bucket": "600_to_1200",
+      "text": "Looking for custom engraved anti-tarnish bracelet charm gift under 900",
+      "umap_x": -1.2246,
+      "umap_y": 4.3039,
+      "cluster_id": 6,
+      "soft_memberships": [
+        {
+          "cluster_id": 6,
+          "persona_name": "WFH Gut Health Seekers",
+          "probability": 1.0,
+          "percentage_label": "100% WFH Gut Health Seekers"
+        }
+      ]
+    },
+    {
+      "id": "JWL-07",
+      "source": "instagram_dm",
+      "category": "Jewelry & Gifting",
+      "sub_niche": "Handmade Candles & Decor",
+      "region": "Bengaluru & Tech Hubs",
+      "price_bucket": "1000_to_2000",
+      "text": "Do Saffron Oudh Soy Candles burn cleanly without synthetic chemical headache?",
+      "umap_x": 2.6235,
+      "umap_y": 2.4638,
+      "cluster_id": 7,
+      "soft_memberships": [
+        {
+          "cluster_id": 7,
+          "persona_name": "Artisan Home Stylers",
+          "probability": 1.0,
+          "percentage_label": "100% Artisan Home Stylers"
+        }
+      ]
+    },
+    {
+      "id": "JWL-08",
+      "source": "review",
+      "category": "Jewelry & Gifting",
+      "sub_niche": "General",
+      "region": "Bengaluru & Tech Hubs",
+      "price_bucket": "1000_to_2000",
+      "text": "Hand-poured brass urli soy candles smell warm and calming, look gorgeous on coffee table",
+      "umap_x": 2.4766,
+      "umap_y": 2.1772,
+      "cluster_id": 7,
+      "soft_memberships": [
+        {
+          "cluster_id": 7,
+          "persona_name": "Artisan Home Stylers",
+          "probability": 1.0,
+          "percentage_label": "100% Artisan Home Stylers"
+        }
+      ]
+    },
+    {
+      "id": "JWL-09",
+      "source": "search_query",
+      "category": "Jewelry & Gifting",
+      "sub_niche": "Handmade Candles & Decor",
+      "region": "Pune & Student Hubs",
+      "price_bucket": "1000_to_2000",
+      "text": "artisan terracotta table lamp and soy candle housewarming gift under 2000",
+      "umap_x": 2.2927,
+      "umap_y": 1.9716,
+      "cluster_id": 7,
+      "soft_memberships": [
+        {
+          "cluster_id": 7,
+          "persona_name": "Artisan Home Stylers",
+          "probability": 1.0,
+          "percentage_label": "100% Artisan Home Stylers"
+        }
+      ]
+    },
+    {
+      "id": "JWL-10",
+      "source": "review",
+      "category": "Jewelry & Gifting",
+      "sub_niche": "Handmade Candles & Decor",
+      "region": "Mumbai & Coastal West",
+      "price_bucket": "1000_to_2000",
+      "text": "Terracotta & Brass Lamp arrived bubble-wrapped safely with zero plastic, warm cozy light",
+      "umap_x": 2.0374,
+      "umap_y": 1.8253,
+      "cluster_id": 7,
+      "soft_memberships": [
+        {
+          "cluster_id": 7,
+          "persona_name": "Artisan Home Stylers",
+          "probability": 1.0,
+          "percentage_label": "100% Artisan Home Stylers"
+        }
+      ]
+    },
+    {
+      "id": "JWL-11",
+      "source": "whatsapp_inquiry",
+      "category": "Jewelry & Gifting",
+      "sub_niche": "Handmade Candles & Decor",
+      "region": "Delhi NCR",
+      "price_bucket": "1000_to_2000",
+      "text": "Can you add a housewarming note inside the terracotta lamp parcel?",
+      "umap_x": 2.1035,
+      "umap_y": 1.5927,
+      "cluster_id": 7,
+      "soft_memberships": [
+        {
+          "cluster_id": 7,
+          "persona_name": "Artisan Home Stylers",
+          "probability": 1.0,
+          "percentage_label": "100% Artisan Home Stylers"
+        }
+      ]
+    },
+    {
+      "id": "JWL-12",
+      "source": "cart_exit",
+      "category": "Jewelry & Gifting",
+      "sub_niche": "Handmade Candles & Decor",
+      "region": "Pune & Student Hubs",
+      "price_bucket": "1000_to_2000",
+      "text": "Worried if handmade terracotta lamp could crack during monsoon courier transit",
+      "umap_x": 2.0702,
+      "umap_y": 1.0687,
+      "cluster_id": 7,
+      "soft_memberships": [
+        {
+          "cluster_id": 7,
+          "persona_name": "Artisan Home Stylers",
+          "probability": 1.0,
+          "percentage_label": "100% Artisan Home Stylers"
+        }
+      ]
+    },
+    {
+      "id": "JWL-13",
+      "source": "instagram_dm",
+      "category": "Jewelry & Gifting",
+      "sub_niche": "Wedding & Corporate Hampers",
+      "region": "Delhi NCR",
+      "price_bucket": "1200_to_2000",
+      "text": "Need 20 Festive Dry-Fruit & Soy Glow Hampers with hidden invoice and express dispatch",
+      "umap_x": 1.614,
+      "umap_y": 3.266,
+      "cluster_id": 1,
+      "soft_memberships": [
+        {
+          "cluster_id": 1,
+          "persona_name": "Pre-Wedding Gift Shoppers",
+          "probability": 1.0,
+          "percentage_label": "100% Pre-Wedding Gift Shoppers"
+        }
+      ]
+    },
+    {
+      "id": "JWL-14",
+      "source": "review",
+      "category": "Jewelry & Gifting",
+      "sub_niche": "Wedding & Corporate Hampers",
+      "region": "Delhi NCR",
+      "price_bucket": "1200_to_2000",
+      "text": "Festive Glow Hampers arrived in 48 hours with ribbon and custom handwritten wedding cards",
+      "umap_x": 1.7499,
+      "umap_y": 3.4033,
+      "cluster_id": 1,
+      "soft_memberships": [
+        {
+          "cluster_id": 1,
+          "persona_name": "Pre-Wedding Gift Shoppers",
+          "probability": 1.0,
+          "percentage_label": "100% Pre-Wedding Gift Shoppers"
+        }
+      ]
+    },
+    {
+      "id": "JWL-15",
+      "source": "whatsapp_inquiry",
+      "category": "Jewelry & Gifting",
+      "sub_niche": "Wedding & Corporate Hampers",
+      "region": "Bengaluru & Tech Hubs",
+      "price_bucket": "1200_to_2000",
+      "text": "Need corporate Diwali hamper branding with company logo sticker — minimum quantity?",
+      "umap_x": -0.228,
+      "umap_y": 3.464,
+      "cluster_id": 1,
+      "soft_memberships": [
+        {
+          "cluster_id": 1,
+          "persona_name": "Pre-Wedding Gift Shoppers",
+          "probability": 1.0,
+          "percentage_label": "100% Pre-Wedding Gift Shoppers"
+        }
+      ]
+    },
+    {
+      "id": "JWL-16",
+      "source": "search_query",
+      "category": "Jewelry & Gifting",
+      "sub_niche": "Wedding & Corporate Hampers",
+      "region": "Jaipur & Wedding Belt",
+      "price_bucket": "1200_to_2000",
+      "text": "wedding return gift hampers under 1700 bulk express delivery india",
+      "umap_x": 1.5314,
+      "umap_y": 3.3894,
+      "cluster_id": 1,
+      "soft_memberships": [
+        {
+          "cluster_id": 1,
+          "persona_name": "Pre-Wedding Gift Shoppers",
+          "probability": 1.0,
+          "percentage_label": "100% Pre-Wedding Gift Shoppers"
+        }
+      ]
+    },
+    {
+      "id": "JWL-17",
+      "source": "review",
+      "category": "Jewelry & Gifting",
+      "sub_niche": "Wedding & Corporate Hampers",
+      "region": "Mumbai & Coastal West",
+      "price_bucket": "1200_to_2000",
+      "text": "Clients loved the brass soy candle + roasted almond keepsake box for Diwali gifting",
+      "umap_x": 2.2894,
+      "umap_y": 2.3782,
+      "cluster_id": 7,
+      "soft_memberships": [
+        {
+          "cluster_id": 7,
+          "persona_name": "Artisan Home Stylers",
+          "probability": 1.0,
+          "percentage_label": "100% Artisan Home Stylers"
+        }
+      ]
+    },
+    {
+      "id": "JWL-18",
+      "source": "cart_exit",
+      "category": "Jewelry & Gifting",
+      "sub_niche": "Wedding & Corporate Hampers",
+      "region": "Bengaluru & Tech Hubs",
+      "price_bucket": "1200_to_2000",
+      "text": "Need GST invoice and split shipping to 35 remote employee addresses",
+      "umap_x": 0.4834,
+      "umap_y": 3.0436,
+      "cluster_id": 1,
+      "soft_memberships": [
+        {
+          "cluster_id": 1,
+          "persona_name": "Pre-Wedding Gift Shoppers",
+          "probability": 1.0,
+          "percentage_label": "100% Pre-Wedding Gift Shoppers"
+        }
+      ]
+    }
+  ],
+  "demand_gaps": [
+    {
+      "signal_id": "JWL-18",
+      "query_text": "Need GST invoice and split shipping to 35 remote employee addresses",
+      "category": "Jewelry & Gifting",
+      "best_match_score": 0.091,
+      "reason": "Low semantic catalog coverage for this recurring buyer query."
+    },
+    {
+      "signal_id": "HLT-06",
+      "query_text": "Do I get a monthly subscribe-and-save discount on GutBloom 3-bottle pack?",
+      "category": "Healthcare",
+      "best_match_score": 0.152,
+      "reason": "Low semantic catalog coverage for this recurring buyer query."
+    },
+    {
+      "signal_id": "HLT-12",
+      "query_text": "Need lab-tested heavy-metal purity COA report before ordering CurcuFlex for elders",
+      "category": "Healthcare",
+      "best_match_score": 0.17,
+      "reason": "Low semantic catalog coverage for this recurring buyer query."
+    },
+    {
+      "signal_id": "HLT-18",
+      "query_text": "Looking for corporate wellness gift bundle of CalmNight + L-Theanine for 50 employees",
+      "category": "Healthcare",
+      "best_match_score": 0.184,
+      "reason": "Explicit out-of-stock or missing variant demand mentioned by shopper."
+    },
+    {
+      "signal_id": "JWL-15",
+      "query_text": "Need corporate Diwali hamper branding with company logo sticker — minimum quantity?",
+      "category": "Jewelry & Gifting",
+      "best_match_score": 0.204,
+      "reason": "Explicit out-of-stock or missing variant demand mentioned by shopper."
+    },
+    {
+      "signal_id": "SKN-18",
+      "query_text": "Need custom engraved gold foil bride name on gift box — minimum quantity?",
+      "category": "Skincare",
+      "best_match_score": 0.339,
+      "reason": "Explicit out-of-stock or missing variant demand mentioned by shopper."
+    }
+  ],
+  "top_sales_areas": [
+    {
+      "area_name": "Delhi NCR",
+      "cities": [
+        "New Delhi",
+        "Gurugram",
+        "Noida",
+        "Faridabad"
+      ],
+      "opportunity_score": 84.5,
+      "recommended_budget_share_pct": 24.1,
+      "signal_count": 18,
+      "share_of_demand_pct": 20.0,
+      "dominant_persona": "Pre-Wedding Gift Shoppers",
+      "why_this_area": "Winter dryness & pollution spike demand for ceramide barrier repair & bridal kits.",
+      "best_channels": [
+        "Instagram Reels",
+        "Meta Wedding Lookalike",
+        "WhatsApp VIP"
+      ]
+    },
+    {
+      "area_name": "Bengaluru & Tech Hubs",
+      "cities": [
+        "Bengaluru",
+        "Koramangala",
+        "Indiranagar",
+        "Whitefield"
+      ],
+      "opportunity_score": 83.2,
+      "recommended_budget_share_pct": 23.5,
+      "signal_count": 19,
+      "share_of_demand_pct": 21.1,
+      "dominant_persona": "WFH Gut Health Seekers",
+      "why_this_area": "Ingredient-aware shoppers scrutinize fragrance-free barrier & ceramide formulas.",
+      "best_channels": [
+        "Instagram Carousels",
+        "Google Search",
+        "WhatsApp Broadcast"
+      ]
+    },
+    {
+      "area_name": "Mumbai & Coastal West",
+      "cities": [
+        "Mumbai",
+        "Thane",
+        "Navi Mumbai",
+        "Goa",
+        "Surat"
+      ],
+      "opportunity_score": 79.5,
+      "recommended_budget_share_pct": 21.7,
+      "signal_count": 17,
+      "share_of_demand_pct": 18.9,
+      "dominant_persona": "Late-Night Corporate Coders",
+      "why_this_area": "High coastal humidity drives year-round demand for oil-control gels & matte SPF.",
+      "best_channels": [
+        "Instagram Reels",
+        "WhatsApp DM",
+        "Meta Geo-Radius"
+      ]
+    },
+    {
+      "area_name": "Jaipur & Wedding Belt",
+      "cities": [
+        "Jaipur",
+        "Udaipur",
+        "Ahmedabad",
+        "Jodhpur"
+      ],
+      "opportunity_score": 69.2,
+      "recommended_budget_share_pct": 16.7,
+      "signal_count": 12,
+      "share_of_demand_pct": 13.3,
+      "dominant_persona": "Haldi & Mehendi Stylers",
+      "why_this_area": "Strong seasonal bridal & bridesmaid radiance gift-box orders.",
+      "best_channels": [
+        "Instagram Shop & DMs",
+        "WhatsApp Catalog",
+        "Meta Event Targeting"
+      ]
+    },
+    {
+      "area_name": "Chennai & Hyderabad",
+      "cities": [
+        "Chennai",
+        "Hyderabad",
+        "Secunderabad",
+        "Coimbatore"
+      ],
+      "opportunity_score": 64.0,
+      "recommended_budget_share_pct": 14.0,
+      "signal_count": 8,
+      "share_of_demand_pct": 8.9,
+      "dominant_persona": "WFH Gut Health Seekers",
+      "why_this_area": "Hot, humid climate drives strong repeat demand for non-sticky matte SPF & acne gels.",
+      "best_channels": [
+        "Google Search",
+        "Instagram Reels",
+        "WhatsApp Quick Reply"
+      ]
+    }
+  ],
+  "geo_exclusions": [
+    "Tier-2 Emerging Cities (score 51.9 — pause broad ads until top hubs scale)",
+    "Kota & North Exam Belt (score 47.0 — pause broad ads until top hubs scale)"
+  ]
+}
