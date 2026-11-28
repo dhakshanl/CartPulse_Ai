@@ -76,7 +76,7 @@ Seller Selects Domain / Sub-Niche (Healthcare, Education, Skincare, Ethnic Wear,
 The Vercel app does not need it: the Next.js API routes run the same features. Use it for local Python work. Tested on Python 3.13; Python 3.11+ should work.
 ```powershell
 cd backend
-python -m venv .venv; .venv\Scriptsctivate
+python -m venv .venv; .venv\Scripts\activate
 copy .env.example .env   # add GEMINI_API_KEY
 pip install -r requirements.txt
 uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
