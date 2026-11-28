@@ -202,6 +202,13 @@ function sphericalGmm(Z: number[][], init: number[], k: number, iters = 60) {
   return { R, bic: -2 * ll + params * Math.log(n) };
 }
 
+/** First two PCA axes, rescaled to roughly ±4 so they share the map scale used for UMAP output. */
+function scaledCoords(P: number[][]): [number, number][] {
+  const maxAbs = Math.max(1e-9, ...P.flatMap((p) => [Math.abs(p[0]), Math.abs(p[1] ?? 0)]));
+  const f = 4 / maxAbs;
+  return P.map((p) => [Number((p[0] * f).toFixed(4)), Number(((p[1] ?? 0) * f).toFixed(4))]);
+}
+
 function unit(v: number[]): number[] {
   const n = Math.sqrt(v.reduce((s, x) => s + x * x, 0)) || 1;
   return v.map((x) => x / n);
@@ -260,7 +267,7 @@ export function clusterSignals(
     silhouette: Number(chosen.score.toFixed(4)),
     kDiagnostics,
     memberships,
-    coords2d: P.map((p) => [Number(p[0].toFixed(4)), Number((p[1] ?? 0).toFixed(4))]),
+    coords2d: scaledCoords(P),
     clusterDim,
     gmmDim,
     bic: Number(gmm.bic.toFixed(2)),
