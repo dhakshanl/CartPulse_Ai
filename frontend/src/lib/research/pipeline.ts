@@ -42,7 +42,18 @@ function demoSignals(query: string): { signals: FetchedSignal[]; links: SourceLi
     score: tokenize(`${s.text} ${s.sub_niche || ""} ${s.category || ""}`).filter((t) => qTokens.has(t)).length,
   }));
   const matched = scored.filter((x) => x.score > 0).map((x) => x.s);
-  const pool = matched.length >= MIN_SIGNALS * 2 ? matched : D2C_SIGNALS;
+  // Few direct matches: use the whole category the matches come from (e.g. all Skincare
+  // posts for "gel sunscreen") instead of mixing unrelated categories into the personas.
+  const byCategory = new Map<string, number>();
+  for (const x of scored) if (x.score > 0 && x.s.category) byCategory.set(x.s.category, (byCategory.get(x.s.category) || 0) + x.score);
+  const bestCategory = [...byCategory.entries()].sort((a, b) => b[1] - a[1])[0]?.[0];
+  const categoryPool = bestCategory ? D2C_SIGNALS.filter((s) => s.category === bestCategory) : [];
+  const pool =
+    matched.length >= MIN_SIGNALS * 2
+      ? matched
+      : categoryPool.length >= MIN_SIGNALS
+        ? categoryPool
+        : D2C_SIGNALS;
   return {
     signals: pool.map((s) => ({
       id: s.id,
