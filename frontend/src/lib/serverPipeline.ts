@@ -787,14 +787,15 @@ async function generateGeminiCopilotCopy(
   if (!apiKey || bundle.length === 0) return null;
 
   const model = process.env.GEMINI_CHAT_MODEL?.trim() || "gemini-3.5-flash-lite";
+  const cur = bundle[0]?.currency || "INR";
   const skuText = bundle
-    .map((p) => `${p.name} (INR ${p.price_inr}): ${p.highlights}`)
+    .map((p) => `${p.name} (${cur} ${p.price_inr}): ${p.highlights}`)
     .join("; ");
   const prompt =
     `Shopper intent: '${query}'. Matched persona: ${detectedPersona || "General"}.\n` +
     `Recommend ONLY these real in-stock products in 2 crisp sentences explaining why they fit: ${skuText}` +
     (budget ? `
-The shopper's budget is INR ${budget}; this bundle totals INR ${bundle.reduce((s, p) => s + p.price_inr, 0)}.` : "");
+The shopper's budget is ${cur} ${budget}; this bundle totals ${cur} ${bundle.reduce((s, p) => s + p.price_inr, 0)}.` : "");
 
   try {
     const res = await fetch(
