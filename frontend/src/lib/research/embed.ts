@@ -9,7 +9,7 @@ const STOP = new Set(
     "up down out off again more most some any all each only own same such both few other am im ive dont didnt doesnt " +
     "cant wont isnt arent really get got like one even much still use used using need needs needed looking " +
     "want wants wanted under year years old please help buy bought best good great thanks anyone someone know " +
-    "think make made going well way day days time times thing things lot new"
+    "think make made going well way day days time times thing things lot new without within every since"
   ).split(" ")
 );
 
