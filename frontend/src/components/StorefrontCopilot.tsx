@@ -10,6 +10,7 @@ import {
   Tag,
   Mic,
   MicOff,
+  CheckCircle2,
 } from "lucide-react";
 import {
   api,
@@ -21,9 +22,23 @@ import {
 interface Props {
   catalog: Product[];
   activeAdPersona: PersonaCluster | null;
+  topAreaName?: string;
 }
 
-export default function StorefrontCopilot({ catalog, activeAdPersona }: Props) {
+interface DemoReceipt {
+  orderId: string;
+  items: Product[];
+  totalInr: number;
+  persona: string;
+  utmSource: string;
+  targetArea: string;
+}
+
+export default function StorefrontCopilot({
+  catalog,
+  activeAdPersona,
+  topAreaName = "Mumbai & Coastal West",
+}: Props) {
   const [selectedCategory, setSelectedCategory] = useState<string>("All");
   const [query, setQuery] = useState<string>(
     "haldi mustard kurta set and lightweight earrings under 3000"
@@ -33,6 +48,7 @@ export default function StorefrontCopilot({ catalog, activeAdPersona }: Props) {
   const [loading, setLoading] = useState(false);
   const [listening, setListening] = useState(false);
   const [cart, setCart] = useState<Product[]>([]);
+  const [receipt, setReceipt] = useState<DemoReceipt | null>(null);
 
   const QUICK_INTENTS = [
     { label: "Haldi Outfit + Jewelry", q: "haldi mustard kurta set and chandbali earrings", max: "3000" },
@@ -119,6 +135,28 @@ export default function StorefrontCopilot({ catalog, activeAdPersona }: Props) {
 
   function addBundleToCart(items: Product[]) {
     setCart((prev) => [...prev, ...items]);
+    setReceipt(null);
+  }
+
+  function completeDemoCheckout() {
+    if (cart.length === 0) return;
+    const orderId = `CP-DEMO-${Math.floor(100000 + Math.random() * 900000)}`;
+    const persona =
+      activeAdPersona?.persona_name ||
+      copilotRes?.detected_persona ||
+      "Direct Storefront Shopper";
+    const utmSource = activeAdPersona
+      ? `meta_ig_ad / cluster_${activeAdPersona.cluster_id}`
+      : "storefront_ai_copilot";
+    setReceipt({
+      orderId,
+      items: [...cart],
+      totalInr: cart.reduce((sum, item) => sum + item.price_inr, 0),
+      persona,
+      utmSource,
+      targetArea: topAreaName,
+    });
+    setCart([]);
   }
 
   const cartTotal = cart.reduce((sum, item) => sum + item.price_inr, 0);
@@ -307,6 +345,44 @@ export default function StorefrontCopilot({ catalog, activeAdPersona }: Props) {
                   <span>Total</span>
                   <span>₹{cartTotal}</span>
                 </div>
+                <button
+                  onClick={completeDemoCheckout}
+                  className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-xs font-bold text-white transition hover:bg-indigo-600"
+                >
+                  <CheckCircle2 className="h-4 w-4 text-emerald-400" />
+                  Complete Demo Checkout (Simulated)
+                </button>
+              </div>
+            )}
+
+            {receipt && (
+              <div className="mt-4 space-y-2 rounded-xl border border-emerald-200 bg-emerald-50/80 p-4 text-xs">
+                <div className="flex items-center justify-between">
+                  <span className="rounded-full bg-emerald-600 px-2.5 py-0.5 text-[10px] font-bold uppercase text-white">
+                    Demo Order (Simulated)
+                  </span>
+                  <span className="font-mono font-bold text-emerald-900">
+                    {receipt.orderId}
+                  </span>
+                </div>
+                <div className="font-bold text-slate-900">
+                  Demo Receipt — ₹{receipt.totalInr} ({receipt.items.length} items)
+                </div>
+                <div className="space-y-1 rounded-lg bg-white p-2.5 text-[11px] text-slate-700 ring-1 ring-emerald-200">
+                  <div>
+                    <strong>Attributed Persona:</strong> {receipt.persona}
+                  </div>
+                  <div>
+                    <strong>UTM Source:</strong>{" "}
+                    <code className="font-mono">{receipt.utmSource}</code>
+                  </div>
+                  <div>
+                    <strong>Top Sales Area:</strong> {receipt.targetArea}
+                  </div>
+                </div>
+                <p className="text-[10px] text-slate-500">
+                  Simulated demo checkout for attribution walkthrough — no real payment processed.
+                </p>
               </div>
             )}
           </div>
