@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   Compass,
   Megaphone,
@@ -8,9 +8,12 @@ import {
   Upload,
   RefreshCw,
   Database,
+  MapPin,
+  Sparkles,
 } from "lucide-react";
 import {
   api,
+  DomainInfo,
   PersonaCluster,
   PersonaDiscoveryResponse,
   Product,
@@ -18,14 +21,20 @@ import {
 import PersonaExplorer from "@/components/PersonaExplorer";
 import MarketingHub from "@/components/MarketingHub";
 import StorefrontCopilot from "@/components/StorefrontCopilot";
+import SalesAreasPanel from "@/components/SalesAreasPanel";
 
-type Tab = "explorer" | "marketing" | "storefront";
+type Tab = "explorer" | "areas" | "marketing" | "storefront";
 
 export default function HomePage() {
+  const [mounted, setMounted] = useState(false);
   const [tab, setTab] = useState<Tab>("explorer");
   const [preset, setPreset] = useState<"d2c_curated" | "amazon_public">(
     "d2c_curated"
   );
+  const [domains, setDomains] = useState<DomainInfo[]>([]);
+  const [selectedDomain, setSelectedDomain] = useState<string>("All");
+  const [selectedSubNiche, setSelectedSubNiche] = useState<string>("All");
+  const [customDomain, setCustomDomain] = useState<string>("");
   const [data, setData] = useState<PersonaDiscoveryResponse | null>(null);
   const [catalog, setCatalog] = useState<Product[]>([]);
   const [activeAdPersona, setActiveAdPersona] = useState<PersonaCluster | null>(
@@ -35,16 +44,23 @@ export default function HomePage() {
   const [error, setError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
+  const availableSubNiches = useMemo(() => {
+    const match = domains.find((d) => d.domain === selectedDomain);
+    return match ? match.sub_niches : [];
+  }, [domains, selectedDomain]);
+
   async function loadInitial() {
     setLoading(true);
     setError(null);
     try {
-      const [personasRes, catalogRes] = await Promise.all([
+      const [personasRes, catalogRes, domainsRes] = await Promise.all([
         api.getPersonas(),
         api.getCatalog(),
+        api.getDomains(),
       ]);
       setData(personasRes);
       setCatalog(catalogRes);
+      setDomains(domainsRes);
     } catch (err) {
       setError(
         err instanceof Error
@@ -57,11 +73,61 @@ export default function HomePage() {
   }
 
   useEffect(() => {
+    setMounted(true);
     loadInitial();
   }, []);
 
-  async function handlePresetSwitch(nextPreset: "d2c_curated" | "amazon_public") {
+  if (!mounted) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-slate-50 text-sm font-semibold text-slate-600">
+        Loading CartPulse AI...
+      </div>
+    );
+  }
+
+  async function runDomainDiscovery(
+    domain: string,
+    subNiche: string,
+    customPrompt = ""
+  ) {
+    setPreset("d2c_curated");
+    setSelectedDomain(domain);
+    setSelectedSubNiche(subNiche);
+    setLoading(true);
+    setError(null);
+    try {
+      const personasRes = await api.discoverDomain(
+        domain,
+        subNiche,
+        customPrompt,
+        true
+      );
+      const catalogRes = await api.getCatalog();
+      setData(personasRes);
+      setCatalog(catalogRes);
+      setActiveAdPersona(null);
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Failed to analyze domain."
+      );
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function handleCustomDomainSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!customDomain.trim()) return;
+    await runDomainDiscovery("Custom", "All", customDomain.trim());
+  }
+
+  async function handlePresetSwitch(
+    nextPreset: "d2c_curated" | "amazon_public"
+  ) {
     setPreset(nextPreset);
+    setSelectedDomain("All");
+    setSelectedSubNiche("All");
+    setCustomDomain("");
     setLoading(true);
     setError(null);
     try {
@@ -71,7 +137,9 @@ export default function HomePage() {
       setCatalog(catalogRes);
       setActiveAdPersona(null);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to switch dataset.");
+      setError(
+        err instanceof Error ? err.message : "Failed to switch dataset."
+      );
     } finally {
       setLoading(false);
     }
@@ -113,11 +181,12 @@ export default function HomePage() {
                   CartPulse AI
                 </h1>
                 <span className="rounded-full bg-indigo-50 px-2 py-0.5 text-[11px] font-bold text-indigo-700">
-                  Team Knights
+                  Team Knights • KartAI Ecosystem
                 </span>
               </div>
               <p className="text-[11px] text-slate-500">
-                UMAP + K-Means (Silhouette) + GMM Soft Clustering + Gemini Naming
+                Seller Domain &rarr; Customer Personas (UMAP + K-Means + GMM)
+                &rarr; Top Sales Areas &amp; Copilot
               </p>
             </div>
           </div>
@@ -135,7 +204,7 @@ export default function HomePage() {
                 }`}
               >
                 <Database className="h-3.5 w-3.5 text-indigo-600" />
-                D2C Demo Store
+                KartAI Multi-Domain
               </button>
               <button
                 onClick={() => handlePresetSwitch("amazon_public")}
@@ -180,21 +249,26 @@ export default function HomePage() {
         </div>
 
         {/* Workspace Tabs */}
-        <div className="mx-auto flex max-w-7xl gap-2 px-4 sm:px-6">
+        <div className="mx-auto flex max-w-7xl flex-wrap gap-2 px-4 sm:px-6">
           {[
             {
               id: "explorer" as Tab,
-              label: "Persona Explorer (UMAP + GMM)",
+              label: "1. Customers (UMAP + GMM)",
               icon: Compass,
             },
             {
+              id: "areas" as Tab,
+              label: "2. Top Sales Areas (Geo)",
+              icon: MapPin,
+            },
+            {
               id: "marketing" as Tab,
-              label: "Seller Marketing Hub & Ad Kits",
+              label: "3. Ad, IG & WhatsApp Kits",
               icon: Megaphone,
             },
             {
               id: "storefront" as Tab,
-              label: "Ad-to-Cart Demo Storefront",
+              label: "4. Ad-to-Cart Demo Store",
               icon: ShoppingBag,
             },
           ].map(({ id, label, icon: Icon }) => {
@@ -218,9 +292,118 @@ export default function HomePage() {
       </header>
 
       {/* Main Content */}
-      <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
+      <main className="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6">
+        {/* Seller Domain & Specific Sub-Niche Picker */}
+        {preset === "d2c_curated" && (
+          <section className="rounded-2xl border border-indigo-200 bg-white p-4 shadow-xs">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 className="text-sm font-bold text-slate-900">
+                  Step 1: Select Your Product Domain &amp; Specific Niche
+                </h2>
+                <p className="text-xs text-slate-500">
+                  Pick a vertical (Healthcare, Education, Skincare, Ethnic Wear,
+                  Jewelry) or type any custom niche to discover target customers
+                  &amp; top sales areas.
+                </p>
+              </div>
+              <form
+                onSubmit={handleCustomDomainSubmit}
+                className="flex w-full gap-2 sm:w-auto"
+              >
+                <input
+                  type="text"
+                  value={customDomain}
+                  onChange={(e) => setCustomDomain(e.target.value)}
+                  placeholder="Custom domain (e.g. Pet Grooming, Herbal Tea)..."
+                  className="w-full rounded-xl border border-slate-300 px-3 py-1.5 text-xs sm:w-72 focus:border-indigo-500 focus:outline-none"
+                />
+                <button
+                  type="submit"
+                  disabled={loading || !customDomain.trim()}
+                  className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-indigo-600 px-3.5 py-1.5 text-xs font-bold text-white hover:bg-indigo-700 disabled:opacity-50"
+                >
+                  <Sparkles className="h-3.5 w-3.5" />
+                  Analyze Niche
+                </button>
+              </form>
+            </div>
+
+            <div className="mt-3 flex flex-wrap gap-2">
+              <button
+                onClick={() => {
+                  setCustomDomain("");
+                  runDomainDiscovery("All", "All");
+                }}
+                disabled={loading}
+                className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition ${
+                  selectedDomain === "All"
+                    ? "bg-slate-900 text-white"
+                    : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+                }`}
+              >
+                All Domains
+              </button>
+              {domains.map((d) => {
+                const active = selectedDomain === d.domain;
+                return (
+                  <button
+                    key={d.domain}
+                    onClick={() => {
+                      setCustomDomain("");
+                      runDomainDiscovery(d.domain, "All");
+                    }}
+                    disabled={loading}
+                    className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition ${
+                      active
+                        ? "bg-indigo-600 text-white"
+                        : "bg-indigo-50 text-indigo-800 hover:bg-indigo-100"
+                    }`}
+                  >
+                    {d.domain}{" "}
+                    <span className="opacity-75">({d.signal_count})</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            {availableSubNiches.length > 0 && (
+              <div className="mt-2.5 flex flex-wrap items-center gap-1.5 border-t border-slate-100 pt-2.5">
+                <span className="text-[11px] font-bold uppercase text-slate-400">
+                  Specific Sub-Niche:
+                </span>
+                <button
+                  onClick={() => runDomainDiscovery(selectedDomain, "All")}
+                  disabled={loading}
+                  className={`rounded-lg px-2.5 py-1 text-xs font-semibold ${
+                    selectedSubNiche === "All"
+                      ? "bg-cyan-600 text-white"
+                      : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                  }`}
+                >
+                  All {selectedDomain}
+                </button>
+                {availableSubNiches.map((sub) => (
+                  <button
+                    key={sub}
+                    onClick={() => runDomainDiscovery(selectedDomain, sub)}
+                    disabled={loading}
+                    className={`rounded-lg px-2.5 py-1 text-xs font-semibold ${
+                      selectedSubNiche === sub
+                        ? "bg-cyan-600 text-white"
+                        : "bg-cyan-50 text-cyan-800 hover:bg-cyan-100"
+                    }`}
+                  >
+                    {sub}
+                  </button>
+                ))}
+              </div>
+            )}
+          </section>
+        )}
+
         {error && (
-          <div className="mb-6 rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800">
+          <div className="rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800">
             <strong>Backend Connection Notice:</strong> {error}. Make sure the
             FastAPI server is running on{" "}
             <code className="rounded bg-rose-100 px-1.5 py-0.5 font-mono text-xs">
@@ -234,16 +417,18 @@ export default function HomePage() {
           <div className="flex flex-col items-center justify-center rounded-2xl border border-slate-200 bg-white py-20 text-center">
             <RefreshCw className="h-8 w-8 animate-spin text-indigo-600" />
             <p className="mt-4 text-sm font-semibold text-slate-800">
-              Running Embeddings &rarr; UMAP &rarr; K-Means (Silhouette) &rarr;
-              GMM &rarr; Gemini Naming...
+              Discovering Customers &amp; Top Sales Areas via Embeddings &rarr;
+              UMAP &rarr; K-Means &rarr; GMM &rarr; Gemini...
             </p>
             <p className="mt-1 text-xs text-slate-500">
-              First run compiles UMAP/Numba and clusters shopper signals.
+              Analyzing domain buyer signals, regional intent density, and
+              ad-targeting kits.
             </p>
           </div>
         ) : data ? (
           <>
             {tab === "explorer" && <PersonaExplorer data={data} />}
+            {tab === "areas" && <SalesAreasPanel data={data} />}
             {tab === "marketing" && (
               <MarketingHub
                 data={data}

@@ -13,13 +13,15 @@ from app.main import (
     app,
     classify_visitor,
     copilot_recommend,
+    discover_domain,
     discover_personas,
     get_catalog,
+    get_domains,
     health,
     load_preset,
 )
 from app.pipeline import CartPulsePipeline, parse_uploaded_signals
-from app.schemas import ClassifyVisitorRequest, CopilotRequest, PersonaDiscoveryRequest
+from app.schemas import ClassifyVisitorRequest, CopilotRequest, DomainDiscoveryRequest, PersonaDiscoveryRequest
 
 
 def test_umap_kmeans_silhouette_and_gmm_soft_membership() -> None:
@@ -70,12 +72,13 @@ def test_pipeline_discover_classify_and_copilot() -> None:
     # Grounded copilot bundle recommendation respects catalog & budget
     catalog_skus = {p.sku for p in pipeline.products}
     rec = pipeline.copilot_recommend(
-        query="bridal glow vitamin c gift set under 2000",
-        budget_max_inr=2000,
+        query="haldi mustard kurta set and chandbali earrings under 3000",
+        budget_max_inr=3000,
     )
     assert rec.bundle_products
     assert all(p.sku in catalog_skus for p in rec.bundle_products)
-    assert rec.bundle_total_inr <= 2000
+    assert rec.bundle_total_inr <= 3000
+    assert all(p.ad_kit.instagram_reel_hook and p.ad_kit.whatsapp_recovery_msg for p in discovery.personas)
 
 
 def test_fastapi_routes_and_openapi() -> None:
@@ -93,20 +96,20 @@ def test_fastapi_routes_and_openapi() -> None:
     assert 3 <= body.best_k <= 8
 
     visitor = classify_visitor(
-        ClassifyVisitorRequest(query="waterproof running shoes for flat feet under 4000", budget_max_inr=4000)
+        ClassifyVisitorRequest(query="anti tarnish waterproof gold hoops under 1000", budget_max_inr=1000)
     )
     assert visitor.soft_memberships
-    assert all(p.price_inr <= 4000 for p in visitor.matched_products)
+    assert all(p.price_inr <= 1000 for p in visitor.matched_products)
 
     rec = copilot_recommend(
         CopilotRequest(
-            query="laptop backpack and 65w gan charger for travel",
-            budget_max_inr=6000,
+            query="handmade soy candle diwali gift hamper under 2000",
+            budget_max_inr=2000,
             use_gemini=False,
         )
     )
     assert rec.bundle_products
-    assert rec.bundle_total_inr <= 6000
+    assert rec.bundle_total_inr <= 2000
 
     csv_bytes = (
         b"id,source,category,price_bucket,text\n"
@@ -124,3 +127,20 @@ def test_fastapi_routes_and_openapi() -> None:
     assert amazon_res.total_signals == 120
     assert 3 <= amazon_res.best_k <= 8
     assert len(get_catalog()) == 80
+
+    # Domain selector + Top Sales Areas verification
+    domains = get_domains()
+    domain_names = {d.domain for d in domains}
+    assert {"Skincare", "Healthcare", "Education", "Ethnic Wear", "Jewelry & Gifting"}.issubset(domain_names)
+
+    hc_res = discover_domain(DomainDiscoveryRequest(domain="Healthcare", sub_niche="All", use_gemini=False))
+    assert hc_res.active_domain == "Healthcare"
+    assert hc_res.total_signals == 18
+    assert len(hc_res.top_sales_areas) == 5
+    assert abs(sum(a.recommended_budget_share_pct for a in hc_res.top_sales_areas) - 100.0) <= 0.5
+
+    custom_res = discover_domain(
+        DomainDiscoveryRequest(custom_domain_prompt="Organic Postpartum Herbal Tea", use_gemini=False)
+    )
+    assert custom_res.total_signals == 12
+    assert custom_res.top_sales_areas

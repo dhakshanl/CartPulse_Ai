@@ -20,6 +20,14 @@ class GeneratedPersonaProfile(BaseModel):
     ad_kit: AdKit
 
 
+class BatchGeneratedProfile(GeneratedPersonaProfile):
+    cluster_id: int = Field(description="Exact integer cluster_id being named.")
+
+
+class BatchPersonaResponse(BaseModel):
+    profiles: list[BatchGeneratedProfile]
+
+
 def extract_top_keywords(cluster_texts: list[str], all_texts: list[str], top_n: int = 6) -> list[str]:
     """Extract representative TF-IDF terms for a cluster relative to all shopper signals."""
     if not cluster_texts:
@@ -102,6 +110,64 @@ class ClusterNamer:
             candidate_products=candidate_products,
         )
 
+    def name_all_clusters(
+        self,
+        cluster_inputs: list[tuple[int, list[ShopperSignal], list[str], list[Product]]],
+    ) -> dict[int, GeneratedPersonaProfile]:
+        """Name all discovered clusters in a single Gemini structured call for speed & distinct names."""
+        if self.use_gemini and self._client is not None and cluster_inputs:
+            sections: list[str] = []
+            for cid, cluster_signals, top_keywords, candidate_products in cluster_inputs:
+                dom_cat = Counter(s.category for s in cluster_signals).most_common(1)[0][0]
+                dom_budget = Counter(s.price_bucket for s in cluster_signals).most_common(1)[0][0]
+                quotes = " | ".join(s.text for s in cluster_signals[:5])
+                skus = ", ".join(f"{p.sku}:{p.name}(INR {p.price_inr})" for p in candidate_products[:3])
+                sections.append(
+                    f"[Cluster {cid}] Category={dom_cat}, Budget={dom_budget}, "
+                    f"Keywords={', '.join(top_keywords)}, SKUs=[{skus}], Signals=[{quotes}]"
+                )
+
+            prompt = (
+                "You are an Indian D2C growth strategist (for KartAI.app sellers). "
+                "Given the discovered buyer clusters below, produce ONE distinct, memorable persona profile "
+                "for EACH cluster_id, including Meta/Google targeting keywords, negative exclusions, "
+                "an Instagram Reel hook, and a warm WhatsApp cart-recovery DM.\n\n"
+                + "\n".join(sections)
+            )
+            for model_name in self._fallback_models:
+                if model_name in self._failed_models:
+                    continue
+                try:
+                    interaction = self._client.interactions.create(
+                        model=model_name,
+                        input=prompt,
+                        response_format={
+                            "type": "text",
+                            "mime_type": "application/json",
+                            "schema": BatchPersonaResponse.model_json_schema(),
+                        },
+                        timeout=30.0,
+                    )
+                    parsed = BatchPersonaResponse.model_validate_json(interaction.output_text)
+                    by_id = {item.cluster_id: item for item in parsed.profiles}
+                    if all(cid in by_id for cid, _, _, _ in cluster_inputs):
+                        self.backend_name = model_name
+                        return by_id
+                except Exception:
+                    self._failed_models.add(model_name)
+                    continue
+
+        # Offline or fallback path
+        results: dict[int, GeneratedPersonaProfile] = {}
+        for cid, cluster_signals, top_keywords, candidate_products in cluster_inputs:
+            results[cid] = self.name_cluster(
+                cluster_id=cid,
+                cluster_signals=cluster_signals,
+                top_keywords=top_keywords,
+                candidate_products=candidate_products,
+            )
+        return results
+
     def _name_with_gemini(
         self,
         model_name: str,
@@ -119,14 +185,14 @@ class ClusterNamer:
         )
         quotes_block = "\n".join(f"- {q}" for q in sample_quotes)
         prompt = (
-            f"You are an e-commerce growth strategist naming shopper cluster #{cluster_id}.\n"
+            f"You are an Indian D2C growth strategist (for KartAI.app sellers) naming shopper cluster #{cluster_id}.\n"
             f"Dominant Category: {dominant_category}\n"
             f"Dominant Price Bucket: {dominant_budget}\n"
             f"Top TF-IDF Terms: {', '.join(top_keywords)}\n"
-            f"Sample Customer Signals (searches, reviews, cart exits):\n{quotes_block}\n\n"
+            f"Sample Customer Signals (Instagram DMs, WhatsApp inquiries, searches, reviews, cart exits):\n{quotes_block}\n\n"
             f"Matching Store SKUs:\n{sku_lines}\n\n"
-            "Name this buyer persona clearly and create a precise Meta/Google targeting & ad copy kit "
-            "grounded strictly in the customer language and SKUs above."
+            "Name this buyer persona clearly and create a precise Meta/Google targeting kit, negative exclusions, "
+            "an Instagram Reel hook, and a warm WhatsApp cart-recovery DM grounded strictly in the customer signals and SKUs above."
         )
         interaction = self._client.interactions.create(
             model=model_name,
@@ -154,37 +220,70 @@ class ClusterNamer:
 
         archetypes = [
             (
-                ("acne", "salicylic", "oily", "student", "white cast", "niacinamide", "breakouts"),
+                ("acne", "salicylic", "oily", "student", "white cast", "niacinamide", "breakouts", "cicacalm"),
                 "Acne-Safe Budget Students",
-                "Price-conscious younger shoppers seeking non-comedogenic oil control without white cast.",
+                "College and younger shoppers seeking non-comedogenic oil control under INR 600 with zero white cast.",
                 [
-                    "Fear of heavy creams clogging pores in humid weather",
+                    "Fear of heavy creams clogging pores in humid Indian weather",
                     "Tight hostel/student budget (prefers routines under INR 600/item)",
                 ],
                 ["Oil-free matte finish", "Zero white cast SPF", "Clear starter combo value"],
                 ["luxury anti-aging", "heavy facial oil", "rich winter balm", "premium hamper"],
             ),
             (
-                ("sensitive", "fragrance", "ceramide", "rosacea", "redness", "eczema", "stinging", "oat"),
-                "Sensitive-Skin Ingredient Purists",
-                "Caution-first shoppers who scrutinize formulas for zero fragrance and barrier repair.",
+                ("haldi", "kurta", "anarkali", "bandhani", "jaipuri", "cotton", "ethnic", "kurti", "sangeet"),
+                "Festive & Office Ethnic Shoppers",
+                "Buyers seeking breathable cotton-lined festive kurta sets and pocket-friendly ethnic co-ords.",
                 [
-                    "Stinging or redness caused by hidden perfume or harsh actives",
-                    "Distrust of vague marketing claims without ingredient transparency",
+                    "Synthetic festive outfits feeling itchy or stuffy in outdoor functions",
+                    "Uncertainty about sizing, bust fit, and daylight fabric look",
                 ],
-                ["100% fragrance-free & pH 5.5", "Colloidal oat + ceramides", "Dermatologist-gentle proof"],
-                ["strong exfoliating peel", "heavy perfume", "flash bargain discount", "matte alcohol gel"],
+                ["Soft mulmul cotton lining", "Deep phone pockets", "Easy size exchange proof"],
+                ["western bodycon", "heavy bridal lehenga 20k+", "synthetic polyester cheap", "men formal suit"],
             ),
             (
-                ("gift", "bridal", "wedding", "festive", "vitamin c", "gua sha", "saffron", "hamper"),
-                "Bridal & Festive Gift Buyers",
-                "Occasion-driven buyers prioritizing radiance results, unboxing polish, and express delivery.",
+                ("anti-tarnish", "tarnish", "hoops", "chandbali", "jhumka", "jewelry", "gold", "waterproof", "oxidised"),
+                "Everyday Anti-Tarnish & Festive Jewelry Buyers",
+                "Shoppers looking for shower-safe 18K PVD gold basics and featherlight festive earrings.",
                 [
-                    "Need premium gift-ready packaging without visible price tags",
-                    "Strict ceremony deadlines requiring reliable 2-day shipping",
+                    "Cheap fashion jewelry turning black in humid coastal weather",
+                    "Heavy wedding earrings hurting earlobes after 2 hours",
                 ],
-                ["Ribbon-wrapped luxury gift box", "Visible pre-event glow", "Custom gift note"],
-                ["cheap budget refill", "unboxed travel sample", "plain single cleanser", "clearance sale"],
+                ["316L steel PVD waterproof shine", "Nickel-free hypoallergenic", "Featherlight comfort"],
+                ["24k pure bullion", "plastic costume kids", "men steel chain", "heavy temple bridal 5k+"],
+            ),
+            (
+                ("candle", "hamper", "gift", "terracotta", "macrame", "diwali", "housewarming", "corporate", "soy"),
+                "Handmade Décor & Occasion Gifters",
+                "Thoughtful buyers ordering artisan candles, terracotta décor, and wedding/Diwali hampers with gift notes.",
+                [
+                    "Worry about fragile terracotta or jars breaking in courier transit",
+                    "Need invoice hidden and handwritten gift card with 48h dispatch",
+                ],
+                ["Plastic-free artisan gift box", "Hidden price + custom note", "Double-cushioned 48h shipping"],
+                ["cheap plastic return gift", "unwrapped bulk wholesale", "synthetic chemical air freshener"],
+            ),
+            (
+                ("gut", "probiotic", "immunity", "joint", "knee", "sleep", "magnesium", "ashwagandha", "senior"),
+                "Proactive Wellness & Senior Care Buyers",
+                "Health-conscious urban workers & adult children buying gut, sleep, or elder joint-relief essentials.",
+                [
+                    "Skepticism about purity, sugar content, and morning drowsiness",
+                    "Need clear lab-tested COA trust for elderly parents",
+                ],
+                ["Zero-sugar clean actives", "Non-habit-forming sleep/joint relief", "Lab-tested purity report"],
+                ["miracle weight loss pill", "high-caffeine preworkout", "cheap synthetic multivitamin"],
+            ),
+            (
+                ("upsc", "jee", "neet", "kota", "bootcamp", "genai", "python", "sql", "robotics", "phonics", "exam"),
+                "Ambitious Exam Aspirants & Tech Upskillers",
+                "Goal-driven learners & parents investing in structured PYQ revision kits, AI cohorts, and STEM toys.",
+                [
+                    "Outdated syllabus notes or toy projects that fail real interviews",
+                    "Bandwidth constraints in Tier-2 hubs needing offline-ready materials",
+                ],
+                ["2026 syllabus-aligned revision", "Real deployed AI portfolio projects", "Mentor feedback"],
+                ["pirated free pdfs", "generic motivational courses", "degree-only theory lectures"],
             ),
             (
                 ("flat feet", "running", "marathon", "monsoon", "trail", "shoe", "massage", "runner"),
@@ -196,17 +295,6 @@ class ClusterNamer:
                 ],
                 ["Dual-density arch support", "Water-repellent monsoon lugs", "Bounce-free phone pocket"],
                 ["fashion sneaker", "casual flat sandal", "indoor slipper", "heavy leather boot"],
-            ),
-            (
-                ("laptop", "backpack", "gan", "charger", "flight", "nomad", "remote", "macbook"),
-                "Remote-Work & Travel Nomads",
-                "Mobile professionals upgrading cabin bags, multi-port GaN power, and tidy tech carry.",
-                [
-                    "Carrying multiple bulky laptop/phone chargers on work trips",
-                    "Rain leaks and cramped under-seat cabin bags for 16-inch laptops",
-                ],
-                ["65W single-brick GaN charging", "Weatherproof 16-inch protection", "Bundle savings"],
-                ["school kids backpack", "low-watt slow charger", "bulky hard-shell trunk", "gaming desktop"],
             ),
         ]
 
@@ -248,8 +336,127 @@ class ClusterNamer:
                     f"Tired of {pain_points[0].lower()}? {lead_sku} is tailored for buyers looking for "
                     f"{', '.join(top_keywords[:3])}. Tap through to see your matched bundle in one click."
                 ),
+                instagram_reel_hook=(
+                    f"POV: You finally found {lead_sku} — zero guesswork, built with {triggers[0].lower()}!"
+                ),
+                whatsapp_recovery_msg=(
+                    f"Hey! Saw you checking out {lead_sku}. Quick note: it comes with {triggers[0].lower()} "
+                    f"and {triggers[1].lower()} — reply here if you want us to pack it as a bundle!"
+                ),
                 recommended_bundle_angle=(
                     f"Pair {lead_sku} with its complementary {dominant_category.lower()} essentials for a ready-to-checkout routine."
                 ),
             ),
         )
+
+
+class CustomDomainBundle(BaseModel):
+    products: list[Product]
+    signals: list[ShopperSignal]
+
+
+def synthesize_custom_domain(
+    custom_prompt: str,
+    use_gemini: bool = True,
+) -> tuple[list[Product], list[ShopperSignal]]:
+    """Generate realistic SKUs and region-tagged Indian D2C signals for any custom seller domain."""
+    regions = [
+        "Mumbai & Coastal West",
+        "Bengaluru & Tech Hubs",
+        "Delhi NCR",
+        "Chennai & Hyderabad",
+        "Pune & Student Hubs",
+        "Tier-2 Emerging Cities",
+    ]
+    if use_gemini and settings.has_live_gemini:
+        try:
+            from google import genai
+
+            client = genai.Client(api_key=settings.gemini_api_key)
+            prompt = (
+                f"A seller on KartAI wants to sell in this specific domain/niche: '{custom_prompt}'.\n"
+                "Generate 4 realistic D2C products (price_inr 399..2999, stock 20..100, rating 4.6..4.9) "
+                "and 12 realistic shopper signals (mix of instagram_dm, whatsapp_inquiry, search_query, review, cart_exit) "
+                f"distributed across these Indian regions: {', '.join(regions)}. "
+                "Make signals specific to buyer constraints, objections, and regional weather/lifestyle."
+            )
+            res = client.interactions.create(
+                model=settings.chat_model,
+                input=prompt,
+                response_format={
+                    "type": "text",
+                    "mime_type": "application/json",
+                    "schema": CustomDomainBundle.model_json_schema(),
+                },
+                timeout=25.0,
+            )
+            bundle = CustomDomainBundle.model_validate_json(res.output_text)
+            if len(bundle.signals) >= 6 and bundle.products:
+                return bundle.products, bundle.signals
+        except Exception:
+            pass
+
+    # Deterministic offline fallback for custom domains
+    topic = custom_prompt.strip()[:55] or "Custom D2C Product"
+    products = [
+        Product(
+            sku="CST-01",
+            name=f"{topic} Starter Pack",
+            category=topic,
+            sub_niche="Starter",
+            price_inr=699,
+            stock=60,
+            rating=4.7,
+            tags=["starter", "affordable", "daily-use"],
+            highlights=f"Entry-level {topic} bundle designed for first-time buyers.",
+        ),
+        Product(
+            sku="CST-02",
+            name=f"{topic} Pro Care Kit",
+            category=topic,
+            sub_niche="Performance",
+            price_inr=1499,
+            stock=40,
+            rating=4.8,
+            tags=["pro", "bestseller", "value-bundle"],
+            highlights=f"Complete {topic} routine with verified quality assurance.",
+        ),
+        Product(
+            sku="CST-03",
+            name=f"{topic} Festive Gift Box",
+            category=topic,
+            sub_niche="Gifting",
+            price_inr=1899,
+            stock=25,
+            rating=4.9,
+            tags=["gift-box", "express-dispatch", "premium"],
+            highlights=f"Gift-ready {topic} box with custom note and zero price tag.",
+        ),
+    ]
+    templates = [
+        ("instagram_dm", regions[0], "under_800", f"Looking for affordable {topic} starter pack under 800 with COD"),
+        ("review", regions[0], "under_800", f"The {topic} Starter Pack works great in humid weather, super budget friendly"),
+        ("whatsapp_inquiry", regions[1], "1000_to_2000", f"Is the {topic} Pro Care Kit lab-tested and safe for daily use?"),
+        ("search_query", regions[1], "1000_to_2000", f"best rated {topic} pro kit for working professionals india"),
+        ("review", regions[2], "1000_to_2000", f"Ordered {topic} Festive Gift Box in Delhi NCR, loved the express unboxing"),
+        ("cart_exit", regions[2], "1000_to_2000", f"Need custom gift note and bulk discount on {topic} gift box"),
+        ("search_query", regions[3], "under_800", f"lightweight non-sticky {topic} for hot humid commute"),
+        ("instagram_dm", regions[4], "under_800", f"Do college students get combo discount on {topic} starter kit?"),
+        ("review", regions[4], "under_800", f"Fast Pune delivery and genuine quality for {topic} starter bundle"),
+        ("whatsapp_inquiry", regions[5], "1000_to_2000", f"Can you deliver {topic} Pro Kit to Tier-2 cities with cash on delivery?"),
+        ("review", regions[5], "1000_to_2000", f"Parents loved the {topic} Pro Kit, easy instructions and zero side issues"),
+        ("cart_exit", regions[3], "1000_to_2000", f"Looking for refill subscription option for {topic} — currently unavailable"),
+    ]
+    signals = [
+        ShopperSignal(
+            id=f"CST-SIG-{i + 1:02d}",
+            source=src,  # type: ignore[arg-type]
+            category=topic,
+            sub_niche="Custom",
+            region=reg,
+            price_bucket=pb,
+            text=txt,
+        )
+        for i, (src, reg, pb, txt) in enumerate(templates)
+    ]
+    return products, signals

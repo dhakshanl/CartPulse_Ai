@@ -9,6 +9,8 @@ import {
   AlertTriangle,
   ArrowRight,
   Target,
+  Instagram,
+  MessageCircle,
 } from "lucide-react";
 import { PersonaCluster, PersonaDiscoveryResponse } from "@/lib/api";
 
@@ -27,6 +29,8 @@ export default function MarketingHub({ data, onSimulateAdClick }: Props) {
       `Negative Exclusions: ${p.ad_kit.negative_exclusions.join(", ")}`,
       `Headlines: ${p.ad_kit.ad_headlines.join(" | ")}`,
       `Primary Copy: ${p.ad_kit.ad_primary_copy}`,
+      `Instagram Reel Hook: ${p.ad_kit.instagram_reel_hook}`,
+      `WhatsApp Recovery DM: ${p.ad_kit.whatsapp_recovery_msg}`,
     ].join("\n");
     navigator.clipboard.writeText(text);
     setCopiedId(p.cluster_id);
@@ -135,18 +139,41 @@ export default function MarketingHub({ data, onSimulateAdClick }: Props) {
                 </div>
               </div>
 
-              {/* Ad Copy Preview */}
-              <div className="rounded-xl border border-slate-200 bg-slate-900 p-4 text-white">
-                <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-cyan-400">
-                  <Megaphone className="h-3.5 w-3.5" />
-                  AI-Generated Ad Preview
+              {/* Ad Copy + IG Reel + WhatsApp Recovery Preview */}
+              <div className="space-y-2.5">
+                <div className="rounded-xl border border-slate-200 bg-slate-900 p-4 text-white">
+                  <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-cyan-400">
+                    <Megaphone className="h-3.5 w-3.5" />
+                    AI-Generated Meta / Ad Preview
+                  </div>
+                  <div className="mt-1.5 text-sm font-bold">
+                    {persona.ad_kit.ad_headlines[0]}
+                  </div>
+                  <p className="mt-1 text-xs leading-relaxed text-slate-300">
+                    {persona.ad_kit.ad_primary_copy}
+                  </p>
                 </div>
-                <div className="mt-1.5 text-sm font-bold">
-                  {persona.ad_kit.ad_headlines[0]}
+
+                <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                  <div className="rounded-xl border border-pink-200 bg-pink-50/70 p-3">
+                    <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase text-pink-700">
+                      <Instagram className="h-3.5 w-3.5" />
+                      Instagram Reel Hook
+                    </div>
+                    <p className="mt-1 text-xs leading-relaxed text-pink-950">
+                      {persona.ad_kit.instagram_reel_hook}
+                    </p>
+                  </div>
+                  <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-3">
+                    <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase text-emerald-700">
+                      <MessageCircle className="h-3.5 w-3.5" />
+                      WhatsApp Cart / DM Follow-Up
+                    </div>
+                    <p className="mt-1 text-xs leading-relaxed text-emerald-950">
+                      {persona.ad_kit.whatsapp_recovery_msg}
+                    </p>
+                  </div>
                 </div>
-                <p className="mt-1 text-xs leading-relaxed text-slate-300">
-                  {persona.ad_kit.ad_primary_copy}
-                </p>
               </div>
             </div>
 

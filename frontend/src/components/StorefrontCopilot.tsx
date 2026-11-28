@@ -8,6 +8,8 @@ import {
   Trash2,
   Star,
   Tag,
+  Mic,
+  MicOff,
 } from "lucide-react";
 import {
   api,
@@ -24,12 +26,48 @@ interface Props {
 export default function StorefrontCopilot({ catalog, activeAdPersona }: Props) {
   const [selectedCategory, setSelectedCategory] = useState<string>("All");
   const [query, setQuery] = useState<string>(
-    "acne safe moisturizer and sunscreen under 1200"
+    "haldi mustard kurta set and lightweight earrings under 3000"
   );
-  const [budget, setBudget] = useState<string>("1500");
+  const [budget, setBudget] = useState<string>("3000");
   const [copilotRes, setCopilotRes] = useState<CopilotResponse | null>(null);
   const [loading, setLoading] = useState(false);
+  const [listening, setListening] = useState(false);
   const [cart, setCart] = useState<Product[]>([]);
+
+  const QUICK_INTENTS = [
+    { label: "Haldi Outfit + Jewelry", q: "haldi mustard kurta set and chandbali earrings", max: "3000" },
+    { label: "Anti-Tarnish Gift", q: "waterproof anti tarnish gold hoops and necklace gift", max: "1600" },
+    { label: "Acne Hostel Skincare", q: "salicylic acne serum and matte gel sunscreen", max: "1200" },
+    { label: "Diwali Candle Hamper", q: "handmade soy candle gift hamper", max: "2000" },
+  ];
+
+  function startVoiceInput() {
+    type SpeechRecCtor = new () => {
+      lang: string;
+      interimResults: boolean;
+      onresult: (ev: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void;
+      onend: () => void;
+      onerror: () => void;
+      start: () => void;
+    };
+    const w = window as unknown as {
+      SpeechRecognition?: SpeechRecCtor;
+      webkitSpeechRecognition?: SpeechRecCtor;
+    };
+    const Rec = w.SpeechRecognition || w.webkitSpeechRecognition;
+    if (!Rec) return;
+    const rec = new Rec();
+    rec.lang = "en-IN";
+    rec.interimResults = false;
+    setListening(true);
+    rec.onresult = (ev) => {
+      const text = ev.results?.[0]?.[0]?.transcript;
+      if (text) setQuery(text);
+    };
+    rec.onend = () => setListening(false);
+    rec.onerror = () => setListening(false);
+    rec.start();
+  }
 
   const categories = useMemo(
     () => ["All", ...Array.from(new Set(catalog.map((p) => p.category)))],
@@ -114,18 +152,53 @@ export default function StorefrontCopilot({ catalog, activeAdPersona }: Props) {
               Ad-to-Cart AI Copilot
             </h2>
             <p className="mt-1 text-xs text-slate-500">
-              Grounded strictly in live in-stock SKUs — zero hallucinated
-              products or prices.
+              Grounded strictly in live in-stock SKUs — voice or text intent,
+              zero hallucinated products.
             </p>
 
-            <form onSubmit={handleSubmit} className="mt-4 space-y-3">
-              <textarea
-                rows={2}
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Describe what you need..."
-                className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
-              />
+            <div className="mt-3 flex flex-wrap gap-1.5">
+              {QUICK_INTENTS.map((item) => (
+                <button
+                  key={item.label}
+                  type="button"
+                  onClick={() => {
+                    setQuery(item.q);
+                    setBudget(item.max);
+                    runCopilot(item.q, Number(item.max), activeAdPersona?.cluster_id);
+                  }}
+                  className="rounded-full bg-indigo-50 px-2.5 py-1 text-[11px] font-semibold text-indigo-700 hover:bg-indigo-100"
+                >
+                  {item.label}
+                </button>
+              ))}
+            </div>
+
+            <form onSubmit={handleSubmit} className="mt-3 space-y-3">
+              <div className="relative">
+                <textarea
+                  rows={2}
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder="Describe what you need (or click mic)..."
+                  className="w-full rounded-xl border border-slate-300 px-3 py-2 pr-10 text-sm focus:border-indigo-500 focus:outline-none"
+                />
+                <button
+                  type="button"
+                  onClick={startVoiceInput}
+                  title="Voice query (like talking to KartAI Tanu)"
+                  className={`absolute right-2 top-2 rounded-lg p-1.5 transition ${
+                    listening
+                      ? "bg-rose-100 text-rose-600"
+                      : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                  }`}
+                >
+                  {listening ? (
+                    <MicOff className="h-4 w-4" />
+                  ) : (
+                    <Mic className="h-4 w-4" />
+                  )}
+                </button>
+              </div>
               <div className="flex gap-2">
                 <input
                   type="number"
