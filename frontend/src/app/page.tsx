@@ -25,6 +25,15 @@ import SalesAreasPanel from "@/components/SalesAreasPanel";
 
 type Tab = "explorer" | "areas" | "marketing" | "storefront";
 
+interface Campaign {
+  id: string;
+  personaId: number;
+  personaName: string;
+  headline: string;
+  utmParams: string;
+  createdAt: string;
+}
+
 export default function HomePage() {
   const [mounted, setMounted] = useState(false);
   const [tab, setTab] = useState<Tab>("explorer");
@@ -40,9 +49,30 @@ export default function HomePage() {
   const [activeAdPersona, setActiveAdPersona] = useState<PersonaCluster | null>(
     null
   );
+  const [activeUtmPersonaId, setActiveUtmPersonaId] = useState<number | null>(null);
+  const [campaigns, setCampaigns] = useState<Campaign[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  // Load campaigns from localStorage on mount
+  useEffect(() => {
+    try {
+      const stored = localStorage.getItem("cartpulse-campaigns");
+      if (stored) {
+        setCampaigns(JSON.parse(stored));
+      }
+    } catch {
+      // Ignore parse errors
+    }
+  }, []);
+
+  // Save campaigns to localStorage
+  useEffect(() => {
+    if (mounted) {
+      localStorage.setItem("cartpulse-campaigns", JSON.stringify(campaigns));
+    }
+  }, [campaigns, mounted]);
 
   const availableSubNiches = useMemo(() => {
     const match = domains.find((d) => d.domain === selectedDomain);
@@ -163,6 +193,31 @@ export default function HomePage() {
 
   function handleSimulateAdClick(persona: PersonaCluster) {
     setActiveAdPersona(persona);
+    setActiveUtmPersonaId(persona.cluster_id);
+    setTab("storefront");
+  }
+
+  function handleLaunchCampaign(persona: PersonaCluster) {
+    const utmParams = new URLSearchParams({
+      utm_source: "meta",
+      utm_medium: "social",
+      utm_campaign: `persona_${persona.cluster_id}`,
+      utm_content: persona.ad_kit.ad_headlines[0].replace(/\s+/g, "_").slice(0, 50),
+      utm_term: persona.persona_name.replace(/\s+/g, "_"),
+    }).toString();
+
+    const newCampaign: Campaign = {
+      id: `camp_${Date.now()}`,
+      personaId: persona.cluster_id,
+      personaName: persona.persona_name,
+      headline: persona.ad_kit.ad_headlines[0],
+      utmParams,
+      createdAt: new Date().toISOString(),
+    };
+
+    setCampaigns((prev) => [newCampaign, ...prev]);
+    setActiveAdPersona(persona);
+    setActiveUtmPersonaId(persona.cluster_id);
     setTab("storefront");
   }
 
@@ -440,12 +495,15 @@ export default function HomePage() {
               <MarketingHub
                 data={data}
                 onSimulateAdClick={handleSimulateAdClick}
+                onLaunchCampaign={handleLaunchCampaign}
               />
             )}
             {tab === "storefront" && (
               <StorefrontCopilot
                 catalog={catalog}
                 activeAdPersona={activeAdPersona}
+                utmPersonaId={activeUtmPersonaId}
+                campaigns={campaigns}
                 topAreaName={data.top_sales_areas[0]?.area_name}
               />
             )}

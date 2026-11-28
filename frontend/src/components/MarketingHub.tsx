@@ -11,17 +11,23 @@ import {
   Target,
   Instagram,
   MessageCircle,
+  X,
+  Rocket,
+  ExternalLink,
+  Download,
 } from "lucide-react";
 import { PersonaCluster, PersonaDiscoveryResponse } from "@/lib/api";
 
 interface Props {
   data: PersonaDiscoveryResponse;
   onSimulateAdClick: (persona: PersonaCluster) => void;
+  onLaunchCampaign?: (persona: PersonaCluster) => void;
 }
 
-export default function MarketingHub({ data, onSimulateAdClick }: Props) {
+export default function MarketingHub({ data, onSimulateAdClick, onLaunchCampaign }: Props) {
   const [copiedId, setCopiedId] = useState<number | null>(null);
   const [copiedSnippet, setCopiedSnippet] = useState<string | null>(null);
+  const [reviewPersona, setReviewPersona] = useState<PersonaCluster | null>(null);
 
   function copyText(key: string, text: string) {
     navigator.clipboard.writeText(text);
@@ -44,8 +50,130 @@ export default function MarketingHub({ data, onSimulateAdClick }: Props) {
     setTimeout(() => setCopiedId(null), 1800);
   }
 
+  function openReview(p: PersonaCluster) {
+    setReviewPersona(p);
+  }
+
+  function handleLaunch() {
+    if (reviewPersona) {
+      if (onLaunchCampaign) {
+        onLaunchCampaign(reviewPersona);
+      } else {
+        onSimulateAdClick(reviewPersona);
+      }
+      setReviewPersona(null);
+    }
+  }
+
+  function downloadAdKit(p: PersonaCluster) {
+    const json = JSON.stringify(p.ad_kit, null, 2);
+    const blob = new Blob([json], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `ad-kit-${p.persona_name.replace(/\s+/g, "-").toLowerCase()}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
   return (
     <div className="space-y-6">
+      {/* Review Campaign Modal */}
+      {reviewPersona && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+          <div className="w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-2xl bg-white p-6 shadow-xl">
+            <div className="flex items-start justify-between">
+              <div>
+                <h3 className="text-lg font-bold text-slate-900">Review Campaign</h3>
+                <p className="text-xs text-slate-500">
+                  {reviewPersona.persona_name} • {reviewPersona.share_pct}% of signals
+                </p>
+              </div>
+              <button
+                onClick={() => setReviewPersona(null)}
+                className="rounded-lg p-1 text-slate-500 hover:bg-slate-100"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            <div className="mt-4 space-y-4 border-t border-slate-100 pt-4">
+              <div>
+                <div className="text-xs font-bold uppercase text-slate-500">Headlines</div>
+                <div className="mt-1 space-y-1">
+                  {reviewPersona.ad_kit.ad_headlines.map((h, i) => (
+                    <div key={i} className="text-sm font-semibold text-slate-900">{h}</div>
+                  ))}
+                </div>
+              </div>
+              <div>
+                <div className="text-xs font-bold uppercase text-slate-500">Primary Copy</div>
+                <p className="mt-1 text-sm text-slate-700">{reviewPersona.ad_kit.ad_primary_copy}</p>
+              </div>
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div className="rounded-xl border border-pink-200 bg-pink-50/70 p-3">
+                  <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase text-pink-700">
+                    <Instagram className="h-3.5 w-3.5" />
+                    Instagram Reel Hook
+                  </div>
+                  <p className="mt-1 text-xs leading-relaxed text-pink-950">{reviewPersona.ad_kit.instagram_reel_hook}</p>
+                </div>
+                <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-3">
+                  <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase text-emerald-700">
+                    <MessageCircle className="h-3.5 w-3.5" />
+                    WhatsApp Cart / DM Follow-Up
+                  </div>
+                  <p className="mt-1 text-xs leading-relaxed text-emerald-950">{reviewPersona.ad_kit.whatsapp_recovery_msg}</p>
+                </div>
+              </div>
+              <div>
+                <div className="text-xs font-bold uppercase text-slate-500">Target Keywords</div>
+                <div className="mt-1 flex flex-wrap gap-1.5">
+                  {reviewPersona.ad_kit.meta_google_keywords.map((kw, i) => (
+                    <span key={i} className="rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-medium text-indigo-700">
+                      + {kw}
+                    </span>
+                  ))}
+                </div>
+              </div>
+              <div>
+                <div className="text-xs font-bold uppercase text-rose-500">Negative Exclusions</div>
+                <div className="mt-1 flex flex-wrap gap-1.5">
+                  {reviewPersona.ad_kit.negative_exclusions.map((neg, i) => (
+                    <span key={i} className="rounded-full bg-rose-50 px-2.5 py-0.5 text-xs font-medium text-rose-700">
+                      − {neg}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            <div className="mt-6 flex items-center justify-end gap-3 border-t border-slate-100 pt-4">
+              <button
+                onClick={() => downloadAdKit(reviewPersona)}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+              >
+                <Download className="h-3.5 w-3.5" />
+                Download JSON
+              </button>
+              <button
+                onClick={() => setReviewPersona(null)}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleLaunch}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700"
+              >
+                <Rocket className="h-3.5 w-3.5" />
+                Launch Campaign
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Persona Ad-Kit Cards */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         {data.personas.map((persona) => (
@@ -69,22 +197,31 @@ export default function MarketingHub({ data, onSimulateAdClick }: Props) {
                   </h3>
                   <p className="text-xs text-slate-600">{persona.tagline}</p>
                 </div>
-                <button
-                  onClick={() => copyAdKit(persona)}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-                >
-                  {copiedId === persona.cluster_id ? (
-                    <>
-                      <Check className="h-3.5 w-3.5 text-emerald-600" />
-                      Copied
-                    </>
-                  ) : (
-                    <>
-                      <Copy className="h-3.5 w-3.5" />
-                      Copy Ad Kit
-                    </>
-                  )}
-                </button>
+                <div className="flex items-center gap-2">
+                  <button
+                    onClick={() => copyAdKit(persona)}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                  >
+                    {copiedId === persona.cluster_id ? (
+                      <>
+                        <Check className="h-3.5 w-3.5 text-emerald-600" />
+                        Copied
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="h-3.5 w-3.5" />
+                        Copy Ad Kit
+                      </>
+                    )}
+                  </button>
+                  <button
+                    onClick={() => openReview(persona)}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700 hover:bg-indigo-100"
+                  >
+                    <ExternalLink className="h-3.5 w-3.5" />
+                    Review & Launch
+                  </button>
+                </div>
               </div>
 
               {/* Pain Points & Triggers */}

@@ -11,6 +11,8 @@ import {
   Mic,
   MicOff,
   CheckCircle2,
+  Rocket,
+  ExternalLink,
 } from "lucide-react";
 import {
   api,
@@ -19,9 +21,20 @@ import {
   Product,
 } from "@/lib/api";
 
+interface Campaign {
+  id: string;
+  personaId: number;
+  personaName: string;
+  headline: string;
+  utmParams: string;
+  createdAt: string;
+}
+
 interface Props {
   catalog: Product[];
   activeAdPersona: PersonaCluster | null;
+  utmPersonaId?: number | null;
+  campaigns?: Campaign[];
   topAreaName?: string;
 }
 
@@ -37,6 +50,8 @@ interface DemoReceipt {
 export default function StorefrontCopilot({
   catalog,
   activeAdPersona,
+  utmPersonaId = null,
+  campaigns = [],
   topAreaName = "Mumbai & Coastal West",
 }: Props) {
   const [selectedCategory, setSelectedCategory] = useState<string>("All");
@@ -105,9 +120,10 @@ export default function StorefrontCopilot({
       activeAdPersona.top_keywords.join(" ");
     setQuery(adQuery);
     setBudget("");
-    runCopilot(adQuery, undefined, activeAdPersona.cluster_id);
+    const pid = utmPersonaId ?? activeAdPersona.cluster_id;
+    runCopilot(adQuery, undefined, pid);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeAdPersona]);
+  }, [activeAdPersona, utmPersonaId]);
 
   async function runCopilot(
     q: string,
@@ -129,7 +145,7 @@ export default function StorefrontCopilot({
     runCopilot(
       query.trim(),
       budget ? Number(budget) : undefined,
-      activeAdPersona?.cluster_id
+      utmPersonaId ?? activeAdPersona?.cluster_id
     );
   }
 
@@ -163,6 +179,46 @@ export default function StorefrontCopilot({
 
   return (
     <div className="space-y-6">
+      {/* Launched Campaigns */}
+      {campaigns.length > 0 && (
+        <div className="rounded-2xl border border-indigo-200 bg-indigo-50/50 p-4">
+          <div className="flex items-center justify-between">
+            <h3 className="flex items-center gap-2 text-sm font-bold text-indigo-900">
+              <Rocket className="h-4 w-4" />
+              Launched Campaigns (Simulated)
+            </h3>
+            <span className="text-[11px] text-indigo-700 bg-indigo-100 px-2 py-0.5 rounded-full">
+              {campaigns.length} active
+            </span>
+          </div>
+          <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {campaigns.map((campaign) => (
+              <div
+                key={campaign.id}
+                className="rounded-xl border border-indigo-200 bg-white p-4 shadow-xs"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div className="flex-1 min-w-0">
+                    <div className="font-semibold text-slate-900 truncate">
+                      {campaign.personaName}
+                    </div>
+                    <div className="text-xs text-slate-500 truncate">
+                      {campaign.headline}
+                    </div>
+                    <div className="mt-1 text-[10px] font-mono text-indigo-700 bg-indigo-50 px-2 py-1 rounded">
+                      ?{campaign.utmParams}
+                    </div>
+                  </div>
+                  <span className="shrink-0 rounded-full bg-indigo-600 px-2 py-0.5 text-[10px] font-bold text-white">
+                    Simulated
+                  </span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
       {/* Incoming Ad Context Banner */}
       {activeAdPersona && (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-slate-900 px-5 py-4 text-white">
@@ -173,6 +229,9 @@ export default function StorefrontCopilot({
             <div className="mt-0.5 text-sm font-bold">
               Campaign: {activeAdPersona.persona_name} — &ldquo;
               {activeAdPersona.ad_kit.ad_headlines[0]}&rdquo;
+            </div>
+            <div className="mt-1 text-[11px] text-cyan-300">
+              UTM: ?utm_source=meta&utm_campaign=persona_{activeAdPersona.cluster_id}&utm_content={activeAdPersona.ad_kit.ad_headlines[0].replace(/\s+/g, "_").slice(0, 50)}
             </div>
           </div>
           <span className="rounded-full bg-indigo-600 px-3 py-1 text-xs font-semibold">
@@ -202,7 +261,7 @@ export default function StorefrontCopilot({
                   onClick={() => {
                     setQuery(item.q);
                     setBudget(item.max);
-                    runCopilot(item.q, Number(item.max), activeAdPersona?.cluster_id);
+                    runCopilot(item.q, Number(item.max), utmPersonaId ?? activeAdPersona?.cluster_id);
                   }}
                   className="rounded-full bg-indigo-50 px-2.5 py-1 text-[11px] font-semibold text-indigo-700 hover:bg-indigo-100"
                 >
