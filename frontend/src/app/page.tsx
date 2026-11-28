@@ -216,7 +216,7 @@ export default function HomePage() {
                 }`}
               >
                 <Database className="h-3.5 w-3.5 text-cyan-600" />
-                Real Amazon Public Dataset
+                Amazon Data (120 Reviews)
               </button>
             </div>
 
@@ -402,6 +402,13 @@ export default function HomePage() {
           </section>
         )}
 
+        {preset === "amazon_public" && (
+          <div className="rounded-2xl border border-cyan-200 bg-cyan-50/70 px-4 py-3 text-xs text-cyan-950">
+            <strong>Generalization Check (120 Real Amazon Reviews &amp; 80 SKUs):</strong>{" "}
+            Demonstrates the exact same Embeddings &rarr; UMAP &rarr; K-Means &rarr; GMM &rarr; Gemini pipeline running on real public retail reviews.
+          </div>
+        )}
+
         {error && (
           <div className="rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800">
             <strong>Backend Connection Notice:</strong> {error}. Make sure the
@@ -422,7 +429,7 @@ export default function HomePage() {
             </p>
             <p className="mt-1 text-xs text-slate-500">
               Analyzing domain buyer signals, regional intent density, and
-              ad-targeting kits.
+              ad-targeting kits (cold starts on free hosting may take ~20–30s).
             </p>
           </div>
         ) : data ? (
@@ -439,6 +446,7 @@ export default function HomePage() {
               <StorefrontCopilot
                 catalog={catalog}
                 activeAdPersona={activeAdPersona}
+                topAreaName={data.top_sales_areas[0]?.area_name}
               />
             )}
           </>
