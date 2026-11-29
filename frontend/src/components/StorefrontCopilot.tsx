@@ -9,7 +9,6 @@ import {
   MicOff,
   Minus,
   Plus,
-  Rocket,
   ShoppingCart,
   Sparkles,
   Star,
@@ -19,20 +18,10 @@ import { api, CopilotResponse, PersonaCluster, Product, ResearchSnapshot } from 
 import { SERIES, seriesColor } from "@/lib/palette";
 import { SectionHeader, Swatch, formatPrice } from "./ui";
 
-interface Campaign {
-  id: string;
-  personaId: number;
-  personaName: string;
-  headline: string;
-  utmParams: string;
-  createdAt: string;
-}
-
 interface Props {
   catalog: Product[];
   activeAdPersona: PersonaCluster | null;
   utmPersonaId?: number | null;
-  campaigns?: Campaign[];
   topAreaName?: string;
   /** Researched personas to score against instead of the sample set. */
   research?: ResearchSnapshot | null;
@@ -67,7 +56,6 @@ export default function StorefrontCopilot({
   catalog,
   activeAdPersona,
   utmPersonaId = null,
-  campaigns = [],
   topAreaName = "Mumbai & Coastal West",
   research = null,
   researchQuery,
@@ -290,29 +278,6 @@ export default function StorefrontCopilot({
             <span className="h-1.5 w-1.5 rounded-full bg-pulse-400" />
             Copilot primed
           </span>
-        </div>
-      )}
-
-      {campaigns.length > 0 && (
-        <div>
-          <div className="mb-2 flex items-center gap-2">
-            <Rocket className="h-3.5 w-3.5 text-fog-500" />
-            <span className="eyebrow">Launched campaigns (simulated) · {campaigns.length}</span>
-          </div>
-          <div className="flex gap-3 overflow-x-auto pb-1">
-            {campaigns.map((c) => (
-              <div key={c.id} className="panel w-72 shrink-0 p-3.5">
-                <div className="flex items-center gap-2 text-sm font-medium text-fog-50">
-                  <Swatch color={seriesColor(c.personaId)} />
-                  <span className="truncate">{c.personaName}</span>
-                </div>
-                <div className="mt-1 truncate text-xs text-fog-500">{c.headline}</div>
-                <div className="mt-2 truncate rounded-md bg-ink-950/70 px-2 py-1 font-mono text-[10px] text-fog-500">
-                  ?{c.utmParams}
-                </div>
-              </div>
-            ))}
-          </div>
         </div>
       )}
 
