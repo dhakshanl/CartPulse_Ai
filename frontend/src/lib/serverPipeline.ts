@@ -403,19 +403,27 @@ function buildDynamicDiscoveryResponse(
  * Health Seekers" got earrings). Re-pick from what the persona is about: its name, tagline,
  * triggers and ad copy. Extra picks must share the best match's category.
  */
+/**
+ * Up to 3 products that belong together: the best match (if it really matches), plus others
+ * from the same category that score at least 40% as well. Stops a sunscreen persona from being
+ * offered a coding course just because a filler word overlapped.
+ */
+export function coherentPicks(ranked: Array<{ product: Product; score: number }>, minTop = 0): Product[] {
+  const top = ranked[0];
+  if (!top || top.score <= minTop) return [];
+  return ranked
+    .filter((r) => r === top || (r.product.category === top.product.category && r.score >= 0.4 * top.score))
+    .slice(0, 3)
+    .map((r) => r.product);
+}
+
 export function withPersonaProducts(resp: PersonaDiscoveryResponse, catalog: Product[]): PersonaDiscoveryResponse {
   return {
     ...resp,
     personas: resp.personas.map((p) => {
       const about = `${p.persona_name} ${p.tagline} ${p.buying_triggers.join(" ")} ${p.ad_kit.ad_headlines.join(" ")} ${p.ad_kit.ad_primary_copy}`;
-      const ranked = rankCatalog(catalog, about, null, 6);
-      const top = ranked[0];
-      if (!top || top.score <= 0) return p;
-      const picks = ranked
-        .filter((r) => r === top || (r.product.category === top.product.category && r.score >= 0.4 * top.score))
-        .slice(0, 3)
-        .map((r) => r.product);
-      return { ...p, recommended_skus: picks };
+      const picks = coherentPicks(rankCatalog(catalog, about, null, 6));
+      return picks.length ? { ...p, recommended_skus: picks } : p;
     }),
   };
 }
