@@ -5,31 +5,34 @@ import { Check } from "lucide-react";
 import { PulseLine } from "./ui";
 
 const ML_STAGES = [
-  { key: "embed", label: "Embedding shopper signals", detail: "gemini-embedding-001 · 768D" },
-  { key: "umap", label: "Compressing with UMAP", detail: "cosine · 8D cluster space" },
-  { key: "kmeans", label: "Searching K by silhouette", detail: "K = 3 … 8" },
-  { key: "gmm", label: "Fitting soft memberships", detail: "Gaussian mixture" },
-  { key: "name", label: "Naming personas & ad kits", detail: "Gemini structured JSON" },
-  { key: "geo", label: "Ranking top sales areas", detail: "regional intent density" },
+  { key: "embed", label: "Reading what shoppers say", detail: "gemini-embedding-001 · 768D" },
+  { key: "umap", label: "Finding similar shoppers", detail: "UMAP · 8D cluster space" },
+  { key: "kmeans", label: "Choosing how many groups", detail: "K = 3 … 8 by silhouette" },
+  { key: "gmm", label: "Placing each shopper in a group", detail: "Gaussian mixture" },
+  { key: "name", label: "Naming groups and writing ads", detail: "Gemini structured JSON" },
+  { key: "geo", label: "Finding the best places to sell", detail: "regional intent density" },
 ];
 
 const RESEARCH_STAGES = [
   { key: "youtube", label: "Reading YouTube comments", detail: "top review videos · IN" },
   { key: "reddit", label: "Searching Reddit", detail: "Indian shopping subreddits" },
-  { key: "clean", label: "Removing names, links & spam", detail: "privacy scrub" },
-  { key: "embed", label: "Embedding posts", detail: "Gemini or TF-IDF" },
-  { key: "cluster", label: "Clustering buyers", detail: "K-Means + GMM" },
-  { key: "name", label: "Naming personas & ad kits", detail: "Gemini" },
+  { key: "clean", label: "Removing names, links and spam", detail: "privacy scrub" },
+  { key: "embed", label: "Reading what shoppers say", detail: "Gemini or TF-IDF" },
+  { key: "cluster", label: "Grouping similar shoppers", detail: "K-Means + GMM" },
+  { key: "name", label: "Naming groups and writing ads", detail: "Gemini" },
 ];
 
 export default function PipelineLoader({
   label,
   variant = "ml",
   sources,
+  showDetails = false,
 }: {
   label?: string;
   variant?: "ml" | "research";
   sources?: string[];
+  /** Show the method behind each step. */
+  showDetails?: boolean;
 }) {
   // Only show the Reddit step when Reddit is switched on.
   const STAGES =
@@ -50,7 +53,7 @@ export default function PipelineLoader({
     <div className="panel relative overflow-hidden px-6 py-12 sm:px-12">
       <div className="dot-grid pointer-events-none absolute inset-0 opacity-60 [mask-image:radial-gradient(ellipse_at_center,black,transparent_70%)]" />
       <div className="relative mx-auto max-w-xl text-center">
-        <div className="eyebrow">Pipeline running</div>
+        <div className="eyebrow">Working on it</div>
         <h3 className="mt-2 font-display text-2xl font-semibold tracking-tight text-fog-50">
           {label ?? "Taking the pulse of your market"}
         </h3>
@@ -82,13 +85,13 @@ export default function PipelineLoader({
                   ) : null}
                 </span>
                 <span className="flex-1">{s.label}</span>
-                <span className="font-mono text-[10.5px] text-fog-600">{s.detail}</span>
+                {showDetails && <span className="font-mono text-[10.5px] text-fog-600">{s.detail}</span>}
               </li>
             );
           })}
         </ol>
         <p className="mt-8 text-xs text-fog-600">
-          Cold starts on free hosting can take 20–30s.
+          This can take up to 30 seconds.
         </p>
       </div>
     </div>

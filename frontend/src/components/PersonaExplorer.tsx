@@ -11,6 +11,7 @@ import {
   toResearchSnapshot,
 } from "@/lib/api";
 import { seriesColor, SURFACE } from "@/lib/palette";
+import { priceBucketLabel } from "@/lib/budget";
 import { SectionHeader, Stat, Swatch, formatPrice } from "./ui";
 import ResearchSources from "./ResearchSources";
 
@@ -18,12 +19,14 @@ interface Props {
   data: PersonaDiscoveryResponse;
   /** Seller's imported catalog (e.g. Shopify); replaces sample products when set. */
   importedCatalog?: Product[] | null;
+  /** Show the ML numbers (K, silhouette, BIC, embeddings) and the table view. */
+  showDetails?: boolean;
 }
 
 const SVG_W = 720;
 const SVG_H = 420;
 
-export default function PersonaExplorer({ data, importedCatalog = null }: Props) {
+export default function PersonaExplorer({ data, importedCatalog = null, showDetails = false }: Props) {
   const storeCurrency = importedCatalog?.[0]?.currency;
   const budgetSymbol = !storeCurrency || storeCurrency === "INR" ? "₹" : storeCurrency;
   const [selectedPoint, setSelectedPoint] = useState<SignalPoint | null>(data.points[0] ?? null);
@@ -103,8 +106,8 @@ export default function PersonaExplorer({ data, importedCatalog = null }: Props)
           topPersona ? (
             <>
               The largest is <span className="text-fog-50">{topPersona.persona_name}</span> at{" "}
-              {topPersona.share_pct}% of {data.total_signals} shopper signals — found by clustering
-              what people search, DM and review.
+              {topPersona.share_pct}% of {data.total_signals} shopper posts, grouped by what people
+              search, ask and review.
             </>
           ) : undefined
         }
@@ -112,6 +115,7 @@ export default function PersonaExplorer({ data, importedCatalog = null }: Props)
 
       {data.research_meta && <ResearchSources meta={data.research_meta} />}
 
+      {showDetails && (
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         <Stat label="Signals read" value={data.total_signals} sub={`${data.cluster_dim}D → 2D ${data.research_meta ? "PCA" : "UMAP"}`} />
         <Stat
@@ -123,6 +127,7 @@ export default function PersonaExplorer({ data, importedCatalog = null }: Props)
         <Stat label="Soft clustering" value={`BIC ${data.gmm_bic}`} sub="GMM membership" />
         <Stat label="Embeddings" value={<span className="text-base">{data.embedding_backend}</span>} sub={data.naming_backend} />
       </div>
+      )}
 
       {/* Persona cards */}
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
@@ -149,7 +154,7 @@ export default function PersonaExplorer({ data, importedCatalog = null }: Props)
                 </div>
                 <div className="text-right">
                   <div className="font-display text-xl font-semibold text-fog-50">{p.share_pct}%</div>
-                  <div className="font-mono text-[10px] text-fog-600">{p.signal_count} sig</div>
+                  <div className="text-[10px] text-fog-600">{p.signal_count} posts</div>
                 </div>
               </div>
               <div className="mt-3 h-1 overflow-hidden rounded-full bg-white/[0.05]">
@@ -175,11 +180,12 @@ export default function PersonaExplorer({ data, importedCatalog = null }: Props)
         <div className="panel p-5 xl:col-span-2">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h3 className="font-display text-base font-semibold text-fog-50">Buyer intent map</h3>
+              <h3 className="font-display text-base font-semibold text-fog-50">Buyer map</h3>
               <p className="text-xs text-fog-500">
-                Each dot is one shopper signal. Nearby dots mean similar intent. Hover to read, click to pin.
+                Each dot is one shopper post. Dots close together want similar things. Hover to read.
               </p>
             </div>
+            {showDetails && (
             <div className="flex rounded-lg border border-white/[0.07] bg-ink-950/60 p-0.5 text-xs">
               {(
                 [
@@ -199,6 +205,7 @@ export default function PersonaExplorer({ data, importedCatalog = null }: Props)
                 </button>
               ))}
             </div>
+            )}
           </div>
 
           {/* Legend (always present) */}
@@ -218,12 +225,12 @@ export default function PersonaExplorer({ data, importedCatalog = null }: Props)
             {visitorResult && (
               <span className="inline-flex items-center gap-1.5 text-fog-200">
                 <span className="h-2.5 w-2.5 rotate-45 border-2 border-fog-50" />
-                Live visitor
+                Your shopper
               </span>
             )}
           </div>
 
-          {view === "map" ? (
+          {view === "map" || !showDetails ? (
             <div className="relative mt-4 overflow-hidden rounded-xl border border-white/[0.05] bg-ink-950/70">
               <div className="dot-grid pointer-events-none absolute inset-0 opacity-50" />
               <svg
@@ -332,7 +339,7 @@ export default function PersonaExplorer({ data, importedCatalog = null }: Props)
                     <span className="truncate font-medium text-fog-200">
                       {hoverPoint.soft_memberships[0]?.persona_name}
                     </span>
-                    <span className="ml-auto font-mono text-fog-500">{hoverPoint.source}</span>
+                    {showDetails && <span className="ml-auto font-mono text-fog-500">{hoverPoint.source}</span>}
                   </div>
                   <p className="mt-1.5 line-clamp-3 leading-relaxed text-fog-50">&ldquo;{hoverPoint.text}&rdquo;</p>
                 </div>
@@ -384,18 +391,22 @@ export default function PersonaExplorer({ data, importedCatalog = null }: Props)
         {/* Inspector + silhouette */}
         <div className="space-y-6">
           <div className="panel p-5">
-            <div className="eyebrow">{hoverPoint ? "Hovering" : "Pinned signal"}</div>
+            <div className="eyebrow">Shopper post</div>
             {inspected ? (
               <div className="mt-3 space-y-4">
                 <p className="font-display text-[15px] leading-snug text-fog-50">&ldquo;{inspected.text}&rdquo;</p>
                 <div className="flex flex-wrap gap-1.5">
-                  <span className="chip font-mono">{inspected.source}</span>
+                  {showDetails && <span className="chip font-mono">{inspected.source}</span>}
                   <span className="chip">{inspected.category}</span>
                   {inspected.region && <span className="chip">{inspected.region}</span>}
-                  <span className="chip">{inspected.price_bucket}</span>
+                  {priceBucketLabel(inspected.price_bucket, budgetSymbol) && (
+                    <span className="chip">{priceBucketLabel(inspected.price_bucket, budgetSymbol)}</span>
+                  )}
                 </div>
                 <div>
-                  <div className="text-xs text-fog-500">Belongs to (soft membership)</div>
+                  <div className="text-xs text-fog-500">
+                    {showDetails ? "Belongs to (soft membership)" : "Closest buyer groups"}
+                  </div>
                   <div className="mt-2 space-y-2.5">
                     {inspected.soft_memberships.slice(0, 3).map((m) => (
                       <div key={m.cluster_id}>
@@ -425,6 +436,7 @@ export default function PersonaExplorer({ data, importedCatalog = null }: Props)
             )}
           </div>
 
+          {showDetails && (
           <div className="panel p-5">
             <div className="flex items-baseline justify-between">
               <h3 className="font-display text-sm font-semibold text-fog-50">Why K = {data.best_k}?</h3>
@@ -453,6 +465,7 @@ export default function PersonaExplorer({ data, importedCatalog = null }: Props)
               })}
             </div>
           </div>
+          )}
         </div>
       </div>
 
@@ -462,10 +475,10 @@ export default function PersonaExplorer({ data, importedCatalog = null }: Props)
         <div className="relative">
           <div className="flex items-center gap-2">
             <Crosshair className="h-4 w-4 text-pulse-400" />
-            <span className="eyebrow">Live visitor classifier</span>
+            <span className="eyebrow">Try a shopper</span>
           </div>
           <h3 className="mt-1.5 font-display text-xl font-semibold text-fog-50">
-            Drop a real shopper query onto the map
+            Which group does this shopper belong to?
           </h3>
           <form onSubmit={handleClassify} className="mt-4 flex flex-col gap-2 sm:flex-row">
             <input
@@ -491,7 +504,7 @@ export default function PersonaExplorer({ data, importedCatalog = null }: Props)
               </div>
               <button type="submit" disabled={classifying} className="btn-primary shrink-0">
                 <Sparkles className={`h-4 w-4 ${classifying ? "animate-spin" : ""}`} />
-                {classifying ? "Reading…" : "Classify"}
+                {classifying ? "Reading…" : "Check"}
               </button>
             </div>
           </form>
@@ -500,7 +513,7 @@ export default function PersonaExplorer({ data, importedCatalog = null }: Props)
           {visitorResult && (
             <div className="mt-5 grid grid-cols-1 gap-4 animate-fade-up md:grid-cols-2">
               <div className="rounded-xl border border-white/[0.06] bg-ink-950/50 p-4">
-                <div className="text-xs text-fog-500">This visitor is</div>
+                <div className="text-xs text-fog-500">This shopper is</div>
                 <div className="mt-1 font-display text-lg font-semibold text-fog-50">
                   {visitorResult.membership_summary}
                 </div>
@@ -522,7 +535,7 @@ export default function PersonaExplorer({ data, importedCatalog = null }: Props)
                   ))}
                 </div>
                 <p className="mt-4 border-t border-white/[0.05] pt-3 text-xs leading-relaxed text-fog-400">
-                  <span className="text-fog-200">Ad angle → </span>
+                  <span className="text-fog-200">What to tell them → </span>
                   {visitorResult.recommended_ad_angle}
                 </p>
               </div>
