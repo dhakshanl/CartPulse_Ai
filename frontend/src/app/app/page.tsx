@@ -1,18 +1,7 @@
 "use client";
 
-import React, { useEffect, useMemo, useRef, useState } from "react";
-import {
-  ArrowRight,
-  Command as CommandIcon,
-  Compass,
-  MapPin,
-  Play,
-  Megaphone,
-  Radar,
-  RefreshCw,
-  ShieldCheck,
-  ShoppingBag,
-} from "lucide-react";
+import React, { useEffect, useMemo, useState } from "react";
+import { ArrowRight, FlaskConical, Play, ShieldCheck, ShoppingBag } from "lucide-react";
 import {
   api,
   PersonaCluster,
@@ -34,13 +23,12 @@ import PersonaExplorer from "@/components/PersonaExplorer";
 import MarketingHub from "@/components/MarketingHub";
 import StorefrontCopilot, { AdLanding } from "@/components/StorefrontCopilot";
 import SalesAreasPanel from "@/components/SalesAreasPanel";
-import CommandPalette, { Command } from "@/components/CommandPalette";
 import PipelineLoader from "@/components/PipelineLoader";
 import ResearchBar from "@/components/ResearchBar";
 import ShopifyConnect from "@/components/ShopifyConnect";
 import DataUsePanel from "@/components/DataUsePanel";
 import DemoTour, { TourStep } from "@/components/DemoTour";
-import { Logo, LiveDot, PulseLine } from "@/components/ui";
+import { Logo, LiveDot } from "@/components/ui";
 import Link from "next/link";
 
 type Tab = "explorer" | "areas" | "marketing" | "storefront";
@@ -49,12 +37,11 @@ const STAGES: {
   num: string;
   label: string;
   verb: string;
-  icon: React.ComponentType<{ className?: string }>;
 }[] = [
-  { id: "explorer", num: "01", label: "Personas", verb: "Discover who buys", icon: Compass },
-  { id: "areas", num: "02", label: "Places", verb: "Find where they are", icon: MapPin },
-  { id: "marketing", num: "03", label: "Pitch", verb: "Say the right thing", icon: Megaphone },
-  { id: "storefront", num: "04", label: "Purchase", verb: "Turn clicks to carts", icon: ShoppingBag },
+  { id: "explorer", num: "01", label: "Personas", verb: "Discover who buys" },
+  { id: "areas", num: "02", label: "Places", verb: "Find where they are" },
+  { id: "marketing", num: "03", label: "Pitch", verb: "Say the right thing" },
+  { id: "storefront", num: "04", label: "Purchase", verb: "Turn clicks to carts" },
 ];
 
 export default function HomePage() {
@@ -71,13 +58,13 @@ export default function HomePage() {
   const [sourceStatus, setSourceStatus] = useState<ResearchSourceStatus[] | null>(null);
   const [sourceSettings, setSourceSettings] = useState<ResearchSourceSettings>(EMPTY_SOURCE_SETTINGS);
   const [error, setError] = useState<string | null>(null);
-  const [paletteOpen, setPaletteOpen] = useState(false);
+  // ML numbers (K, silhouette, embeddings…) stay hidden unless the seller asks for them.
+  const [showDetails, setShowDetails] = useState(false);
   const [dataUseOpen, setDataUseOpen] = useState(false);
   const [tourStep, setTourStep] = useState<number | null>(null);
   const [landing, setLanding] = useState<AdLanding | null>(null);
   const [shopify, setShopify] = useState<ShopifyImport | null>(null);
   const [shopifyOpen, setShopifyOpen] = useState(false);
-  const researchInputRef = useRef<HTMLInputElement>(null);
 
   // A connected Shopify catalog lives in this browser only.
   useEffect(() => {
@@ -100,6 +87,16 @@ export default function HomePage() {
     }
   }
 
+  function toggleDetails() {
+    const next = !showDetails;
+    setShowDetails(next);
+    try {
+      localStorage.setItem("cartpulse-details", next ? "1" : "0");
+    } catch {
+      // storage disabled: keep it for this visit only
+    }
+  }
+
   function changeSourceSettings(next: ResearchSourceSettings) {
     setSourceSettings(next);
     saveSourceSettings(next);
@@ -111,16 +108,6 @@ export default function HomePage() {
   );
   const researchLive = sourceStatus === null ? null : researchSources.length > 0;
 
-  useEffect(() => {
-    function onKey(e: KeyboardEvent) {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
-        e.preventDefault();
-        setPaletteOpen((o) => !o);
-      }
-    }
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, []);
 
   const researchSnapshot = useMemo(() => toResearchSnapshot(data), [data]);
 
@@ -149,6 +136,7 @@ export default function HomePage() {
       })
       .catch(() => setSourceStatus([]));
     setSourceSettings(loadSourceSettings());
+    setShowDetails(localStorage.getItem("cartpulse-details") === "1");
 
     // Opened from an ad link (e.g. "Shop" in the Telegram message): go straight to the store.
     const params = new URLSearchParams(window.location.search);
@@ -199,66 +187,16 @@ export default function HomePage() {
     setTab("storefront");
   }
 
-  const commands: Command[] = useMemo(() => {
-    const list: Command[] = STAGES.map((s) => ({
-      id: `stage-${s.id}`,
-      group: "Journey",
-      label: `${s.num} · ${s.label}`,
-      hint: s.verb,
-      icon: s.icon,
-      run: () => setTab(s.id),
-    }));
-    list.push(
-      {
-        id: "research",
-        group: "Actions",
-        label: "Research a product from real shopper posts…",
-        icon: Radar,
-        run: () => setTimeout(() => researchInputRef.current?.focus(), 20),
-      },
-      {
-        id: "shopify",
-        group: "Actions",
-        label: "Connect Shopify store…",
-        icon: ShoppingBag,
-        run: () => setShopifyOpen(true),
-      },
-      {
-        id: "data-use",
-        group: "Actions",
-        label: "How we use data",
-        icon: ShieldCheck,
-        run: () => setDataUseOpen(true),
-      },
-      {
-        id: "demo",
-        group: "Actions",
-        label: "Start guided demo",
-        icon: Play,
-        run: () => setTourStep(0),
-      },
-      {
-        id: "guide",
-        group: "Actions",
-        label: "Open the beginner's guide",
-        icon: Compass,
-        run: () => {
-          window.location.href = "/";
-        },
-      },
-    );
-    return list;
-  }, []);
 
   if (!mounted) {
     return <div className="min-h-screen bg-ink-950" />;
   }
 
   const stageMeta: Record<Tab, string | null> = {
-    explorer: data ? `${data.personas.length} personas · K=${data.best_k}` : null,
+    explorer: data ? `${data.personas.length} buyer groups` : null,
     areas: data?.top_sales_areas[0]?.area_name ?? null,
-    marketing: data ? `${data.personas.length} ad kits` : null,
-    storefront: `${(shopify?.products ?? catalog).length} SKUs${shopify ? " · Shopify" : ""}`,
+    marketing: data ? `${data.personas.length} ready-made ads` : null,
+    storefront: `${(shopify?.products ?? catalog).length} products${shopify ? " · Shopify" : ""}`,
   };
 
   const activeIdx = STAGES.findIndex((s) => s.id === tab);
@@ -278,7 +216,7 @@ export default function HomePage() {
     },
     {
       title: "2 · Meet the buyer groups",
-      body: `Each dot is one post; colours are personas. K-Means tried K = 3…8 and kept K = ${data?.best_k ?? "…"} because it had the best silhouette score.`,
+      body: `Each dot is one post and each colour is a group of similar buyers. CartPulse found ${data?.personas.length ?? "…"} groups.`,
       action: "Next: where they are",
       run: () => setTab("areas"),
     },
@@ -290,7 +228,7 @@ export default function HomePage() {
     },
     {
       title: "4 · Say the right thing",
-      body: "Every persona gets its own ad kit: headlines, a reel script and a WhatsApp message written from its own posts.",
+      body: "Every buyer group gets its own ad, reel idea and WhatsApp message, written from what they said.",
       action: "Simulate an ad click",
       run: () => {
         if (!topPersona) return false;
@@ -299,16 +237,15 @@ export default function HomePage() {
     },
     {
       title: "5 · Turn the click into a cart",
-      body: `The shopper arrives from the “${topPersona?.persona_name ?? "persona"}” ad. The copilot reads their budget from the message and only suggests in-stock products that fit it.`,
+      body: `The shopper arrives from the “${topPersona?.persona_name ?? "buyer group"}” ad. The assistant reads their budget from the message and only suggests in-stock products that fit it.`,
       action: "Finish demo",
       run: () => undefined,
     },
   ];
-  const contextLabel = data?.research_meta ? `Research › ${data.research_meta.query}` : "Sample shoppers";
+  const contextLabel = data?.research_meta ? `Your research: ${data.research_meta.query}` : "Sample shoppers";
 
   return (
     <div className="flex min-h-screen">
-      <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} commands={commands} />
       <ShopifyConnect open={shopifyOpen} onClose={() => setShopifyOpen(false)} onImported={connectShopify} />
       {tourStep !== null && (
         <DemoTour steps={tourSteps} step={tourStep} onStep={setTourStep} onClose={() => setTourStep(null)} />
@@ -402,22 +339,9 @@ export default function HomePage() {
         )}
 
         <div className="mt-auto">
-          <div className="panel p-3.5">
-            <div className="flex items-center gap-2 text-[11px] font-semibold text-fog-200">
-              <LiveDot color={error ? "#f04545" : "#d0ff4f"} />
-              {error ? "Pipeline offline" : loading ? "Pipeline running" : "Pipeline healthy"}
-            </div>
-            <PulseLine width={220} height={28} beats={3} className="mt-2 h-7 w-full" animate={!error} />
-            {data && (
-              <div className="mt-2 space-y-0.5 font-mono text-[10px] leading-relaxed text-fog-600">
-                <div className="truncate">{data.embedding_backend}</div>
-                <div className="truncate">{data.naming_backend}</div>
-              </div>
-            )}
-          </div>
           <button
             onClick={() => setDataUseOpen(true)}
-            className="mt-2 inline-flex w-full items-center justify-center gap-1.5 text-[11px] text-fog-500 hover:text-fog-50"
+            className="inline-flex w-full items-center justify-center gap-1.5 text-[11px] text-fog-500 hover:text-fog-50"
           >
             <ShieldCheck className="h-3.5 w-3.5 text-good" />
             How we use data
@@ -433,13 +357,7 @@ export default function HomePage() {
               <Logo size={30} />
               <span className="font-display font-semibold text-fog-50">CartPulse</span>
             </Link>
-            <div className="hidden min-w-0 items-center gap-2 text-sm lg:flex">
-              <span className="text-fog-500">Market</span>
-              <span className="text-fog-600">/</span>
-              <span className="truncate font-medium text-fog-50">{contextLabel}</span>
-              <span className="text-fog-600">/</span>
-              <span className="text-fog-400">{STAGES[activeIdx].label}</span>
-            </div>
+            <div className="hidden min-w-0 truncate text-sm text-fog-400 lg:block">{contextLabel}</div>
             <div className="ml-auto flex items-center gap-2">
               <button
                 onClick={() => setTourStep(0)}
@@ -450,21 +368,14 @@ export default function HomePage() {
                 <span className="hidden sm:inline">Start demo</span>
               </button>
               <button
-                onClick={() => setPaletteOpen(true)}
-                className="btn-ghost hidden h-9 gap-3 pr-2 text-xs text-fog-400 sm:inline-flex"
+                onClick={toggleDetails}
+                role="switch"
+                aria-checked={showDetails}
+                title="Show the numbers behind the results"
+                className={`btn-ghost h-9 px-3 text-xs ${showDetails ? "!border-pulse-400/40 text-fog-50" : "text-fog-400"}`}
               >
-                <span>Search or jump…</span>
-                <kbd className="flex items-center gap-0.5 rounded-md border border-white/10 bg-white/[0.04] px-1.5 py-0.5 font-mono text-[10px] text-fog-400">
-                  <CommandIcon className="h-2.5 w-2.5" />K
-                </kbd>
-              </button>
-              <button
-                onClick={loadInitial}
-                disabled={loading}
-                aria-label="Refresh"
-                className="btn-ghost h-9 w-9 p-0"
-              >
-                <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
+                <FlaskConical className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">{showDetails ? "Hide technical details" : "Technical details"}</span>
               </button>
             </div>
           </div>
@@ -495,7 +406,6 @@ export default function HomePage() {
               onSettingsChange={changeSourceSettings}
               loading={loading}
               onResearch={runProductResearch}
-              inputRef={researchInputRef}
             />
           )}
 
@@ -512,24 +422,26 @@ export default function HomePage() {
                 <LiveDot color="#f04545" />
               </span>
               <div>
-                <div className="font-semibold text-fog-50">Couldn&apos;t reach the pipeline</div>
+                <div className="font-semibold text-fog-50">Something went wrong</div>
                 <div className="mt-0.5 text-fog-400">{error}</div>
+                {showDetails && (
                 <div className="mt-1 text-xs text-fog-500">
                   Locally, start FastAPI on{" "}
                   <code className="font-mono text-fog-200">127.0.0.1:8000</code> or set{" "}
                   <code className="font-mono text-fog-200">NEXT_PUBLIC_API_URL</code>. On Vercel the
                   built-in <code className="font-mono text-fog-200">/api</code> routes are used.
                 </div>
+                )}
               </div>
             </div>
           )}
 
           {loading ? (
-            <PipelineLoader key={loadingLabel ?? "init"} label={loadingLabel} variant={loadingVariant} sources={researchSources} />
+            <PipelineLoader key={loadingLabel ?? "init"} label={loadingLabel} variant={loadingVariant} sources={researchSources} showDetails={showDetails} />
           ) : data ? (
             <div key={`${tab}-${data.active_domain}-${data.active_sub_niche}`} className="animate-fade-up">
               {tab === "explorer" && (
-                <PersonaExplorer data={data} importedCatalog={shopify?.products ?? null} />
+                <PersonaExplorer data={data} importedCatalog={shopify?.products ?? null} showDetails={showDetails} />
               )}
               {tab === "areas" && <SalesAreasPanel data={data} />}
               {tab === "marketing" && (
