@@ -112,7 +112,7 @@ export default function MarketingHub({ data, onSimulateAdClick, storeName }: Pro
             One message <span className="text-gradient">per buyer</span>, ready to ship
           </>
         }
-        description="Gemini wrote each persona its own targeting, ad copy, reel hook and WhatsApp follow-up. Preview them as shoppers would see them."
+        description="Each buyer group gets its own ad, reel idea and WhatsApp message, written from what they said. See them as shoppers would."
       />
 
       {sampleOverStore && (
@@ -149,7 +149,7 @@ export default function MarketingHub({ data, onSimulateAdClick, storeName }: Pro
         {/* Strategy column */}
         <div className="panel relative overflow-hidden p-6">
           <div className="absolute inset-x-0 top-0 h-[3px]" style={{ backgroundColor: color }} />
-          <div className="eyebrow">Cluster #{persona.cluster_id} · {persona.signal_count} signals</div>
+          <div className="eyebrow">{persona.share_pct}% of shoppers · {persona.signal_count} posts</div>
           <h3 className="mt-1.5 font-display text-2xl font-semibold text-fog-50">{persona.persona_name}</h3>
           <p className="mt-1 text-sm text-fog-400">{persona.tagline}</p>
 
@@ -333,27 +333,20 @@ export default function MarketingHub({ data, onSimulateAdClick, storeName }: Pro
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <AlertTriangle className="h-4 w-4 text-warn" />
-            <h3 className="font-display text-base font-semibold text-fog-50">Demand gaps</h3>
-            <span className="rounded-full bg-warn/10 px-2 py-0.5 font-mono text-[10.5px] text-warn">
-              {data.demand_gaps.length} unmet
+            <h3 className="font-display text-base font-semibold text-fog-50">Asked for, but you don&apos;t sell it</h3>
+            <span className="rounded-full bg-warn/10 px-2 py-0.5 text-[10.5px] text-warn">
+              {data.demand_gaps.length}
             </span>
           </div>
-          <span className="text-xs text-fog-500">
-            People asked, your catalog can&apos;t answer. Stock it or pause ads on it.
-          </span>
+          <span className="text-xs text-fog-500">Think about stocking these, and don&apos;t advertise them yet.</span>
         </div>
         <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
           {data.demand_gaps.length === 0 ? (
-            <div className="text-sm text-fog-500">No unmet demand detected in current signals.</div>
+            <div className="text-sm text-fog-500">Nothing missing: your products cover what shoppers asked for.</div>
           ) : (
             data.demand_gaps.map((gap) => (
               <div key={gap.signal_id} className="rounded-xl border border-white/[0.06] bg-ink-950/50 p-4">
-                <div className="flex items-center justify-between text-xs">
-                  <span className="text-fog-400">{gap.category}</span>
-                  <span className="font-mono text-fog-500">
-                    match <span className="text-warn">{(gap.best_match_score * 100).toFixed(0)}%</span>
-                  </span>
-                </div>
+                <div className="text-xs text-fog-400">{gap.category}</div>
                 <p className="mt-2 text-sm font-medium leading-snug text-fog-50">&ldquo;{gap.query_text}&rdquo;</p>
                 <p className="mt-1.5 text-xs text-fog-500">{gap.reason}</p>
               </div>

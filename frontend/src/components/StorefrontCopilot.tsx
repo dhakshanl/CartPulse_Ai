@@ -282,7 +282,7 @@ export default function StorefrontCopilot({
             From ad click to <span className="text-gradient">full cart</span> in one ask
           </>
         }
-        description="A shopping copilot grounded only in in-stock SKUs. It recognizes which persona just landed and builds their bundle."
+        description="A shopping assistant that only suggests products you have in stock. It knows which ad the shopper came from and builds a cart for them."
       />
 
       {/* Landing context */}
@@ -290,18 +290,15 @@ export default function StorefrontCopilot({
         <div className="panel relative flex flex-wrap items-center gap-4 overflow-hidden p-4">
           <div className="absolute inset-y-0 left-0 w-[3px]" style={{ backgroundColor: seriesColor(activeAdPersona.cluster_id) }} />
           <div className="min-w-0 flex-1 pl-2">
-            <div className="eyebrow">Ad click landed · persona detected from UTM</div>
+            <div className="eyebrow">Shopper came from your ad</div>
             <div className="mt-1 truncate text-sm text-fog-50">
               <span className="font-semibold">{activeAdPersona.persona_name}</span>
               <span className="text-fog-500"> — “{activeAdPersona.ad_kit.ad_headlines[0]}”</span>
             </div>
-            <div className="mt-1 truncate font-mono text-[10.5px] text-fog-600">
-              ?utm_source=meta&utm_campaign=persona_{activeAdPersona.cluster_id}
-            </div>
           </div>
           <span className="chip border-pulse-400/30 text-pulse-300">
             <span className="h-1.5 w-1.5 rounded-full bg-pulse-400" />
-            Copilot primed
+            Assistant ready
           </span>
         </div>
       )}
@@ -309,18 +306,15 @@ export default function StorefrontCopilot({
         <div className="panel relative flex flex-wrap items-center gap-4 overflow-hidden p-4">
           <div className="absolute inset-y-0 left-0 w-[3px] bg-[#2aabee]" />
           <div className="min-w-0 flex-1 pl-2">
-            <div className="eyebrow">Ad click landed · from {landing.source}</div>
+            <div className="eyebrow">Shopper came from your {landing.source} ad</div>
             <div className="mt-1 truncate text-sm text-fog-50">
               <span className="font-semibold">{landing.personaName}</span>
               <span className="text-fog-500"> — “{landing.headline}”</span>
             </div>
-            <div className="mt-1 truncate font-mono text-[10.5px] text-fog-600">
-              ?utm_source={landing.source}&utm_campaign={landing.campaign}
-            </div>
           </div>
           <span className="chip border-pulse-400/30 text-pulse-300">
             <span className="h-1.5 w-1.5 rounded-full bg-pulse-400" />
-            Copilot primed
+            Assistant ready
           </span>
         </div>
       )}
@@ -334,14 +328,14 @@ export default function StorefrontCopilot({
                 <Sparkles className="h-3.5 w-3.5 text-pulse-400" />
               </div>
               <div className="leading-tight">
-                <div className="text-sm font-semibold text-fog-50">Shopping copilot</div>
+                <div className="text-sm font-semibold text-fog-50">Shopping assistant</div>
                 <div className="text-[11px] text-fog-500">
-                  Grounded in live stock ·{" "}
+                  Only in-stock products ·{" "}
                   {research
-                    ? "personas from your research"
+                    ? "buyer groups from your research"
                     : importedCatalog
-                      ? "run Research on your store's products to add personas"
-                      : "personas from sample data"}
+                      ? "research your products to add buyer groups"
+                      : "buyer groups from sample data"}
                 </div>
               </div>
             </div>
@@ -425,7 +419,7 @@ export default function StorefrontCopilot({
                     <details className="group rounded-xl border border-white/[0.05] px-3 py-2 text-xs">
                       <summary className="cursor-pointer list-none text-fog-500 hover:text-fog-200">
                         <span className="mr-1 inline-block transition group-open:rotate-90">›</span>
-                        Why this match · {copilotRes!.evidence.length} sources
+                        Why these products
                       </summary>
                       <div className="mt-2 space-y-1.5">
                         {copilotRes!.evidence.map((evi, idx) => (
@@ -434,7 +428,6 @@ export default function StorefrontCopilot({
                               {evi.source === "catalog" ? "CAT" : "REV"}
                             </span>
                             <span>
-                              {evi.sku && <code className="mr-1 font-mono text-fog-200">{evi.sku}</code>}
                               {evi.text}
                             </span>
                           </div>
@@ -570,11 +563,11 @@ export default function StorefrontCopilot({
                   <span>{money(receipt.totalInr)}</span>
                 </div>
                 <div className="mt-3 space-y-0.5 text-[10.5px] text-ink-900/70">
-                  <div>persona · {receipt.persona}</div>
-                  <div>source · {receipt.utmSource}</div>
+                  <div>buyer group · {receipt.persona}</div>
+                  <div>came from · {receipt.utmSource}</div>
                   <div>area · {receipt.targetArea}</div>
                 </div>
-                <div className="mt-3 text-[10px] text-ink-900/50">Simulated for attribution demo. No payment processed.</div>
+                <div className="mt-3 text-[10px] text-ink-900/50">Demo order. No payment was taken.</div>
               </div>
             )}
           </div>
@@ -586,7 +579,7 @@ export default function StorefrontCopilot({
             <h3 className="font-display text-base font-semibold text-fog-50">
               Storefront
               {storeName && <span className="ml-2 text-sm font-normal text-[#95bf47]">· {storeName}</span>}{" "}
-              <span className="font-mono text-xs font-normal text-fog-500">{visibleCatalog.length} SKUs</span>
+              <span className="text-xs font-normal text-fog-500">{visibleCatalog.length} products</span>
             </h3>
             <div className="flex flex-wrap gap-1">
               {categories.map((cat) => (
@@ -636,7 +629,7 @@ export default function StorefrontCopilot({
                     <div className="absolute left-3 top-3 flex gap-1.5">
                       <span className="rounded-md bg-black/40 px-2 py-0.5 text-[10.5px] text-fog-200 backdrop-blur">{product.category}</span>
                       {inBundle && (
-                        <span className="rounded-md bg-pulse-400 px-2 py-0.5 text-[10.5px] font-semibold text-ink-950">copilot pick</span>
+                        <span className="rounded-md bg-pulse-400 px-2 py-0.5 text-[10.5px] font-semibold text-ink-950">suggested</span>
                       )}
                     </div>
                     {product.rating > 0 && (

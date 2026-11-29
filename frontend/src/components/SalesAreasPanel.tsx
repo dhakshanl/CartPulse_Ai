@@ -171,11 +171,10 @@ export default function SalesAreasPanel({ data }: Props) {
                   <p className="mt-1.5 text-sm leading-relaxed text-fog-400">{area.why_this_area}</p>
                   <div className="mt-3 flex flex-wrap items-center gap-1.5">
                     <span className="chip">
-                      <span className="text-fog-500">persona</span> {area.dominant_persona}
+                      <span className="text-fog-500">mostly</span> {area.dominant_persona}
                     </span>
                     <span className="chip">
-                      <span className="text-fog-500">signals</span> {area.signal_count} ·{" "}
-                      {area.share_of_demand_pct}% of demand
+                      {area.signal_count} posts · {area.share_of_demand_pct}% of demand
                     </span>
                     <span className="inline-flex items-center gap-1 pl-1 text-[11px] text-fog-500">
                       <Radio className="h-3 w-3" />
