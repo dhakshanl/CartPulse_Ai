@@ -5,6 +5,8 @@
 // the nonce and the ad; the server reads the bot's update queue (getUpdates), finds that chat
 // and sends the ad once. Bots can only message people who pressed Start themselves.
 
+import { adShopUrl } from "./adLink";
+
 const API = "https://api.telegram.org";
 const NONCE_RE = /^[A-Za-z0-9_-]{16,64}$/;
 
@@ -88,16 +90,7 @@ export function sanitizeAd(raw: unknown): TelegramAd | null {
 
 /** Link that opens CartPulse on the judge's phone, straight into the copilot for this persona. */
 export function shopUrl(origin: string, ad: TelegramAd): string {
-  const params = new URLSearchParams({
-    tab: "storefront",
-    ad_persona: ad.personaName,
-    ad_headline: ad.headline,
-    ad_query: ad.query,
-    utm_source: "telegram",
-    utm_medium: "message",
-    utm_campaign: `persona_${ad.personaId}`,
-  });
-  return `${origin}/?${params.toString()}`;
+  return adShopUrl(origin, ad, "telegram");
 }
 
 export function adText(ad: TelegramAd): string {
