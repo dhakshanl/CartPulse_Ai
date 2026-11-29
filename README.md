@@ -189,6 +189,17 @@ YouTube alone is enough for live mode. Reddit is **off by default** because its 
 
 ---
 
+## Send an Ad to Your Phone (Telegram)
+On the **Pitch** page, **Send to my phone** shows a QR code. Scan it, tap **Start** in Telegram, and the CartPulse bot sends that persona's ad (headline, copy, product photo and price) within seconds. Its **Shop with the AI copilot** button opens the store on the phone with that persona's ad-click context, so the copilot is already answering.
+
+**Setup:** in Telegram, message **@BotFather** → `/newbot` → copy the token → add `TELEGRAM_BOT_TOKEN` in Vercel → redeploy. The button stays hidden until the token is set.
+
+**How it works without a database:** the QR opens `t.me/<bot>?start=<random code>`. While the dialog is open, the page polls `POST /api/telegram/deliver`; the server reads the bot's recent updates (`getUpdates`), finds the chat that sent `/start <code>`, and sends the ad once. Code: [frontend/src/lib/telegram.ts](frontend/src/lib/telegram.ts).
+
+**Privacy:** bots can only message people who tapped Start themselves; chats and numbers are not stored. Don't set a webhook on this bot, since `getUpdates` only works without one.
+
+---
+
 ## Connect a Shopify Store
 **Your store → Connect Shopify** in the sidebar imports a seller's published products (name, price, stock, tags, photo, product link). The imported catalog replaces the sample products in the storefront, copilot bundles, visitor matching, research persona picks and demand gaps. Nothing is written to the store.
 
