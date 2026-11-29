@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
-import { ArrowRight, FlaskConical, Play, ShieldCheck, ShoppingBag } from "lucide-react";
+import { ArrowRight, FlaskConical, Moon, Play, ShieldCheck, ShoppingBag, Sun } from "lucide-react";
 import {
   api,
   PersonaCluster,
@@ -60,6 +60,8 @@ export default function HomePage() {
   const [error, setError] = useState<string | null>(null);
   // ML numbers (K, silhouette, embeddings…) stay hidden unless the seller asks for them.
   const [showDetails, setShowDetails] = useState(false);
+  // Light or dark, remembered in this browser; first visit follows the device setting.
+  const [theme, setTheme] = useState<"dark" | "light">("dark");
   const [dataUseOpen, setDataUseOpen] = useState(false);
   const [tourStep, setTourStep] = useState<number | null>(null);
   const [landing, setLanding] = useState<AdLanding | null>(null);
@@ -86,6 +88,26 @@ export default function HomePage() {
       // storage full or disabled: keep it in memory only
     }
   }
+
+  function toggleTheme() {
+    const next = theme === "dark" ? "light" : "dark";
+    setTheme(next);
+    try {
+      localStorage.setItem("cartpulse-theme", next);
+    } catch {
+      // storage disabled: keep it for this visit only
+    }
+  }
+
+  // The theme lives on <html> so overlays portalled to <body> follow it. Removed on leaving /app,
+  // so the intro always stays dark.
+  useEffect(() => {
+    const root = document.documentElement;
+    root.dataset.theme = theme;
+    return () => {
+      delete root.dataset.theme;
+    };
+  }, [theme]);
 
   function toggleDetails() {
     const next = !showDetails;
@@ -137,6 +159,14 @@ export default function HomePage() {
       .catch(() => setSourceStatus([]));
     setSourceSettings(loadSourceSettings());
     setShowDetails(localStorage.getItem("cartpulse-details") === "1");
+    const savedTheme = localStorage.getItem("cartpulse-theme");
+    setTheme(
+      savedTheme === "light" || savedTheme === "dark"
+        ? savedTheme
+        : window.matchMedia("(prefers-color-scheme: light)").matches
+          ? "light"
+          : "dark"
+    );
 
     // Opened from an ad link (e.g. "Shop" in the Telegram message): go straight to the store.
     const params = new URLSearchParams(window.location.search);
@@ -252,7 +282,7 @@ export default function HomePage() {
       )}
       <DataUsePanel open={dataUseOpen} onClose={() => setDataUseOpen(false)} sources={researchSources} />
       {/* ───────────── Journey rail (desktop) ───────────── */}
-      <aside className="sticky top-0 hidden h-screen w-[272px] shrink-0 flex-col border-r border-white/[0.05] bg-ink-900/60 px-5 py-6 backdrop-blur-md lg:flex">
+      <aside className="sticky top-0 hidden h-screen w-[272px] shrink-0 flex-col border-r border-edge/[0.05] bg-ink-900/60 px-5 py-6 backdrop-blur-md lg:flex">
         <Link href="/" title="Back to the guide" className="flex items-center gap-3">
           <Logo />
           <div>
@@ -266,7 +296,7 @@ export default function HomePage() {
         <div className="mt-9 eyebrow">Seller journey</div>
         <nav className="relative mt-4">
           {/* rail: node centers sit at 28px + i * 62px */}
-          <div className="absolute left-[15px] top-[28px] w-px bg-white/[0.07]" style={{ height: (STAGES.length - 1) * 62 }} />
+          <div className="absolute left-[15px] top-[28px] w-px bg-edge/[0.07]" style={{ height: (STAGES.length - 1) * 62 }} />
           <div
             className="absolute left-[15px] top-[28px] w-px bg-gradient-to-b from-pulse-400/40 to-pulse-400 transition-all duration-500"
             style={{ height: activeIdx * 62 }}
@@ -287,7 +317,7 @@ export default function HomePage() {
                           ? "border-pulse-400 bg-pulse-400 text-ink-950 shadow-[0_0_24px_-2px_rgba(208,255,79,0.6)]"
                           : passed
                             ? "border-pulse-400/50 bg-ink-900 text-pulse-400"
-                            : "border-white/10 bg-ink-900 text-fog-500 group-hover:border-white/25 group-hover:text-fog-200"
+                            : "border-edge/10 bg-ink-900 text-fog-500 group-hover:border-white/25 group-hover:text-fog-200"
                       }`}
                     >
                       {s.num}
@@ -351,7 +381,7 @@ export default function HomePage() {
 
       {/* ───────────── Main column ───────────── */}
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 border-b border-white/[0.05] bg-ink-950/75 backdrop-blur-xl">
+        <header className="sticky top-0 z-30 border-b border-edge/[0.05] bg-ink-950/75 backdrop-blur-xl">
           <div className="flex items-center gap-3 px-4 py-3 sm:px-8">
             <Link href="/" title="Back to the guide" className="flex items-center gap-2.5 lg:hidden">
               <Logo size={30} />
@@ -377,6 +407,14 @@ export default function HomePage() {
                 <FlaskConical className="h-3.5 w-3.5" />
                 <span className="hidden sm:inline">{showDetails ? "Hide technical details" : "Technical details"}</span>
               </button>
+              <button
+                onClick={toggleTheme}
+                aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+                title={theme === "dark" ? "Light mode" : "Dark mode"}
+                className="btn-ghost h-9 w-9 p-0"
+              >
+                {theme === "dark" ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
+              </button>
             </div>
           </div>
 
@@ -387,7 +425,7 @@ export default function HomePage() {
                 key={s.id}
                 onClick={() => setTab(s.id)}
                 className={`flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold ${
-                  s.id === tab ? "bg-pulse-400 text-ink-950" : "bg-white/[0.04] text-fog-400"
+                  s.id === tab ? "bg-pulse-400 text-ink-950" : "bg-edge/[0.04] text-fog-400"
                 }`}
               >
                 <span className="font-mono text-[10px] opacity-70">{s.num}</span>
@@ -411,7 +449,7 @@ export default function HomePage() {
 
           {data && !data.research_meta && !loading && !shopperView && (
             <p className="flex items-center gap-2 px-1 text-xs text-fog-500">
-              <LiveDot color="#f5b301" />
+              <LiveDot color="var(--color-warn)" />
               Showing sample shoppers. Type your product above to find your own buyers.
             </p>
           )}
@@ -419,7 +457,7 @@ export default function HomePage() {
           {error && (
             <div className="flex items-start gap-3 rounded-2xl border border-bad/30 bg-bad/[0.07] p-4 text-sm">
               <span className="mt-1">
-                <LiveDot color="#f04545" />
+                <LiveDot color="var(--color-bad)" />
               </span>
               <div>
                 <div className="font-semibold text-fog-50">Something went wrong</div>
@@ -477,7 +515,7 @@ export default function HomePage() {
                       {STAGES[activeIdx + 1].verb}
                     </div>
                   </div>
-                  <span className="flex h-10 w-10 items-center justify-center rounded-full border border-white/10 text-fog-400 transition group-hover:border-pulse-400 group-hover:bg-pulse-400 group-hover:text-ink-950">
+                  <span className="flex h-10 w-10 items-center justify-center rounded-full border border-edge/10 text-fog-400 transition group-hover:border-pulse-400 group-hover:bg-pulse-400 group-hover:text-ink-950">
                     <ArrowRight className="h-4 w-4" />
                   </span>
                 </button>
@@ -486,7 +524,7 @@ export default function HomePage() {
           ) : null}
         </main>
 
-        <footer className="border-t border-white/[0.05] px-4 py-5 text-[11px] text-fog-600 sm:px-8">
+        <footer className="border-t border-edge/[0.05] px-4 py-5 text-[11px] text-fog-600 sm:px-8">
           Sample shoppers, ad clicks and checkouts are simulated for the Code to Cart hackathon. Research
           results come from public posts when live keys are set.
         </footer>
