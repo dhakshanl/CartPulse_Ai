@@ -189,10 +189,12 @@ YouTube alone is enough for live mode. Reddit is **off by default** because its 
 
 ---
 
-## Send an Ad to Your Phone (Telegram)
-On the **Pitch** page, **Send to my phone** shows a QR code. Scan it, tap **Start** in Telegram, and the CartPulse bot sends that persona's ad (headline, copy, product photo and price) within seconds. Its **Shop with the AI copilot** button opens the store on the phone with that persona's ad-click context, so the copilot is already answering.
+## Send an Ad to Your Phone (Telegram or WhatsApp)
+**WhatsApp (no setup):** the **WhatsApp** tab shows a QR for a `wa.me` link with the ad and shop link already typed. Scanning it opens WhatsApp; pick *Message yourself* (or any chat) and press send. Nothing is sent automatically and no WhatsApp Business account is needed. Code: [frontend/src/lib/adLink.ts](frontend/src/lib/adLink.ts).
 
-**Setup:** in Telegram, message **@BotFather** → `/newbot` → copy the token → add `TELEGRAM_BOT_TOKEN` in Vercel → redeploy. The button stays hidden until the token is set.
+**Telegram (real delivery):** on the **Pitch** page, **Send to my phone** shows a QR code. Scan it, tap **Start** in Telegram, and the CartPulse bot sends that persona's ad (headline, copy, product photo and price) within seconds. Its **Shop with the AI copilot** button opens the store on the phone with that persona's ad-click context, so the copilot is already answering.
+
+**Setup:** in Telegram, message **@BotFather** → `/newbot` → copy the token → add `TELEGRAM_BOT_TOKEN` in Vercel → redeploy. Without the token, only the WhatsApp tab is shown.
 
 **How it works without a database:** the QR opens `t.me/<bot>?start=<random code>`. While the dialog is open, the page polls `POST /api/telegram/deliver`; the server reads the bot's recent updates (`getUpdates`), finds the chat that sent `/start <code>`, and sends the ad once. Code: [frontend/src/lib/telegram.ts](frontend/src/lib/telegram.ts).
 
