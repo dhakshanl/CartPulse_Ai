@@ -169,7 +169,7 @@ Type a product in **Research real shoppers** and CartPulse builds personas from 
 ```text
 Product name
    ├──► YouTube Data API v3: comments on top review videos (regionCode=IN)   [default]
-   ├──► Reddit Data API (app-only OAuth): Indian shopping subreddits         [opt-in, REDDIT_ENABLED=true]
+   ├──► Reddit Data API (app-only OAuth): Indian shopping subreddits         [opt-in: switch in UI, or REDDIT_ENABLED=true]
    ▼
 Privacy scrub: usernames, @handles, links, emails, phone numbers removed; spam/short/non-Latin posts dropped
    ▼
@@ -189,7 +189,9 @@ Code: [frontend/src/lib/research/](frontend/src/lib/research/) · endpoint `POST
 | `REDDIT_ENABLED=true` + `REDDIT_CLIENT_ID`, `REDDIT_CLIENT_SECRET` (optional) | https://www.reddit.com/prefs/apps → create app (type *script*) |
 | `GEMINI_API_KEY` (recommended) | Google AI Studio: better embeddings and persona names |
 
-YouTube alone is enough for live mode. Reddit is **off by default** because its free Data API tier is for non-commercial use and app approval can be slow; turn it on with `REDDIT_ENABLED=true` only if your use is allowed under Reddit's terms. Without any of them the feature runs in **demo mode** on the bundled simulated signals and says so in the UI.
+YouTube alone is enough for live mode. Reddit is **off by default** because its free Data API tier is for non-commercial use and app approval can be slow; `REDDIT_ENABLED=true` turns it on by default, only if your use is allowed under Reddit's terms. Without any of them the feature runs in **demo mode** on the bundled simulated signals and says so in the UI.
+
+**Switching sources at runtime:** the research bar has a switch per source (YouTube, Reddit), so a run can use either, both or neither without redeploying. A source runs when it is switched on and has keys: the server's env vars, or keys the seller pastes under **Keys**. Seller keys stay in that browser's `localStorage`, are sent only with `POST /api/research` (`sources`, `keys` fields), and are never stored on the server. `GET /api/research/status` lists each source with `serverKey` and `defaultOn`.
 
 **Limits and data use**
 - YouTube quota: a search costs 100 units and each comment page 1 unit; the default 10,000 units/day allows ~90 research runs per day.
