@@ -34,6 +34,9 @@
   --color-warn: #f5b301;
   --color-bad: #f04545;
 
+  /* Hairlines and faint fills: white on dark, near-black on light (used with an alpha, e.g. edge/[0.06]) */
+  --color-edge: #ffffff;
+
   --animate-fade-up: fade-up 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
   --animate-pulse-ring: pulse-ring 2.2s cubic-bezier(0.2, 0.7, 0.2, 1) infinite;
   --animate-ecg: ecg 2.4s linear infinite;
@@ -79,6 +82,49 @@
 
 :root {
   color-scheme: dark;
+  --panel-shadow:
+    0 1px 0 0 rgba(255, 255, 255, 0.03) inset,
+    0 20px 40px -24px rgba(0, 0, 0, 0.6);
+  --grad-end: #8fd3ff;
+  --selection-text: #fff;
+}
+
+/* Light theme for the app (/app sets data-theme on <html>; the intro stays dark).
+   Same token names, so every utility (bg-ink-850, text-fog-400, border-edge/[0.06]…) follows. */
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  --color-ink-950: #f3f5f8;
+  --color-ink-900: #f9fafb;
+  --color-ink-850: #ffffff;
+  --color-ink-800: #f1f3f6;
+  --color-ink-700: #e3e7ed;
+  --color-ink-600: #c9cfd9;
+  --color-ink-500: #aab2c0;
+
+  --color-fog-50: #0f131a;
+  --color-fog-200: #283040;
+  --color-fog-400: #4a5366;
+  --color-fog-500: #5f687b;
+  --color-fog-600: #848c9d;
+
+  /* Lime is unreadable on white: use deep greens, still the brand hue. */
+  --color-pulse-300: #5d8f0c;
+  --color-pulse-400: #4a7a06;
+  --color-pulse-500: #3c6405;
+  --color-pulse-900: #eef8d6;
+
+  --color-good: #15803d;
+  --color-warn: #b45309;
+  --color-bad: #dc2626;
+
+  --color-edge: #0f172a;
+
+  --panel-shadow:
+    0 1px 2px rgba(15, 23, 42, 0.05),
+    0 14px 32px -22px rgba(15, 23, 42, 0.22);
+  --grad-end: #0369a1;
+  --selection-text: #0f131a;
 }
 
 html,
@@ -96,8 +142,8 @@ body {
 }
 
 ::selection {
-  background: rgba(208, 255, 79, 0.28);
-  color: #fff;
+  background: color-mix(in srgb, var(--color-pulse-400) 28%, transparent);
+  color: var(--selection-text);
 }
 
 /* Scrollbars */
@@ -127,45 +173,50 @@ body {
 }
 
 @utility panel {
-  @apply rounded-2xl border border-white/[0.06] bg-ink-850/80 backdrop-blur-sm;
-  box-shadow:
-    0 1px 0 0 rgba(255, 255, 255, 0.03) inset,
-    0 20px 40px -24px rgba(0, 0, 0, 0.6);
+  @apply rounded-2xl border border-edge/[0.06] bg-ink-850/80 backdrop-blur-sm;
+  box-shadow: var(--panel-shadow);
 }
 @utility panel-hover {
-  @apply transition duration-200 hover:border-white/[0.12] hover:bg-ink-800/80;
+  @apply transition duration-200 hover:border-edge/[0.12] hover:bg-ink-800/80;
 }
 @utility eyebrow {
   @apply font-mono text-[10.5px] font-medium tracking-[0.14em] text-fog-500 uppercase;
 }
 @utility chip {
-  @apply inline-flex items-center gap-1.5 rounded-full border border-white/[0.07] bg-white/[0.03] px-2.5 py-1 text-[11.5px] font-medium text-fog-200;
+  @apply inline-flex items-center gap-1.5 rounded-full border border-edge/[0.07] bg-edge/[0.03] px-2.5 py-1 text-[11.5px] font-medium text-fog-200;
 }
 @utility btn {
   @apply inline-flex items-center justify-center gap-2 rounded-xl px-3.5 py-2 text-[13px] font-semibold transition duration-150 disabled:cursor-not-allowed disabled:opacity-40;
 }
 @utility btn-primary {
   @apply btn bg-pulse-400 text-ink-950 hover:bg-pulse-300 active:scale-[0.98];
-  box-shadow: 0 0 0 1px rgba(208, 255, 79, 0.4), 0 8px 24px -10px rgba(208, 255, 79, 0.55);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--color-pulse-400) 40%, transparent),
+    0 8px 24px -10px color-mix(in srgb, var(--color-pulse-400) 55%, transparent);
 }
 @utility btn-ghost {
-  @apply btn border border-white/[0.08] bg-white/[0.03] text-fog-200 hover:border-white/[0.16] hover:bg-white/[0.06];
+  @apply btn border border-edge/[0.08] bg-edge/[0.03] text-fog-200 hover:border-edge/[0.16] hover:bg-edge/[0.06];
 }
 @utility field {
-  @apply w-full rounded-xl border border-white/[0.08] bg-ink-900/80 px-3.5 py-2.5 text-sm text-fog-50 placeholder:text-fog-600 transition outline-none focus:border-pulse-400/60 focus:ring-4 focus:ring-pulse-400/10;
+  @apply w-full rounded-xl border border-edge/[0.08] bg-ink-900/80 px-3.5 py-2.5 text-sm text-fog-50 placeholder:text-fog-600 transition outline-none focus:border-pulse-400/60 focus:ring-4 focus:ring-pulse-400/10;
 }
 @utility dot-grid {
-  background-image: radial-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px);
+  background-image: radial-gradient(color-mix(in srgb, var(--color-edge) 7%, transparent) 1px, transparent 1px);
   background-size: 18px 18px;
 }
 @utility text-gradient {
-  background: linear-gradient(100deg, #f3f4f8 10%, #d0ff4f 55%, #8fd3ff 95%);
+  background: linear-gradient(100deg, var(--color-fog-50) 10%, var(--color-pulse-400) 55%, var(--grad-end) 95%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 @utility skeleton {
-  background: linear-gradient(90deg, rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.03));
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--color-edge) 3%, transparent),
+    color-mix(in srgb, var(--color-edge) 8%, transparent),
+    color-mix(in srgb, var(--color-edge) 3%, transparent)
+  );
   background-size: 200% 100%;
   @apply animate-shimmer rounded-lg;
 }
