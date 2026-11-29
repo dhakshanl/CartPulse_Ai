@@ -13,9 +13,10 @@ import { inferPriceBucket, inferRegion, intentScore } from "./clean";
 import { clusterSignals } from "./cluster";
 import { embedTexts, tokenize } from "./embed";
 import { namePersonas, ClusterBrief } from "./name";
-import { fetchReddit, redditConfigured } from "./reddit";
+import { fetchReddit } from "./reddit";
+import { LiveSourceId, SellerSourceKeys, defaultSources, resolveSources } from "./sources";
 import { FetchedSignal, SourceLink } from "./types";
-import { fetchYouTube, youtubeConfigured } from "./youtube";
+import { fetchYouTube } from "./youtube";
 
 export class ResearchError extends Error {
   constructor(message: string, public status = 422) {
@@ -26,13 +27,21 @@ export class ResearchError extends Error {
 const MIN_SIGNALS = 12;
 const MAX_SIGNALS = 160;
 
+/** True when a research run with no source choice would read live posts. */
 export function liveResearchAvailable(): boolean {
-  return redditConfigured() || youtubeConfigured();
+  return liveSources().length > 0;
 }
 
-/** Which live sources are switched on (for the UI). */
-export function liveSources(): ("youtube" | "reddit")[] {
-  return [...(youtubeConfigured() ? ["youtube" as const] : []), ...(redditConfigured() ? ["reddit" as const] : [])];
+/** Live sources that run by default (for the UI). */
+export function liveSources(): LiveSourceId[] {
+  return defaultSources();
+}
+
+export interface ResearchOptions {
+  /** Sources the seller switched on. Missing → the server defaults. */
+  sources?: LiveSourceId[] | null;
+  /** Seller's own API keys for this request only. */
+  keys?: SellerSourceKeys;
 }
 
 function demoSignals(query: string): { signals: FetchedSignal[]; links: SourceLink[] } {
@@ -87,7 +96,8 @@ function mode<T>(xs: T[], fallback: T): T {
 
 export async function runResearch(
   rawQuery: string,
-  catalogOverride?: Product[] | null
+  catalogOverride?: Product[] | null,
+  options: ResearchOptions = {}
 ): Promise<PersonaDiscoveryResponse> {
   const catalog = catalogOverride ?? D2C_CATALOG;
   const query = rawQuery.trim().slice(0, 80);
@@ -98,12 +108,28 @@ export async function runResearch(
   let links: SourceLink[];
   let mode_: ResearchMeta["mode"];
 
-  if (liveResearchAvailable()) {
-    const [reddit, youtube] = await Promise.all([fetchReddit(query), fetchYouTube(query)]);
-    for (const r of [reddit, youtube]) if (r.error) notes.push(r.error);
+  const chosen = resolveSources(options.sources, options.keys);
+  notes.push(...chosen.skipped);
+
+  if (chosen.youtubeKey || chosen.reddit) {
+    const [reddit, youtube] = await Promise.all([
+      fetchReddit(query, chosen.reddit),
+      fetchYouTube(query, chosen.youtubeKey),
+    ]);
+    const errors = [reddit, youtube].flatMap((r) => (r.error ? [r.error] : []));
+    notes.push(...errors);
     signals = [...reddit.signals, ...youtube.signals];
     links = [...reddit.links, ...youtube.links];
     mode_ = "live";
+    // Every source failed (bad key, quota, outage): say so instead of blaming the product name.
+    if (signals.length === 0 && errors.length > 0) {
+      const rejected = errors.some((e) => /\b(400|401|403)\b/.test(e));
+      throw new ResearchError(
+        `Could not read the live sources: ${errors.map((e) => e.split("{")[0].trim()).join("; ")}.` +
+          (rejected ? " Check the keys under Keys in the research bar." : " Try again in a minute."),
+        502
+      );
+    }
     if (signals.length < MIN_SIGNALS) {
       throw new ResearchError(
         `Only ${signals.length} usable public posts found for “${query}”. Try a broader product name ` +
@@ -114,7 +140,7 @@ export async function runResearch(
     ({ signals, links } = demoSignals(query));
     mode_ = "demo";
     notes.push(
-      "Demo mode: no live source is configured (YOUTUBE_API_KEY, or Reddit with REDDIT_ENABLED=true), so this ran on the bundled simulated sample signals."
+      "Demo mode: no live source is switched on with a key, so this ran on the bundled simulated sample signals. Turn on YouTube or Reddit in the research bar, or add a key there."
     );
   }
 

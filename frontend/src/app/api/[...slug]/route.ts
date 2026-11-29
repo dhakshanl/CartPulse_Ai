@@ -15,6 +15,7 @@ import {
 import { ShopifyImportError, importShopifyCatalog } from "@/lib/shopify";
 import { ResearchError, liveResearchAvailable, liveSources, runResearch } from "@/lib/research/pipeline";
 import { checkRateLimit, clientKey } from "@/lib/research/rateLimit";
+import { sanitizeSellerKeys, sanitizeSources, sourceStatuses } from "@/lib/research/sources";
 import {
   TelegramError,
   botUsername,
@@ -78,7 +79,11 @@ export async function GET(
   }
 
   if (path === "research/status") {
-    return NextResponse.json({ live: liveResearchAvailable(), sources: liveSources() });
+    return NextResponse.json({
+      live: liveResearchAvailable(),
+      sources: liveSources(),
+      available: sourceStatuses(),
+    });
   }
 
   if (path === "telegram/status") {
@@ -223,9 +228,19 @@ export async function POST(
         { status: 429, headers: { "Retry-After": String(limit.retryAfterSec) } }
       );
     }
-    const body = (await req.json().catch(() => ({}))) as { query?: string; catalog?: unknown };
+    const body = (await req.json().catch(() => ({}))) as {
+      query?: string;
+      catalog?: unknown;
+      sources?: unknown;
+      keys?: unknown;
+    };
     try {
-      return NextResponse.json(await runResearch(body.query ?? "", sanitizeCatalog(body.catalog)));
+      return NextResponse.json(
+        await runResearch(body.query ?? "", sanitizeCatalog(body.catalog), {
+          sources: sanitizeSources(body.sources),
+          keys: sanitizeSellerKeys(body.keys),
+        })
+      );
     } catch (err) {
       const status = err instanceof ResearchError ? err.status : 500;
       return NextResponse.json(
