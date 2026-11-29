@@ -1,5 +1,7 @@
 // Text → vectors. Gemini embeddings when GEMINI_API_KEY is set, otherwise TF-IDF.
 
+import { describeGeminiError, geminiFailure } from "./geminiError";
+
 const GEMINI_EMBED_MODEL = "gemini-embedding-001";
 const STOP = new Set(
   (
@@ -9,7 +11,14 @@ const STOP = new Set(
     "up down out off again more most some any all each only own same such both few other am im ive dont didnt doesnt " +
     "cant wont isnt arent really get got like one even much still use used using need needs needed looking " +
     "want wants wanted under year years old please help buy bought best good great thanks anyone someone know " +
-    "think make made going well way day days time times thing things lot new without within every since"
+    "think make made going well way day days time times thing things lot new without within every since " +
+    // Comment filler that says nothing about the buyer.
+    "makes gives give when where don type suggest suggestion suggestions reply sister sir mam maam bro bhai " +
+    "plz pls ur u video channel review product products amazing awesome nice love loved try tried version " +
+    // Common Hinglish / Hindi filler (YouTube India comments mix languages).
+    "hai hain ho hota hoti hote tha thi the bhi kar karo karna karne kiya kya koi ke ki ka ko se mein me main " +
+    "jab phir toh aur ye yeh wo woh nahi nhi na bahut bohot lene liya raha rahi rahe sab kuch apna apne pura " +
+    "acha accha achha mujhe mera meri hum tum aap"
   ).split(" ")
 );
 
@@ -80,7 +89,7 @@ async function geminiEmbeddings(texts: string[], apiKey: string): Promise<number
         signal: AbortSignal.timeout(12000),
       }
     );
-    if (!res.ok) throw new Error(`Gemini embeddings ${res.status}`);
+    if (!res.ok) throw await geminiFailure(res);
     const json = (await res.json()) as { embeddings?: { values: number[] }[] };
     if (!json.embeddings || json.embeddings.length !== batch.length) throw new Error("Gemini embeddings: bad response");
     out.push(...json.embeddings.map((e) => l2normalize(e.values)));
@@ -93,9 +102,10 @@ export async function embedTexts(texts: string[]): Promise<EmbeddingResult> {
   if (key) {
     try {
       return { vectors: await geminiEmbeddings(texts, key), backend: GEMINI_EMBED_MODEL };
-    } catch {
-      // fall through to TF-IDF
+    } catch (err) {
+      // Fall back to TF-IDF, but say why so a bad key or quota is easy to spot.
+      return { vectors: tfidfVectors(texts), backend: `tfidf (Gemini embeddings failed: ${describeGeminiError(err)})` };
     }
   }
-  return { vectors: tfidfVectors(texts), backend: key ? "tfidf (Gemini embeddings failed)" : "tfidf (no Gemini key)" };
+  return { vectors: tfidfVectors(texts), backend: "tfidf (no Gemini key)" };
 }

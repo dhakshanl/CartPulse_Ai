@@ -1,5 +1,6 @@
 // Persona names + ad kits for each cluster. Gemini when available, plain fallback otherwise.
 import type { AdKit } from "../api";
+import { describeGeminiError, geminiFailure } from "./geminiError";
 
 export interface ClusterBrief {
   keywords: string[];
@@ -93,7 +94,7 @@ export async function namePersonas(
         signal: AbortSignal.timeout(15000),
       }
     );
-    if (!res.ok) throw new Error(String(res.status));
+    if (!res.ok) throw await geminiFailure(res);
     const json = (await res.json()) as { candidates?: { content?: { parts?: { text?: string }[] } }[] };
     const text = json.candidates?.[0]?.content?.parts?.map((p) => p.text || "").join("") || "";
     const parsed = JSON.parse(text) as { personas?: Record<string, unknown>[] };
@@ -119,7 +120,7 @@ export async function namePersonas(
       };
     });
     return { copies, backend: model };
-  } catch {
-    return { copies: fallback, backend: "keyword-template (Gemini naming failed)" };
+  } catch (err) {
+    return { copies: fallback, backend: `keyword-template (Gemini naming failed: ${describeGeminiError(err)})` };
   }
 }
