@@ -175,7 +175,7 @@ Privacy scrub: usernames, @handles, links, emails, phone numbers removed; spam/s
    ▼
 Embeddings: gemini-embedding-001 (TF-IDF fallback without GEMINI_API_KEY)
    ▼
-PCA → 16D cluster space → K-Means (K=3..10, best silhouette, min group 5%) → spherical GMM (EM) soft membership
+PCA → 16D cluster space → K-Means (K=3..8, best silhouette, min group 5%) → spherical GMM (EM) soft membership
    ▼
 Gemini names each persona + ad kit from its own posts (template fallback)
 ```

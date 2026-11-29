@@ -8,7 +8,7 @@ import type {
   ResearchMeta,
   SignalPoint,
 } from "../api";
-import { D2C_CATALOG, D2C_SIGNALS, REGION_BASE, rankCatalog } from "../serverPipeline";
+import { D2C_CATALOG, D2C_SIGNALS, REGION_BASE, coherentPicks, rankCatalog } from "../serverPipeline";
 import { inferPriceBucket, inferRegion, intentScore } from "./clean";
 import { clusterSignals } from "./cluster";
 import { embedTexts, tokenize } from "./embed";
@@ -125,7 +125,7 @@ export async function runResearch(
 
   const texts = signals.map((s) => s.text);
   const { vectors, backend: embeddingBackend } = await embedTexts(texts);
-  const cl = clusterSignals(vectors, { kMin: 3, kMax: 10 });
+  const cl = clusterSignals(vectors, { kMin: 3, kMax: 8 });
 
   // Document frequency for keyword extraction.
   const allDf = new Map<string, number>();
@@ -151,9 +151,7 @@ export async function runResearch(
   const personas: PersonaCluster[] = members.map((idx, c) => {
     const cx = idx.reduce((s, i) => s + cl.coords2d[i][0], 0) / idx.length;
     const cy = idx.reduce((s, i) => s + cl.coords2d[i][1], 0) / idx.length;
-    const skus = rankCatalog(catalog, `${query} ${briefs[c].keywords.join(" ")}`, null, 3)
-      .filter((r) => r.score > 0.12)
-      .map((r) => r.product);
+    const skus = coherentPicks(rankCatalog(catalog, `${query} ${briefs[c].keywords.join(" ")}`, null, 6), 0.12);
     return {
       cluster_id: c,
       persona_name: copies[c].persona_name,

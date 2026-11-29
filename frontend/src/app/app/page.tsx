@@ -255,7 +255,7 @@ export default function HomePage() {
     },
     {
       title: "2 · Meet the buyer groups",
-      body: `Each dot is one post; colours are personas. K-Means tried K = 3…10 and kept K = ${data?.best_k ?? "…"} because it had the best silhouette score.`,
+      body: `Each dot is one post; colours are personas. K-Means tried K = 3…8 and kept K = ${data?.best_k ?? "…"} because it had the best silhouette score.`,
       action: "Next: where they are",
       run: () => setTab("areas"),
     },
