@@ -47,21 +47,46 @@ export default function SalesAreasPanel({ data }: Props) {
         }
         description={
           <>
-            Regions ranked by buyer-signal density, demographic fit and DM/cart urgency for{" "}
+            Regions ranked by how many shoppers there talk about{" "}
             <span className="text-fog-50">
-              {data.active_domain}
-              {data.active_sub_niche !== "All" ? ` › ${data.active_sub_niche}` : ""}
+              {data.research_meta
+                ? `“${data.research_meta.query}”`
+                : data.active_domain === "All"
+                  ? "your market"
+                  : `${data.active_domain}${data.active_sub_niche !== "All" ? ` › ${data.active_sub_niche}` : ""}`}
             </span>
-            .
+            , and how ready they are to buy.
           </>
         }
         action={
+          areas.length > 0 && (
           <button onClick={copyGeoTargeting} className="btn-primary">
             {copiedGeo ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
             {copiedGeo ? "Copied geo plan" : "Copy Meta / Google geo plan"}
           </button>
+          )
         }
       />
+
+      {/* Live research often has too few posts naming a city: say so instead of guessing. */}
+      {areas.length === 0 && (
+        <div className="panel flex items-start gap-4 p-6">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-warn/10">
+            <MapPin className="h-5 w-5 text-warn" />
+          </div>
+          <div>
+            <h3 className="font-display text-lg font-semibold text-fog-50">Not enough location clues yet</h3>
+            <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-fog-400">
+              Too few of these {data.total_signals} public comments mention a city, so CartPulse won&apos;t guess a
+              ranking. Regions appear when shoppers name places, for example “need this delivered in Pune”. Try a
+              broader product name to read more comments.
+            </p>
+            <p className="mt-3 text-sm text-fog-200">
+              Meanwhile, your personas and their ads in <span className="text-fog-50">Pitch</span> work for any region.
+            </p>
+          </div>
+        </div>
+      )}
 
       {/* Budget split */}
       {areas.length > 0 && (
