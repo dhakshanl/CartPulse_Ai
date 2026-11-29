@@ -11,15 +11,25 @@ interface CommentThreadsResponse {
   items: { id: string; snippet: { topLevelComment: { snippet: { textOriginal: string } } } }[];
 }
 
+/** The server's own key, if set. A seller can also pass their own key per request. */
+export function serverYouTubeKey(): string | null {
+  return process.env.YOUTUBE_API_KEY?.trim() || null;
+}
+
 export function youtubeConfigured(): boolean {
-  return Boolean(process.env.YOUTUBE_API_KEY?.trim());
+  return Boolean(serverYouTubeKey());
 }
 
 const API = "https://www.googleapis.com/youtube/v3";
 
-export async function fetchYouTube(query: string, maxSignals = 90): Promise<FetchResult> {
-  if (!youtubeConfigured()) return { signals: [], links: [], error: "YouTube key not configured" };
-  const headers = { "X-goog-api-key": process.env.YOUTUBE_API_KEY!.trim() };
+export async function fetchYouTube(
+  query: string,
+  apiKey: string | null = serverYouTubeKey(),
+  maxSignals = 90
+): Promise<FetchResult> {
+  // Switched off, or no key: the caller already says why.
+  if (!apiKey) return { signals: [], links: [] };
+  const headers = { "X-goog-api-key": apiKey };
   try {
     const qs = new URLSearchParams({
       part: "snippet",
