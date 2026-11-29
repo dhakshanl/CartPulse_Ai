@@ -29,6 +29,16 @@ interface Props {
   /** Seller's imported catalog (e.g. Shopify), sent with copilot calls. */
   importedCatalog?: Product[] | null;
   storeName?: string;
+  /** Shopper who arrived from an ad link sent outside the app (e.g. Telegram). */
+  landing?: AdLanding | null;
+}
+
+export interface AdLanding {
+  source: string;
+  personaName: string;
+  headline: string;
+  query: string;
+  campaign: string;
 }
 
 interface DemoReceipt {
@@ -61,6 +71,7 @@ export default function StorefrontCopilot({
   researchQuery,
   importedCatalog = null,
   storeName,
+  landing = null,
 }: Props) {
   const currency = catalog.find((p) => p.currency)?.currency;
   const money = (n: number) => formatPrice(n, currency);
@@ -154,6 +165,15 @@ export default function StorefrontCopilot({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeAdPersona, utmPersonaId]);
 
+  // Arrived from an ad link (e.g. tapped "Shop" in Telegram): ask what that shopper would ask.
+  useEffect(() => {
+    if (!landing || activeAdPersona) return;
+    setQuery(landing.query);
+    setBudget("");
+    runCopilot(landing.query);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [landing]);
+
   async function runCopilot(q: string, maxBudget?: number, personaId?: number) {
     setAskedQuery(q);
     setLoading(true);
@@ -227,8 +247,13 @@ export default function StorefrontCopilot({
       orderId: `CP-DEMO-${Math.floor(100000 + Math.random() * 900000)}`,
       items: [...cart],
       totalInr: cart.reduce((sum, item) => sum + item.price_inr, 0),
-      persona: activeAdPersona?.persona_name || copilotRes?.detected_persona || "Direct Storefront Shopper",
-      utmSource: activeAdPersona ? `meta_ig_ad / cluster_${activeAdPersona.cluster_id}` : "storefront_ai_copilot",
+      persona:
+        activeAdPersona?.persona_name || landing?.personaName || copilotRes?.detected_persona || "Direct Storefront Shopper",
+      utmSource: activeAdPersona
+        ? `meta_ig_ad / cluster_${activeAdPersona.cluster_id}`
+        : landing
+          ? `${landing.source} / ${landing.campaign}`
+          : "storefront_ai_copilot",
       targetArea: topAreaName,
     });
     setCart([]);
@@ -272,6 +297,25 @@ export default function StorefrontCopilot({
             </div>
             <div className="mt-1 truncate font-mono text-[10.5px] text-fog-600">
               ?utm_source=meta&utm_campaign=persona_{activeAdPersona.cluster_id}
+            </div>
+          </div>
+          <span className="chip border-pulse-400/30 text-pulse-300">
+            <span className="h-1.5 w-1.5 rounded-full bg-pulse-400" />
+            Copilot primed
+          </span>
+        </div>
+      )}
+      {!activeAdPersona && landing && (
+        <div className="panel relative flex flex-wrap items-center gap-4 overflow-hidden p-4">
+          <div className="absolute inset-y-0 left-0 w-[3px] bg-[#2aabee]" />
+          <div className="min-w-0 flex-1 pl-2">
+            <div className="eyebrow">Ad click landed · from {landing.source}</div>
+            <div className="mt-1 truncate text-sm text-fog-50">
+              <span className="font-semibold">{landing.personaName}</span>
+              <span className="text-fog-500"> — “{landing.headline}”</span>
+            </div>
+            <div className="mt-1 truncate font-mono text-[10.5px] text-fog-600">
+              ?utm_source={landing.source}&utm_campaign={landing.campaign}
             </div>
           </div>
           <span className="chip border-pulse-400/30 text-pulse-300">
