@@ -117,6 +117,16 @@ The following capabilities are **not yet implemented** in the hackathon MVP and 
 
 ---
 
+## Pages
+| Path | What it is |
+|---|---|
+| `/` | **Beginner's guide**: a scroll-driven tour for new sellers. A camera flies across a 2D map of scenes (zig-zag, zooming out between them), with glass cards and zooming snapshots of the real app. Respects "reduce motion" (shows a calm stacked version). Code: [frontend/src/components/intro/](frontend/src/components/intro/) |
+| `/app` | The 4-stage app: Personas → Places → Pitch → Purchase. `/app?demo=1` starts the guided demo. |
+
+Old ad links of the form `/?tab=storefront&ad_persona=…` are forwarded to `/app`.
+
+---
+
 ## Run Locally
 
 ### 1. Backend (FastAPI, optional)
