@@ -26,7 +26,7 @@ test("WhatsApp message has headline, product and a link that opens the store", (
   const text = whatsappText(AD, ORIGIN);
   assert.match(text, /\*Gel sunscreen that never feels sticky/);
   assert.match(text, /HydraCloud Gel Sunscreen SPF 50 · ₹549/);
-  const link = text.match(/https:\/\/cart-pulse-ai\.vercel\.app\/\?\S+/)![0];
+  const link = text.match(/https:\/\/cart-pulse-ai\.vercel\.app\/app\?\S+/)![0];
   assert.equal(new URL(link).searchParams.get("tab"), "storefront");
 });
 

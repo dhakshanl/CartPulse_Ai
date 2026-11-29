@@ -30,7 +30,7 @@ export function adShopUrl(origin: string, ad: SharedAd, source: string, maxQuery
     utm_medium: "message",
     utm_campaign: `persona_${ad.personaId}`,
   });
-  return `${origin}/?${params.toString()}`;
+  return `${origin}/app?${params.toString()}`;
 }
 
 /**

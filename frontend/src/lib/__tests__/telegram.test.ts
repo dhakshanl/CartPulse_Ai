@@ -32,6 +32,7 @@ test("shop link opens the storefront with persona context", () => {
   const ad = sanitizeAd({ personaId: 2, personaName: "Hostel Acne Fighters", headline: "Clear skin under ₹600", copy: "c", query: "acne serum" })!;
   const url = new URL(shopUrl("https://cart-pulse-ai.vercel.app", ad));
   assert.equal(url.origin, "https://cart-pulse-ai.vercel.app");
+  assert.equal(url.pathname, "/app");
   assert.equal(url.searchParams.get("tab"), "storefront");
   assert.equal(url.searchParams.get("ad_persona"), "Hostel Acne Fighters");
   assert.equal(url.searchParams.get("ad_query"), "acne serum");
@@ -89,7 +90,7 @@ test("sends a photo with Shop button, and falls back to text if Telegram rejects
     await sendAd(333, AD, "https://cart-pulse-ai.vercel.app");
     assert.equal(t.calls[0].method, "sendPhoto");
     const markup = t.calls[0].body.reply_markup as { inline_keyboard: { url: string }[][] };
-    assert.match(markup.inline_keyboard[0][0].url, /^https:\/\/cart-pulse-ai\.vercel\.app\/\?tab=storefront/);
+    assert.match(markup.inline_keyboard[0][0].url, /^https:\/\/cart-pulse-ai\.vercel\.app\/app\?tab=storefront/);
   } finally {
     t.restore();
   }
