@@ -65,3 +65,18 @@ export function buildBudgetedBundle(
       : null;
   return { bundle, total, closestOverBudget };
 }
+
+/**
+ * Turns a price-bucket code ("under_600", "600_to_1200", "2500_plus") into words a seller
+ * reads ("Under ₹600", "₹600–1,200", "₹2,500+"). Returns null when there is no price.
+ */
+export function priceBucketLabel(bucket: string | null | undefined, symbol = "₹"): string | null {
+  if (!bucket) return null;
+  const n = (v: string) => `${symbol}${Number(v).toLocaleString("en-IN")}`;
+  let m: RegExpMatchArray | null;
+  if ((m = bucket.match(/^under_(\d+)$/))) return `Under ${n(m[1])}`;
+  if ((m = bucket.match(/^(\d+)_to_(\d+)$/))) return `${n(m[1])}–${Number(m[2]).toLocaleString("en-IN")}`;
+  if ((m = bucket.match(/^(\d+)_plus$/))) return `${n(m[1])}+`;
+  if (bucket === "mid_tier") return "Mid-range price";
+  return null;
+}

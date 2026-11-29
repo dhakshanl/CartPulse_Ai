@@ -60,3 +60,12 @@ test("closest option ignores weak matches", () => {
   );
   assert.equal(weak.closestOverBudget?.sku, "ANARKALI");
 });
+
+test("price buckets read as prices", async () => {
+  const { priceBucketLabel } = await import("../budget");
+  assert.equal(priceBucketLabel("under_600"), "Under ₹600");
+  assert.equal(priceBucketLabel("1200_to_2500"), "₹1,200–2,500");
+  assert.equal(priceBucketLabel("2500_plus"), "₹2,500+");
+  assert.equal(priceBucketLabel("unspecified"), null);
+  assert.equal(priceBucketLabel(undefined), null);
+});
