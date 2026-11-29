@@ -15,6 +15,15 @@ import {
 import { ShopifyImportError, importShopifyCatalog } from "@/lib/shopify";
 import { ResearchError, liveResearchAvailable, liveSources, runResearch } from "@/lib/research/pipeline";
 import { checkRateLimit, clientKey } from "@/lib/research/rateLimit";
+import {
+  TelegramError,
+  botUsername,
+  findStartChat,
+  isValidNonce,
+  sanitizeAd,
+  sendAd,
+  telegramConfigured,
+} from "@/lib/telegram";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -70,6 +79,15 @@ export async function GET(
 
   if (path === "research/status") {
     return NextResponse.json({ live: liveResearchAvailable(), sources: liveSources() });
+  }
+
+  if (path === "telegram/status") {
+    if (!telegramConfigured()) return NextResponse.json({ enabled: false, username: null });
+    try {
+      return NextResponse.json({ enabled: true, username: await botUsername() });
+    } catch {
+      return NextResponse.json({ enabled: false, username: null, detail: "Telegram bot token was rejected." });
+    }
   }
 
   if (path === "catalog") {
@@ -172,6 +190,28 @@ export async function POST(
         { detail: err instanceof Error ? err.message : "Import failed." },
         { status }
       );
+    }
+  }
+
+  // Polled by the Pitch page while the QR is open: sends the ad once the judge taps Start.
+  if (path === "telegram/deliver") {
+    const limit = checkRateLimit(`telegram:${clientKey(req.headers)}`, 150);
+    if (!limit.ok) {
+      return NextResponse.json({ detail: "Too many requests. Try again in a few minutes." }, { status: 429 });
+    }
+    const body = (await req.json().catch(() => ({}))) as { nonce?: unknown; ad?: unknown };
+    const ad = sanitizeAd(body.ad);
+    if (!isValidNonce(body.nonce) || !ad) {
+      return NextResponse.json({ detail: "Invalid request." }, { status: 400 });
+    }
+    try {
+      const chatId = await findStartChat(body.nonce);
+      if (chatId === null) return NextResponse.json({ sent: false });
+      await sendAd(chatId, ad, req.nextUrl.origin);
+      return NextResponse.json({ sent: true });
+    } catch (err) {
+      const status = err instanceof TelegramError ? err.status : 502;
+      return NextResponse.json({ detail: err instanceof Error ? err.message : "Telegram failed." }, { status });
     }
   }
 
