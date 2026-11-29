@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import QRCode from "qrcode";
 import { CheckCircle2, ExternalLink, Loader2, Send, X } from "lucide-react";
 import { api, TelegramAdPayload } from "@/lib/api";
@@ -80,7 +81,8 @@ export default function TelegramSend({
     setStatus("waiting");
   }
 
-  return (
+  // Portal to <body>: an animated (transformed) parent would otherwise clip this fixed overlay.
+  return createPortal(
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm" onMouseDown={onClose}>
       <div
         role="dialog"
@@ -168,6 +170,7 @@ export default function TelegramSend({
           The bot only messages people who tap Start themselves. We don&apos;t store your number or chat.
         </p>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
