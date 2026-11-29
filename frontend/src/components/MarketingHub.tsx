@@ -14,8 +14,9 @@ import {
   Send,
   ShoppingBag,
 } from "lucide-react";
-import { PersonaCluster, PersonaDiscoveryResponse } from "@/lib/api";
+import { api, PersonaCluster, PersonaDiscoveryResponse, TelegramAdPayload } from "@/lib/api";
 import { seriesColor } from "@/lib/palette";
+import TelegramSend from "./TelegramSend";
 import { SectionHeader, Swatch, formatPrice } from "./ui";
 
 interface Props {
@@ -61,6 +62,13 @@ export default function MarketingHub({ data, onSimulateAdClick, storeName }: Pro
   const [activeId, setActiveId] = useState<number>(data.personas[0]?.cluster_id ?? 0);
   const [headlineIdx, setHeadlineIdx] = useState(0);
   const { copied, copy } = useCopy();
+  const [telegramBot, setTelegramBot] = useState<string | null>(null);
+  // Frozen when the dialog opens, so switching personas doesn't change an ad mid-delivery.
+  const [telegramAd, setTelegramAd] = useState<TelegramAdPayload | null>(null);
+
+  useEffect(() => {
+    api.telegramStatus().then((s) => setTelegramBot(s.enabled ? s.username : null));
+  }, []);
 
   useEffect(() => {
     setActiveId(data.personas[0]?.cluster_id ?? 0);
@@ -76,8 +84,25 @@ export default function MarketingHub({ data, onSimulateAdClick, storeName }: Pro
   const sampleOverStore = Boolean(storeName) && !data.research_meta;
   const hero = sampleOverStore ? undefined : persona.recommended_skus[0];
 
+  function openTelegram() {
+    setTelegramAd({
+      personaId: persona.cluster_id,
+      personaName: persona.persona_name,
+      headline,
+      copy: kit.ad_primary_copy,
+      productName: hero?.name,
+      price: hero ? formatPrice(hero.price_inr, hero.currency) : undefined,
+      imageUrl: hero?.image_url,
+      productUrl: hero?.url,
+      query: persona.sample_signals[0] || persona.top_keywords.join(" "),
+    });
+  }
+
   return (
     <div className="space-y-6">
+      {telegramAd && telegramBot && (
+        <TelegramSend ad={telegramAd} botUsername={telegramBot} onClose={() => setTelegramAd(null)} />
+      )}
       <SectionHeader
         index="03"
         eyebrow="Pitch"
@@ -167,6 +192,12 @@ export default function MarketingHub({ data, onSimulateAdClick, storeName }: Pro
               Simulate ad click
               <ArrowRight className="h-4 w-4" />
             </button>
+            {telegramBot && (
+              <button onClick={openTelegram} className="btn-ghost">
+                <Send className="h-4 w-4 text-[#2aabee]" />
+                Send to my phone
+              </button>
+            )}
             <button onClick={() => copy(`kit-${persona.cluster_id}`, adKitText(persona))} className="btn-ghost">
               {copied === `kit-${persona.cluster_id}` ? <Check className="h-4 w-4 text-good" /> : <Copy className="h-4 w-4" />}
               {copied === `kit-${persona.cluster_id}` ? "Copied" : "Copy kit"}
