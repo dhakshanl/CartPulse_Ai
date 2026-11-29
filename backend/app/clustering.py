@@ -57,7 +57,6 @@ class PersonaClusterer:
             min_dist=0.0,
             metric="cosine",
             n_jobs=1,
-            compatibility_layout=False,
             random_state=self.random_state,
         )
         cluster_embeddings = self._cluster_umap.fit_transform(embeddings)
@@ -69,7 +68,6 @@ class PersonaClusterer:
             min_dist=0.15,
             metric="cosine",
             n_jobs=1,
-            compatibility_layout=False,
             random_state=self.random_state,
         )
         coords_2d = self._viz_umap.fit_transform(embeddings)

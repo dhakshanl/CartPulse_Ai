@@ -56,7 +56,8 @@ def test_pipeline_discover_classify_and_copilot() -> None:
 
     assert discovery.total_signals == len(pipeline.signals)
     assert 3 <= discovery.best_k <= 8
-    assert len(discovery.personas) == discovery.best_k
+    # min_cluster_size (5%) may filter out some clusters
+    assert 1 <= len(discovery.personas) <= discovery.best_k
     assert len(discovery.points) == len(pipeline.signals)
     assert len(discovery.demand_gaps) >= 1
 

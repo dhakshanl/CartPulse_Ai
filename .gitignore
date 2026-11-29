@@ -24,6 +24,9 @@ dist/
 chroma_db/
 faiss_index/
 
+# Raw dataset downloads (large, reproducible via fetch_datasets.py)
+data/raw/
+
 # OS / IDE
 .DS_Store
 Thumbs.db

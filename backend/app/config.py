@@ -26,6 +26,16 @@ class Settings:
         default_factory=lambda: os.getenv("CORS_ORIGIN_REGEX", r"https://.*\.vercel\.app").strip()
     )
 
+    # Database
+    database_url: str = field(
+        default_factory=lambda: os.getenv(
+            "DATABASE_URL",
+            "postgresql+asyncpg://postgres:postgres@localhost:5432/cartpulse",
+        )
+    )
+    database_echo: bool = field(default_factory=lambda: os.getenv("DATABASE_ECHO", "false").lower() == "true")
+    is_serverless: bool = field(default_factory=lambda: os.getenv("VERCEL", "").lower() == "1" or os.getenv("AWS_LAMBDA_FUNCTION_NAME", "") != "")
+
     @property
     def has_live_gemini(self) -> bool:
         return bool(self.gemini_api_key and self.gemini_api_key != "your_gemini_api_key_here")
