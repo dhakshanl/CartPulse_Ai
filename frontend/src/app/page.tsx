@@ -23,7 +23,7 @@ import {
 } from "@/lib/api";
 import PersonaExplorer from "@/components/PersonaExplorer";
 import MarketingHub from "@/components/MarketingHub";
-import StorefrontCopilot from "@/components/StorefrontCopilot";
+import StorefrontCopilot, { AdLanding } from "@/components/StorefrontCopilot";
 import SalesAreasPanel from "@/components/SalesAreasPanel";
 import CommandPalette, { Command } from "@/components/CommandPalette";
 import PipelineLoader from "@/components/PipelineLoader";
@@ -63,6 +63,7 @@ export default function HomePage() {
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [dataUseOpen, setDataUseOpen] = useState(false);
   const [tourStep, setTourStep] = useState<number | null>(null);
+  const [landing, setLanding] = useState<AdLanding | null>(null);
   const [shopify, setShopify] = useState<ShopifyImport | null>(null);
   const [shopifyOpen, setShopifyOpen] = useState(false);
   const researchInputRef = useRef<HTMLInputElement>(null);
@@ -126,6 +127,21 @@ export default function HomePage() {
         setResearchSources(s.sources);
       })
       .catch(() => setResearchLive(false));
+
+    // Opened from an ad link (e.g. "Shop" in the Telegram message): go straight to the store.
+    const params = new URLSearchParams(window.location.search);
+    const personaName = params.get("ad_persona");
+    if (personaName) {
+      setLanding({
+        source: (params.get("utm_source") || "ad").slice(0, 20),
+        personaName: personaName.slice(0, 60),
+        headline: (params.get("ad_headline") || "").slice(0, 120),
+        query: (params.get("ad_query") || personaName).slice(0, 160),
+        campaign: (params.get("utm_campaign") || "").slice(0, 40),
+      });
+      setTab("storefront");
+      window.history.replaceState(null, "", window.location.pathname);
+    }
   }, []);
 
   async function runProductResearch(query: string): Promise<boolean> {
@@ -487,6 +503,7 @@ export default function HomePage() {
                   storeName={shopify?.store}
                   activeAdPersona={activeAdPersona}
                   utmPersonaId={activeUtmPersonaId}
+                  landing={landing}
                   topAreaName={data.top_sales_areas[0]?.area_name}
                   research={researchSnapshot}
                   researchQuery={data.research_meta?.query}
