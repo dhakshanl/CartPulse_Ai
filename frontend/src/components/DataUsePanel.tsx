@@ -22,6 +22,12 @@ const SOURCE_ROWS: { id: string; name: string; what: string; terms: string }[] =
     what: "Your own store's published products (name, price, stock, tags, photo, link).",
     terms: "Only after you confirm you own or manage the store",
   },
+  {
+    id: "telegram",
+    name: "Telegram ad preview",
+    what: "Sends one persona ad to a person who scans the QR and taps Start. Their chat is not stored.",
+    terms: "Telegram bots can only message people who started them",
+  },
 ];
 
 function Section({ icon: Icon, title, children }: { icon: typeof Eye; title: string; children: React.ReactNode }) {
@@ -90,7 +96,8 @@ export default function DataUsePanel({
             </thead>
             <tbody className="divide-y divide-white/[0.05]">
               {SOURCE_ROWS.map((s) => {
-                const on = s.id === "shopify" || sources.includes(s.id);
+                const onRequest = s.id === "shopify" || s.id === "telegram";
+                const on = onRequest || sources.includes(s.id);
                 return (
                   <tr key={s.id} className="align-top">
                     <td className="px-3 py-2.5">
@@ -104,7 +111,7 @@ export default function DataUsePanel({
                           on ? "bg-good/15 text-good" : "bg-white/[0.06] text-fog-500"
                         }`}
                       >
-                        {s.id === "shopify" ? "ON REQUEST" : on ? "ON" : "OFF"}
+                        {onRequest ? "ON REQUEST" : on ? "ON" : "OFF"}
                       </span>
                     </td>
                   </tr>
