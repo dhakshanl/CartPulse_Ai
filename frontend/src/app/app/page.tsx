@@ -32,6 +32,7 @@ import ShopifyConnect from "@/components/ShopifyConnect";
 import DataUsePanel from "@/components/DataUsePanel";
 import DemoTour, { TourStep } from "@/components/DemoTour";
 import { Logo, LiveDot, PulseLine } from "@/components/ui";
+import Link from "next/link";
 
 type Tab = "explorer" | "areas" | "marketing" | "storefront";
 const STAGES: {
@@ -130,6 +131,11 @@ export default function HomePage() {
 
     // Opened from an ad link (e.g. "Shop" in the Telegram message): go straight to the store.
     const params = new URLSearchParams(window.location.search);
+    // "Watch the guided demo" on the intro page opens /app?demo=1.
+    if (params.get("demo") === "1") {
+      setTourStep(0);
+      window.history.replaceState(null, "", window.location.pathname);
+    }
     const personaName = params.get("ad_persona");
     if (personaName) {
       setLanding({
@@ -208,6 +214,15 @@ export default function HomePage() {
         icon: Play,
         run: () => setTourStep(0),
       },
+      {
+        id: "guide",
+        group: "Actions",
+        label: "Open the beginner's guide",
+        icon: Compass,
+        run: () => {
+          window.location.href = "/";
+        },
+      },
     );
     return list;
   }, []);
@@ -278,7 +293,7 @@ export default function HomePage() {
       <DataUsePanel open={dataUseOpen} onClose={() => setDataUseOpen(false)} sources={researchSources} />
       {/* ───────────── Journey rail (desktop) ───────────── */}
       <aside className="sticky top-0 hidden h-screen w-[272px] shrink-0 flex-col border-r border-white/[0.05] bg-ink-900/60 px-5 py-6 backdrop-blur-md lg:flex">
-        <div className="flex items-center gap-3">
+        <Link href="/" title="Back to the guide" className="flex items-center gap-3">
           <Logo />
           <div>
             <div className="font-display text-[17px] font-semibold tracking-tight text-fog-50">
@@ -286,7 +301,7 @@ export default function HomePage() {
             </div>
             <div className="text-[11px] text-fog-500">Team Knights · KartAI</div>
           </div>
-        </div>
+        </Link>
 
         <div className="mt-9 eyebrow">Seller journey</div>
         <nav className="relative mt-4">
@@ -391,10 +406,10 @@ export default function HomePage() {
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="sticky top-0 z-30 border-b border-white/[0.05] bg-ink-950/75 backdrop-blur-xl">
           <div className="flex items-center gap-3 px-4 py-3 sm:px-8">
-            <div className="flex items-center gap-2.5 lg:hidden">
+            <Link href="/" title="Back to the guide" className="flex items-center gap-2.5 lg:hidden">
               <Logo size={30} />
               <span className="font-display font-semibold text-fog-50">CartPulse</span>
-            </div>
+            </Link>
             <div className="hidden min-w-0 items-center gap-2 text-sm lg:flex">
               <span className="text-fog-500">Market</span>
               <span className="text-fog-600">/</span>
