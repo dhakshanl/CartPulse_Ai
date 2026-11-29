@@ -86,21 +86,21 @@ export default function DataUsePanel({
               </p>
             </div>
           </div>
-          <button onClick={onClose} aria-label="Close" className="rounded-lg p-1.5 text-fog-500 hover:bg-white/[0.06] hover:text-fog-50">
+          <button onClick={onClose} aria-label="Close" className="rounded-lg p-1.5 text-fog-500 hover:bg-edge/[0.06] hover:text-fog-50">
             <X className="h-4 w-4" />
           </button>
         </div>
 
-        <div className="mt-5 overflow-hidden rounded-xl border border-white/[0.06]">
+        <div className="mt-5 overflow-hidden rounded-xl border border-edge/[0.06]">
           <table className="w-full text-left text-xs">
-            <thead className="bg-white/[0.03] text-fog-500">
+            <thead className="bg-edge/[0.03] text-fog-500">
               <tr>
                 <th className="px-3 py-2 font-semibold">Source</th>
                 <th className="px-3 py-2 font-semibold">What we read</th>
                 <th className="px-3 py-2 font-semibold">Status</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-white/[0.05]">
+            <tbody className="divide-y divide-edge/[0.05]">
               {SOURCE_ROWS.map((s) => {
                 const onRequest = s.id === "shopify" || s.id === "telegram" || s.id === "whatsapp";
                 const on = onRequest || sources.includes(s.id);
@@ -114,7 +114,7 @@ export default function DataUsePanel({
                     <td className="px-3 py-2.5">
                       <span
                         className={`rounded-full px-2 py-0.5 font-mono text-[10px] font-semibold ${
-                          on ? "bg-good/15 text-good" : "bg-white/[0.06] text-fog-500"
+                          on ? "bg-good/15 text-good" : "bg-edge/[0.06] text-fog-500"
                         }`}
                       >
                         {onRequest ? "ON REQUEST" : on ? "ON" : "OFF"}

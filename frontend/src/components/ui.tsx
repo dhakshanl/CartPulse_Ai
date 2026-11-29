@@ -45,23 +45,25 @@ export function PulseLine({
       aria-hidden="true"
       preserveAspectRatio="none"
     >
-      <path d={d} stroke="rgba(208,255,79,0.14)" strokeWidth={1.5} />
+      <path d={d} style={{ stroke: "color-mix(in srgb, var(--color-pulse-400) 14%, transparent)" }} strokeWidth={1.5} />
       <path
         d={d}
         pathLength={600}
-        stroke="#d0ff4f"
         strokeWidth={2}
         strokeLinecap="round"
         strokeLinejoin="round"
         strokeDasharray="120 480"
         className={animate ? "animate-ecg" : ""}
-        style={{ filter: "drop-shadow(0 0 6px rgba(208,255,79,0.7))" }}
+        style={{
+          stroke: "var(--color-pulse-400)",
+          filter: "drop-shadow(0 0 6px color-mix(in srgb, var(--color-pulse-400) 70%, transparent))",
+        }}
       />
     </svg>
   );
 }
 
-export function LiveDot({ color = "#d0ff4f" }: { color?: string }) {
+export function LiveDot({ color = "var(--color-pulse-400)" }: { color?: string }) {
   return (
     <span className="relative inline-flex h-2 w-2">
       <span
@@ -98,7 +100,7 @@ export function LogoMark({ className = "", strokeWidth = 34 }: { className?: str
 export function Logo({ size = 36 }: { size?: number }) {
   return (
     <div
-      className="relative flex shrink-0 items-center justify-center rounded-xl border border-white/10 bg-[#0b0c10]"
+      className="relative flex shrink-0 items-center justify-center rounded-xl border border-edge/10 bg-[#0b0c10]"
       style={{ width: size, height: size }}
     >
       <LogoMark className="h-[72%] w-[72%]" />

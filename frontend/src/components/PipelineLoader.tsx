@@ -75,7 +75,7 @@ export default function PipelineLoader({
                       ? "border-pulse-400/40 bg-pulse-400/10 text-pulse-400"
                       : active
                         ? "border-pulse-400 text-pulse-400"
-                        : "border-white/10"
+                        : "border-edge/10"
                   }`}
                 >
                   {done ? (

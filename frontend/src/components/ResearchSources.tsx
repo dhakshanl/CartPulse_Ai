@@ -51,7 +51,7 @@ export default function ResearchSources({ meta }: { meta: ResearchMeta }) {
                 href={l.url}
                 target="_blank"
                 rel="noopener noreferrer nofollow"
-                className="group flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs transition hover:bg-white/[0.04]"
+                className="group flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs transition hover:bg-edge/[0.04]"
               >
                 <span className="w-14 shrink-0 font-mono text-[10px] text-fog-500">{SOURCE_LABEL[l.source]}</span>
                 <span className="min-w-0 flex-1 truncate text-fog-200 group-hover:text-fog-50">{l.title}</span>
@@ -63,7 +63,7 @@ export default function ResearchSources({ meta }: { meta: ResearchMeta }) {
       )}
 
       {meta.notes.length > 0 && (
-        <ul className="mt-3 space-y-1 border-t border-white/[0.05] pt-3">
+        <ul className="mt-3 space-y-1 border-t border-edge/[0.05] pt-3">
           {meta.notes.map((n) => (
             <li key={n} className="flex gap-2 text-xs text-fog-500">
               <Info className="mt-0.5 h-3 w-3 shrink-0" />

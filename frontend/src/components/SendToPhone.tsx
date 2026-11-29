@@ -166,7 +166,7 @@ function TelegramPanel({ ad, botUsername }: { ad: TelegramAdPayload; botUsername
         </span>
         <OpenHere href={link} />
       </div>
-      <p className="mt-5 border-t border-white/[0.05] pt-3 text-[11px] leading-relaxed text-fog-600">
+      <p className="mt-5 border-t border-edge/[0.05] pt-3 text-[11px] leading-relaxed text-fog-600">
         The bot only messages people who tap Start themselves. We don&apos;t store your number or chat.
       </p>
     </>
@@ -194,7 +194,7 @@ function WhatsAppPanel({ ad }: { ad: TelegramAdPayload }) {
       <div className="mt-4 flex items-center justify-end text-xs">
         <OpenHere href={link} />
       </div>
-      <p className="mt-5 border-t border-white/[0.05] pt-3 text-[11px] leading-relaxed text-fog-600">
+      <p className="mt-5 border-t border-edge/[0.05] pt-3 text-[11px] leading-relaxed text-fog-600">
         Nothing is sent automatically: you choose the chat and press send. No account or number is needed on our side.
       </p>
     </>
@@ -243,13 +243,13 @@ export default function SendToPhone({
               <p className="text-xs text-fog-500">The {ad.personaName} ad, as a real message.</p>
             </div>
           </div>
-          <button onClick={onClose} aria-label="Close" className="rounded-lg p-1.5 text-fog-500 hover:bg-white/[0.06] hover:text-fog-50">
+          <button onClick={onClose} aria-label="Close" className="rounded-lg p-1.5 text-fog-500 hover:bg-edge/[0.06] hover:text-fog-50">
             <X className="h-4 w-4" />
           </button>
         </div>
 
         {tabs.length > 1 && (
-          <div role="tablist" className="mt-5 grid grid-cols-2 gap-1 rounded-xl border border-white/[0.06] bg-ink-950/60 p-1 text-xs font-semibold">
+          <div role="tablist" className="mt-5 grid grid-cols-2 gap-1 rounded-xl border border-edge/[0.06] bg-ink-950/60 p-1 text-xs font-semibold">
             {tabs.map((t) => (
               <button
                 key={t.id}
@@ -257,7 +257,7 @@ export default function SendToPhone({
                 aria-selected={channel === t.id}
                 onClick={() => setChannel(t.id)}
                 className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-2 py-2 transition ${
-                  channel === t.id ? "bg-white/[0.08] text-fog-50" : "text-fog-500 hover:text-fog-200"
+                  channel === t.id ? "bg-edge/[0.08] text-fog-50" : "text-fog-500 hover:text-fog-200"
                 }`}
               >
                 <t.icon className="h-3.5 w-3.5" style={{ color: t.color }} />

@@ -62,7 +62,7 @@ export default function ResearchBar({
         </div>
 
         <form onSubmit={submit} className="min-w-0 flex-1">
-          <div className="flex items-center gap-2 rounded-xl border border-white/[0.08] bg-ink-950/70 p-1.5 pl-3 transition focus-within:border-pulse-400/50 focus-within:ring-4 focus-within:ring-pulse-400/10">
+          <div className="flex items-center gap-2 rounded-xl border border-edge/[0.08] bg-ink-950/70 p-1.5 pl-3 transition focus-within:border-pulse-400/50 focus-within:ring-4 focus-within:ring-pulse-400/10">
             <span className="font-mono text-sm text-pulse-400">›</span>
             <input
               ref={inputRef}
@@ -89,7 +89,7 @@ export default function ResearchBar({
                 </>
               ) : (
                 <>
-                  <LiveDot color="#f5b301" /> Demo mode: simulated sample data
+                  <LiveDot color="var(--color-warn)" /> Demo mode: simulated sample data
                 </>
               )}
             </span>
@@ -109,13 +109,19 @@ export default function ResearchBar({
                     ready
                       ? "border-pulse-400/40 bg-pulse-400/10 text-fog-50"
                       : on
-                        ? "border-[#f5b301]/40 text-[#f5b301]"
-                        : "border-white/[0.08] text-fog-500 hover:text-fog-50"
+                        ? "border-warn/40 text-warn"
+                        : "border-edge/[0.08] text-fog-500 hover:text-fog-50"
                   }`}
                 >
                   <span
                     className="h-1.5 w-1.5 rounded-full"
-                    style={{ backgroundColor: ready ? "#d0ff4f" : on ? "#f5b301" : "#5b6472" }}
+                    style={{
+                      backgroundColor: ready
+                        ? "var(--color-pulse-400)"
+                        : on
+                          ? "var(--color-warn)"
+                          : "var(--color-fog-600)",
+                    }}
                   />
                   {source.label}
                   {on && !ready ? " · needs key" : ""}
@@ -151,7 +157,7 @@ export default function ResearchBar({
           </div>
 
           {keysOpen && available && (
-            <div className="mt-3 rounded-xl border border-white/[0.08] bg-ink-950/50 p-3 text-xs">
+            <div className="mt-3 rounded-xl border border-edge/[0.08] bg-ink-950/50 p-3 text-xs">
               <p className="leading-relaxed text-fog-500">
                 Use your own keys if the server has none. They stay in this browser and are sent only
                 with your research requests; our server never stores them.

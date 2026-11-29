@@ -67,7 +67,7 @@ export default function ShopifyConnect({
               <p className="text-xs text-fog-500">Imports your published products. Nothing is changed in your store.</p>
             </div>
           </div>
-          <button onClick={onClose} aria-label="Close" className="rounded-lg p-1.5 text-fog-500 hover:bg-white/[0.06] hover:text-fog-50">
+          <button onClick={onClose} aria-label="Close" className="rounded-lg p-1.5 text-fog-500 hover:bg-edge/[0.06] hover:text-fog-50">
             <X className="h-4 w-4" />
           </button>
         </div>
@@ -119,7 +119,7 @@ export default function ShopifyConnect({
               type="checkbox"
               checked={owner}
               onChange={(e) => setOwner(e.target.checked)}
-              className="mt-0.5 h-3.5 w-3.5 accent-[#d0ff4f]"
+              className="mt-0.5 h-3.5 w-3.5 accent-pulse-400"
             />
             I own or manage this store and want to import its public product catalog.
           </label>

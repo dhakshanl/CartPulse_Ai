@@ -50,13 +50,13 @@ export default function DemoTour({
         <span className="eyebrow">
           Guided demo · {step + 1}/{steps.length}
         </span>
-        <button onClick={onClose} aria-label="Exit demo" className="rounded-lg p-1 text-fog-500 hover:bg-white/[0.06] hover:text-fog-50">
+        <button onClick={onClose} aria-label="Exit demo" className="rounded-lg p-1 text-fog-500 hover:bg-edge/[0.06] hover:text-fog-50">
           <X className="h-3.5 w-3.5" />
         </button>
       </div>
       <div className="mt-2 flex gap-1">
         {steps.map((_, i) => (
-          <span key={i} className={`h-1 flex-1 rounded-full ${i <= step ? "bg-pulse-400" : "bg-white/[0.08]"}`} />
+          <span key={i} className={`h-1 flex-1 rounded-full ${i <= step ? "bg-pulse-400" : "bg-edge/[0.08]"}`} />
         ))}
       </div>
       <h4 className="mt-3 font-display text-[15px] font-semibold text-fog-50">{current.title}</h4>

@@ -10,7 +10,7 @@ import {
   SignalPoint,
   toResearchSnapshot,
 } from "@/lib/api";
-import { seriesColor, SURFACE } from "@/lib/palette";
+import { seriesColor } from "@/lib/palette";
 import { priceBucketLabel } from "@/lib/budget";
 import { SectionHeader, Stat, Swatch, formatPrice } from "./ui";
 import ResearchSources from "./ResearchSources";
@@ -139,7 +139,7 @@ export default function PersonaExplorer({ data, importedCatalog = null, showDeta
               key={p.cluster_id}
               onClick={() => setFilterCluster(active ? null : p.cluster_id)}
               className={`panel panel-hover group relative overflow-hidden p-4 text-left ${
-                active ? "!border-white/20 !bg-ink-800" : ""
+                active ? "!border-edge/20 !bg-ink-800" : ""
               }`}
             >
               <div className="absolute inset-y-0 left-0 w-[3px]" style={{ backgroundColor: color }} />
@@ -157,7 +157,7 @@ export default function PersonaExplorer({ data, importedCatalog = null, showDeta
                   <div className="text-[10px] text-fog-600">{p.signal_count} posts</div>
                 </div>
               </div>
-              <div className="mt-3 h-1 overflow-hidden rounded-full bg-white/[0.05]">
+              <div className="mt-3 h-1 overflow-hidden rounded-full bg-edge/[0.05]">
                 <div
                   className="h-full rounded-full"
                   style={{ width: `${p.share_pct}%`, backgroundColor: color }}
@@ -165,7 +165,7 @@ export default function PersonaExplorer({ data, importedCatalog = null, showDeta
               </div>
               <div className="mt-3 flex flex-wrap gap-1">
                 {p.top_keywords.slice(0, 3).map((k) => (
-                  <span key={k} className="rounded-md bg-white/[0.04] px-1.5 py-0.5 text-[10.5px] text-fog-400">
+                  <span key={k} className="rounded-md bg-edge/[0.04] px-1.5 py-0.5 text-[10.5px] text-fog-400">
                     {k}
                   </span>
                 ))}
@@ -186,7 +186,7 @@ export default function PersonaExplorer({ data, importedCatalog = null, showDeta
               </p>
             </div>
             {showDetails && (
-            <div className="flex rounded-lg border border-white/[0.07] bg-ink-950/60 p-0.5 text-xs">
+            <div className="flex rounded-lg border border-edge/[0.07] bg-ink-950/60 p-0.5 text-xs">
               {(
                 [
                   ["map", "Map", MapIcon],
@@ -197,7 +197,7 @@ export default function PersonaExplorer({ data, importedCatalog = null, showDeta
                   key={id}
                   onClick={() => setView(id)}
                   className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 font-medium transition ${
-                    view === id ? "bg-white/[0.08] text-fog-50" : "text-fog-500 hover:text-fog-200"
+                    view === id ? "bg-edge/[0.08] text-fog-50" : "text-fog-500 hover:text-fog-200"
                   }`}
                 >
                   <Icon className="h-3.5 w-3.5" />
@@ -231,7 +231,7 @@ export default function PersonaExplorer({ data, importedCatalog = null, showDeta
           </div>
 
           {view === "map" || !showDetails ? (
-            <div className="relative mt-4 overflow-hidden rounded-xl border border-white/[0.05] bg-ink-950/70">
+            <div className="relative mt-4 overflow-hidden rounded-xl border border-edge/[0.05] bg-ink-950/70">
               <div className="dot-grid pointer-events-none absolute inset-0 opacity-50" />
               <svg
                 viewBox={`-12 -12 ${SVG_W + 24} ${SVG_H + 24}`}
@@ -276,7 +276,7 @@ export default function PersonaExplorer({ data, importedCatalog = null, showDeta
                         r={pinned || hovered ? 7 : 4.5}
                         fill={color}
                         fillOpacity={muted ? 0.12 : 1}
-                        stroke={pinned ? "#f3f4f8" : SURFACE}
+                        style={{ stroke: pinned ? "var(--color-fog-50)" : "var(--color-ink-850)" }}
                         strokeWidth={2}
                         className="transition-all duration-150"
                       />
@@ -295,9 +295,20 @@ export default function PersonaExplorer({ data, importedCatalog = null, showDeta
                   const muted = filterCluster !== null && filterCluster !== p.cluster_id;
                   return (
                     <g key={`c-${p.cluster_id}`} className="pointer-events-none" opacity={muted ? 0.25 : 1}>
-                      <rect x={x} y={y} width={w} height={20} rx={10} fill="#0c0e14" fillOpacity={0.92} stroke="rgba(255,255,255,0.12)" />
+                      <rect
+                        x={x}
+                        y={y}
+                        width={w}
+                        height={20}
+                        rx={10}
+                        fillOpacity={0.92}
+                        style={{
+                          fill: "var(--color-ink-900)",
+                          stroke: "color-mix(in srgb, var(--color-edge) 12%, transparent)",
+                        }}
+                      />
                       <circle cx={x + 11} cy={y + 10} r={3.5} fill={seriesColor(p.cluster_id)} />
-                      <text x={x + 19} y={y + 13.5} fill="#f3f4f8" fontSize="10.5" fontWeight="600" fontFamily="var(--font-sans)">
+                      <text x={x + 19} y={y + 13.5} style={{ fill: "var(--color-fog-50)" }} fontSize="10.5" fontWeight="600" fontFamily="var(--font-sans)">
                         {label}
                       </text>
                     </g>
@@ -307,7 +318,7 @@ export default function PersonaExplorer({ data, importedCatalog = null, showDeta
                 {/* Live visitor */}
                 {visitorResult && (
                   <g className="pointer-events-none">
-                    <circle cx={toX(visitorResult.umap_x)} cy={toY(visitorResult.umap_y)} r={10} fill="none" stroke="#f3f4f8" strokeOpacity={0.5}>
+                    <circle cx={toX(visitorResult.umap_x)} cy={toY(visitorResult.umap_y)} r={10} fill="none" strokeOpacity={0.5} style={{ stroke: "var(--color-fog-50)" }}>
                       <animate attributeName="r" values="8;22;8" dur="2.2s" repeatCount="indefinite" />
                       <animate attributeName="stroke-opacity" values="0.6;0;0.6" dur="2.2s" repeatCount="indefinite" />
                     </circle>
@@ -317,8 +328,7 @@ export default function PersonaExplorer({ data, importedCatalog = null, showDeta
                       width={12}
                       height={12}
                       transform={`rotate(45 ${toX(visitorResult.umap_x)} ${toY(visitorResult.umap_y)})`}
-                      fill="#f3f4f8"
-                      stroke={SURFACE}
+                      style={{ fill: "var(--color-fog-50)", stroke: "var(--color-ink-850)" }}
                       strokeWidth={2}
                     />
                   </g>
@@ -328,7 +338,7 @@ export default function PersonaExplorer({ data, importedCatalog = null, showDeta
               {/* Hover tooltip */}
               {hoverPoint && (
                 <div
-                  className="pointer-events-none absolute z-10 w-64 rounded-xl border border-white/10 bg-ink-850/95 p-3 text-xs shadow-2xl backdrop-blur"
+                  className="pointer-events-none absolute z-10 w-64 rounded-xl border border-edge/10 bg-ink-850/95 p-3 text-xs shadow-2xl backdrop-blur"
                   style={{
                     left: `${Math.min(Math.max((toX(hoverPoint.umap_x) + 12) / (SVG_W + 24), 0.02), 0.62) * 100}%`,
                     top: `${Math.min(((toY(hoverPoint.umap_y) + 12) / (SVG_H + 24)) * 100 + 3, 70)}%`,
@@ -346,7 +356,7 @@ export default function PersonaExplorer({ data, importedCatalog = null, showDeta
               )}
             </div>
           ) : (
-            <div className="mt-4 max-h-[440px] overflow-auto rounded-xl border border-white/[0.05]">
+            <div className="mt-4 max-h-[440px] overflow-auto rounded-xl border border-edge/[0.05]">
               <table className="w-full text-left text-xs">
                 <thead className="sticky top-0 bg-ink-850 text-fog-500">
                   <tr>
@@ -357,15 +367,15 @@ export default function PersonaExplorer({ data, importedCatalog = null, showDeta
                     <th className="px-3 py-2 text-right font-medium">Fit</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-white/[0.04]">
+                <tbody className="divide-y divide-edge/[0.04]">
                   {data.points
                     .filter((pt) => filterCluster === null || pt.cluster_id === filterCluster)
                     .map((pt) => (
                       <tr
                         key={pt.id}
                         onClick={() => setSelectedPoint(pt)}
-                        className={`cursor-pointer transition hover:bg-white/[0.03] ${
-                          selectedPoint?.id === pt.id ? "bg-white/[0.05]" : ""
+                        className={`cursor-pointer transition hover:bg-edge/[0.03] ${
+                          selectedPoint?.id === pt.id ? "bg-edge/[0.05]" : ""
                         }`}
                       >
                         <td className="max-w-[280px] truncate px-3 py-2 text-fog-200">{pt.text}</td>
@@ -417,7 +427,7 @@ export default function PersonaExplorer({ data, importedCatalog = null, showDeta
                           </span>
                           <span className="font-mono text-fog-50">{Math.round(m.probability * 100)}%</span>
                         </div>
-                        <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-white/[0.05]">
+                        <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-edge/[0.05]">
                           <div
                             className="h-full rounded-full transition-all duration-500"
                             style={{
@@ -512,7 +522,7 @@ export default function PersonaExplorer({ data, importedCatalog = null, showDeta
 
           {visitorResult && (
             <div className="mt-5 grid grid-cols-1 gap-4 animate-fade-up md:grid-cols-2">
-              <div className="rounded-xl border border-white/[0.06] bg-ink-950/50 p-4">
+              <div className="rounded-xl border border-edge/[0.06] bg-ink-950/50 p-4">
                 <div className="text-xs text-fog-500">This shopper is</div>
                 <div className="mt-1 font-display text-lg font-semibold text-fog-50">
                   {visitorResult.membership_summary}
@@ -534,14 +544,14 @@ export default function PersonaExplorer({ data, importedCatalog = null, showDeta
                     </span>
                   ))}
                 </div>
-                <p className="mt-4 border-t border-white/[0.05] pt-3 text-xs leading-relaxed text-fog-400">
+                <p className="mt-4 border-t border-edge/[0.05] pt-3 text-xs leading-relaxed text-fog-400">
                   <span className="text-fog-200">What to tell them → </span>
                   {visitorResult.recommended_ad_angle}
                 </p>
               </div>
-              <div className="rounded-xl border border-white/[0.06] bg-ink-950/50 p-4">
+              <div className="rounded-xl border border-edge/[0.06] bg-ink-950/50 p-4">
                 <div className="text-xs text-fog-500">Best in-stock matches</div>
-                <div className="mt-2 divide-y divide-white/[0.05]">
+                <div className="mt-2 divide-y divide-edge/[0.05]">
                   {visitorResult.matched_products.map((prod) => (
                     <div key={prod.sku} className="flex items-center justify-between gap-3 py-2.5 text-sm">
                       <div className="min-w-0">

@@ -183,7 +183,7 @@ export default function SalesAreasPanel({ data }: Props) {
                   </div>
                 </div>
 
-                <div className="rounded-xl border border-white/[0.06] bg-ink-950/50 p-3.5">
+                <div className="rounded-xl border border-edge/[0.06] bg-ink-950/50 p-3.5">
                   <div className="flex items-baseline justify-between">
                     <span className="text-xs text-fog-500">Opportunity</span>
                     <span className="font-display text-2xl font-semibold text-fog-50">
@@ -191,7 +191,7 @@ export default function SalesAreasPanel({ data }: Props) {
                       <span className="text-sm text-fog-600">/100</span>
                     </span>
                   </div>
-                  <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/[0.05]">
+                  <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-edge/[0.05]">
                     <div
                       className="h-full rounded-full"
                       style={{ width: `${area.opportunity_score}%`, backgroundColor: color }}
@@ -217,7 +217,7 @@ export default function SalesAreasPanel({ data }: Props) {
           </div>
           <ul className="mt-3 grid grid-cols-1 gap-2 text-sm text-fog-400 md:grid-cols-2">
             {data.geo_exclusions.map((ex, i) => (
-              <li key={i} className="flex gap-2 rounded-lg bg-white/[0.02] px-3 py-2">
+              <li key={i} className="flex gap-2 rounded-lg bg-edge/[0.02] px-3 py-2">
                 <span className="text-bad">−</span>
                 {ex}
               </li>

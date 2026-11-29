@@ -133,8 +133,8 @@ export default function MarketingHub({ data, onSimulateAdClick, storeName }: Pro
               onClick={() => setActiveId(p.cluster_id)}
               className={`flex shrink-0 items-center gap-2 rounded-full border px-3.5 py-2 text-[13px] font-medium transition ${
                 active
-                  ? "border-white/20 bg-white/[0.08] text-fog-50"
-                  : "border-white/[0.06] text-fog-400 hover:border-white/15 hover:text-fog-200"
+                  ? "border-edge/20 bg-edge/[0.08] text-fog-50"
+                  : "border-edge/[0.06] text-fog-400 hover:border-edge/15 hover:text-fog-200"
               }`}
             >
               <Swatch color={seriesColor(p.cluster_id)} />
@@ -182,13 +182,13 @@ export default function MarketingHub({ data, onSimulateAdClick, storeName }: Pro
           </div>
 
           {kit.recommended_bundle_angle && (
-            <div className="mt-6 rounded-xl border border-white/[0.06] bg-ink-950/50 p-3.5 text-sm text-fog-200">
+            <div className="mt-6 rounded-xl border border-edge/[0.06] bg-ink-950/50 p-3.5 text-sm text-fog-200">
               <span className="text-fog-500">Bundle angle → </span>
               {kit.recommended_bundle_angle}
             </div>
           )}
 
-          <div className="mt-6 flex flex-wrap gap-2 border-t border-white/[0.05] pt-5">
+          <div className="mt-6 flex flex-wrap gap-2 border-t border-edge/[0.05] pt-5">
             <button onClick={() => onSimulateAdClick(persona)} className="btn-primary">
               Simulate ad click
               <ArrowRight className="h-4 w-4" />
@@ -217,7 +217,7 @@ export default function MarketingHub({ data, onSimulateAdClick, storeName }: Pro
               onCopy={() => copy("ad", `${headline}\n\n${kit.ad_primary_copy}`)}
               copied={copied === "ad"}
             />
-            <div className="overflow-hidden rounded-2xl border border-white/[0.08] bg-[#fafafa] text-[#111]">
+            <div className="overflow-hidden rounded-2xl border border-edge/[0.08] bg-[#fafafa] text-[#111]">
               <div className="flex items-center gap-2.5 px-4 py-3">
                 <div className="flex h-8 w-8 items-center justify-center rounded-full text-xs font-bold text-white" style={{ backgroundColor: color }}>
                   <ShoppingBag className="h-3.5 w-3.5" />
@@ -277,7 +277,7 @@ export default function MarketingHub({ data, onSimulateAdClick, storeName }: Pro
               copied={copied === "ig"}
             />
             <div
-              className="relative flex aspect-[9/14] flex-col justify-end overflow-hidden rounded-2xl border border-white/[0.08] p-4"
+              className="relative flex aspect-[9/14] flex-col justify-end overflow-hidden rounded-2xl border border-edge/[0.08] p-4"
               style={{ background: `radial-gradient(120% 80% at 30% 10%, ${color}cc, #0c0e14 75%)` }}
             >
               <div className="absolute right-3 top-1/2 flex -translate-y-1/2 flex-col gap-4 text-white/90">
@@ -302,7 +302,7 @@ export default function MarketingHub({ data, onSimulateAdClick, storeName }: Pro
               onCopy={() => copy("wa", kit.whatsapp_recovery_msg)}
               copied={copied === "wa"}
             />
-            <div className="flex aspect-[9/14] flex-col overflow-hidden rounded-2xl border border-white/[0.08] bg-[#0b141a]">
+            <div className="flex aspect-[9/14] flex-col overflow-hidden rounded-2xl border border-edge/[0.08] bg-[#0b141a]">
               <div className="flex items-center gap-2.5 bg-[#1f2c34] px-3 py-2.5">
                 <div className="flex h-7 w-7 items-center justify-center rounded-full text-[11px] font-bold text-white" style={{ backgroundColor: color }}>
                   <ShoppingBag className="h-3.5 w-3.5" />
@@ -345,7 +345,7 @@ export default function MarketingHub({ data, onSimulateAdClick, storeName }: Pro
             <div className="text-sm text-fog-500">Nothing missing: your products cover what shoppers asked for.</div>
           ) : (
             data.demand_gaps.map((gap) => (
-              <div key={gap.signal_id} className="rounded-xl border border-white/[0.06] bg-ink-950/50 p-4">
+              <div key={gap.signal_id} className="rounded-xl border border-edge/[0.06] bg-ink-950/50 p-4">
                 <div className="text-xs text-fog-400">{gap.category}</div>
                 <p className="mt-2 text-sm font-medium leading-snug text-fog-50">&ldquo;{gap.query_text}&rdquo;</p>
                 <p className="mt-1.5 text-xs text-fog-500">{gap.reason}</p>

@@ -323,7 +323,7 @@ export default function StorefrontCopilot({
         {/* Copilot + cart */}
         <div className="space-y-6 xl:sticky xl:top-24 xl:self-start">
           <div className="panel flex flex-col overflow-hidden">
-            <div className="flex items-center gap-2.5 border-b border-white/[0.05] px-5 py-3.5">
+            <div className="flex items-center gap-2.5 border-b border-edge/[0.05] px-5 py-3.5">
               <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-pulse-400/10">
                 <Sparkles className="h-3.5 w-3.5 text-pulse-400" />
               </div>
@@ -347,7 +347,7 @@ export default function StorefrontCopilot({
                 </div>
               )}
               {askedQuery && (
-                <div className="ml-auto max-w-[85%] rounded-2xl rounded-br-md bg-white/[0.07] px-3.5 py-2.5 text-sm text-fog-50">
+                <div className="ml-auto max-w-[85%] rounded-2xl rounded-br-md bg-edge/[0.07] px-3.5 py-2.5 text-sm text-fog-50">
                   {askedQuery}
                 </div>
               )}
@@ -364,7 +364,7 @@ export default function StorefrontCopilot({
                       ))}
                     </div>
                   )}
-                  <div className="rounded-2xl rounded-bl-md border border-white/[0.06] bg-ink-950/60 px-3.5 py-3 text-sm leading-relaxed text-fog-200">
+                  <div className="rounded-2xl rounded-bl-md border border-edge/[0.06] bg-ink-950/60 px-3.5 py-3 text-sm leading-relaxed text-fog-200">
                     {message ? (
                       <>
                         {message}
@@ -381,7 +381,7 @@ export default function StorefrontCopilot({
 
                   {copilotRes?.budget_inr ? (
                     <div className="flex items-center gap-1.5 px-1 text-[11px] text-fog-500">
-                      <span className="rounded-md bg-white/[0.05] px-1.5 py-0.5 font-mono text-fog-200">
+                      <span className="rounded-md bg-edge/[0.05] px-1.5 py-0.5 font-mono text-fog-200">
                         Budget {money(copilotRes.budget_inr)}
                       </span>
                       {copilotRes.budget_source === "query" ? "read from the shopper's message" : "from the budget box"}
@@ -389,19 +389,19 @@ export default function StorefrontCopilot({
                   ) : null}
 
                   {copilotRes && copilotRes.bundle_products.length > 0 && (
-                    <div className="rounded-2xl border border-white/[0.06] bg-ink-950/40 p-3">
+                    <div className="rounded-2xl border border-edge/[0.06] bg-ink-950/40 p-3">
                       <div className="flex items-center justify-between px-1 text-xs">
                         <span className="text-fog-500">Suggested bundle</span>
                         <span className="font-mono text-fog-50">{money(copilotRes.bundle_total_inr)}</span>
                       </div>
                       <div className="mt-2 space-y-1.5">
                         {copilotRes.bundle_products.map((p) => (
-                          <div key={p.sku} className="flex items-center gap-2.5 rounded-lg bg-white/[0.03] px-2.5 py-2 text-xs">
+                          <div key={p.sku} className="flex items-center gap-2.5 rounded-lg bg-edge/[0.03] px-2.5 py-2 text-xs">
                             {p.image_url ? (
                               // eslint-disable-next-line @next/next/no-img-element
                               <img src={p.image_url} alt="" className="h-6 w-6 shrink-0 rounded-md object-cover" loading="lazy" />
                             ) : (
-                              <span className="h-6 w-6 shrink-0 rounded-md" style={{ background: `linear-gradient(135deg, ${categoryColor(p.category, productCategories)}, #11131a)` }} />
+                              <span className="h-6 w-6 shrink-0 rounded-md" style={{ background: `linear-gradient(135deg, ${categoryColor(p.category, productCategories)}, var(--color-ink-850))` }} />
                             )}
                             <span className="min-w-0 flex-1 truncate text-fog-50">{p.name}</span>
                             <span className="font-mono text-fog-400">{money(p.price_inr)}</span>
@@ -416,7 +416,7 @@ export default function StorefrontCopilot({
                   )}
 
                   {(copilotRes?.evidence?.length ?? 0) > 0 && (
-                    <details className="group rounded-xl border border-white/[0.05] px-3 py-2 text-xs">
+                    <details className="group rounded-xl border border-edge/[0.05] px-3 py-2 text-xs">
                       <summary className="cursor-pointer list-none text-fog-500 hover:text-fog-200">
                         <span className="mr-1 inline-block transition group-open:rotate-90">›</span>
                         Why these products
@@ -440,7 +440,7 @@ export default function StorefrontCopilot({
               {copilotError && <p className="text-xs text-bad">{copilotError}</p>}
             </div>
 
-            <div className="border-t border-white/[0.05] p-3">
+            <div className="border-t border-edge/[0.05] p-3">
               <div className="mb-2 flex gap-1.5 overflow-x-auto">
                 {quickIntents.map((item) => (
                   <button
@@ -452,13 +452,13 @@ export default function StorefrontCopilot({
                       setBudget(item.max);
                       runCopilot(item.q, item.max ? Number(item.max) : undefined, utmPersonaId ?? activeAdPersona?.cluster_id);
                     }}
-                    className="shrink-0 rounded-full border border-white/[0.07] px-2.5 py-1 text-[11px] text-fog-400 transition hover:border-white/20 hover:text-fog-50 disabled:opacity-40"
+                    className="shrink-0 rounded-full border border-edge/[0.07] px-2.5 py-1 text-[11px] text-fog-400 transition hover:border-edge/20 hover:text-fog-50 disabled:opacity-40"
                   >
                     {item.label}
                   </button>
                 ))}
               </div>
-              <form onSubmit={handleSubmit} className="rounded-xl border border-white/[0.08] bg-ink-950/70 p-2 transition focus-within:border-pulse-400/50">
+              <form onSubmit={handleSubmit} className="rounded-xl border border-edge/[0.08] bg-ink-950/70 p-2 transition focus-within:border-pulse-400/50">
                 <textarea
                   rows={2}
                   value={query}
@@ -470,7 +470,7 @@ export default function StorefrontCopilot({
                   className="w-full resize-none bg-transparent px-1.5 text-sm text-fog-50 placeholder:text-fog-600 outline-none"
                 />
                 <div className="mt-1 flex items-center gap-2">
-                  <div className="flex items-center gap-1 rounded-lg bg-white/[0.04] px-2 py-1 text-xs text-fog-500">
+                  <div className="flex items-center gap-1 rounded-lg bg-edge/[0.04] px-2 py-1 text-xs text-fog-500">
                     ₹
                     <input
                       type="number"
@@ -484,11 +484,11 @@ export default function StorefrontCopilot({
                     type="button"
                     onClick={startVoiceInput}
                     title="Voice query"
-                    className={`rounded-lg p-1.5 transition ${listening ? "bg-bad/15 text-bad" : "text-fog-500 hover:bg-white/[0.05] hover:text-fog-50"}`}
+                    className={`rounded-lg p-1.5 transition ${listening ? "bg-bad/15 text-bad" : "text-fog-500 hover:bg-edge/[0.05] hover:text-fog-50"}`}
                   >
                     {listening ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
                   </button>
-                  <button type="submit" disabled={loading || !query.trim()} aria-label="Ask copilot" className="btn-primary ml-auto h-8 w-8 rounded-lg p-0">
+                  <button type="submit" disabled={loading || !query.trim()} aria-label="Ask the assistant" className="btn-primary ml-auto h-8 w-8 rounded-lg p-0">
                     <ArrowUp className="h-4 w-4" />
                   </button>
                 </div>
@@ -502,7 +502,7 @@ export default function StorefrontCopilot({
               <h3 className="flex items-center gap-2 text-sm font-semibold text-fog-50">
                 <ShoppingCart className="h-4 w-4 text-fog-400" />
                 Cart
-                <span className="rounded-full bg-white/[0.06] px-2 py-0.5 font-mono text-[10.5px] text-fog-400">{cart.length}</span>
+                <span className="rounded-full bg-edge/[0.06] px-2 py-0.5 font-mono text-[10.5px] text-fog-400">{cart.length}</span>
               </h3>
               {cart.length > 0 && (
                 <button onClick={() => setCart([])} className="inline-flex items-center gap-1 text-xs text-fog-500 hover:text-bad">
@@ -513,7 +513,7 @@ export default function StorefrontCopilot({
             </div>
 
             {cart.length === 0 && !receipt && (
-              <p className="mt-3 text-xs text-fog-500">Empty. Ask the copilot or add products from the shelf.</p>
+              <p className="mt-3 text-xs text-fog-500">Empty. Ask the assistant or add products from the shelf.</p>
             )}
 
             {cartLines.length > 0 && (
@@ -521,7 +521,7 @@ export default function StorefrontCopilot({
                 {cartLines.map(({ product, qty }) => (
                   <div key={product.sku} className="flex items-center gap-2 text-sm">
                     <span className="min-w-0 flex-1 truncate text-fog-200">{product.name}</span>
-                    <div className="flex items-center rounded-md border border-white/[0.07]">
+                    <div className="flex items-center rounded-md border border-edge/[0.07]">
                       <button onClick={() => removeOne(product.sku)} aria-label="Remove one" className="p-1 text-fog-500 hover:text-fog-50">
                         <Minus className="h-3 w-3" />
                       </button>
@@ -533,7 +533,7 @@ export default function StorefrontCopilot({
                     <span className="w-16 text-right font-mono text-xs text-fog-50">{money(product.price_inr * qty)}</span>
                   </div>
                 ))}
-                <div className="flex items-baseline justify-between border-t border-white/[0.05] pt-3">
+                <div className="flex items-baseline justify-between border-t border-edge/[0.05] pt-3">
                   <span className="text-sm text-fog-400">Total</span>
                   <span className="font-display text-xl font-semibold text-fog-50">{money(cartTotal)}</span>
                 </div>
@@ -587,7 +587,7 @@ export default function StorefrontCopilot({
                   key={cat}
                   onClick={() => setSelectedCategory(cat)}
                   className={`rounded-full px-3 py-1 text-xs font-medium transition ${
-                    selectedCategory === cat ? "bg-white/[0.1] text-fog-50 ring-1 ring-white/15" : "text-fog-500 hover:text-fog-200"
+                    selectedCategory === cat ? "bg-edge/[0.1] text-fog-50 ring-1 ring-edge/15" : "text-fog-500 hover:text-fog-200"
                   }`}
                 >
                   {cat}
@@ -608,7 +608,7 @@ export default function StorefrontCopilot({
                 >
                   <div
                     className={`relative overflow-hidden ${product.image_url ? "h-44 bg-white" : "h-28"}`}
-                    style={product.image_url ? undefined : { background: `radial-gradient(120% 120% at 20% 0%, ${color}55, transparent 60%), linear-gradient(160deg, #1b1f2b, #0c0e14)` }}
+                    style={product.image_url ? undefined : { background: `radial-gradient(120% 120% at 20% 0%, ${color}55, transparent 60%), linear-gradient(160deg, var(--color-ink-800), var(--color-ink-900))` }}
                   >
                     {product.image_url ? (
                       // eslint-disable-next-line @next/next/no-img-element
@@ -621,19 +621,19 @@ export default function StorefrontCopilot({
                     ) : (
                       <>
                         <div className="dot-grid absolute inset-0 opacity-40" />
-                        <div className="absolute bottom-3 left-4 font-display text-4xl font-semibold tracking-tighter text-white/[0.08]">
+                        <div className="absolute bottom-3 left-4 font-display text-4xl font-semibold tracking-tighter text-edge/[0.08]">
                           {product.sku}
                         </div>
                       </>
                     )}
                     <div className="absolute left-3 top-3 flex gap-1.5">
-                      <span className="rounded-md bg-black/40 px-2 py-0.5 text-[10.5px] text-fog-200 backdrop-blur">{product.category}</span>
+                      <span className="rounded-md bg-black/40 px-2 py-0.5 text-[10.5px] text-white/85 backdrop-blur">{product.category}</span>
                       {inBundle && (
                         <span className="rounded-md bg-pulse-400 px-2 py-0.5 text-[10.5px] font-semibold text-ink-950">suggested</span>
                       )}
                     </div>
                     {product.rating > 0 && (
-                      <span className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-md bg-black/40 px-1.5 py-0.5 text-[10.5px] text-fog-50 backdrop-blur">
+                      <span className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-md bg-black/40 px-1.5 py-0.5 text-[10.5px] text-white backdrop-blur">
                         <Star className="h-3 w-3 fill-warn text-warn" />
                         {product.rating}
                       </span>
@@ -672,7 +672,7 @@ export default function StorefrontCopilot({
                         onClick={() => addToCart([product])}
                         disabled={out}
                         aria-label={`Add ${product.name}`}
-                        className="flex h-9 w-9 items-center justify-center rounded-full border border-white/10 text-fog-200 transition hover:border-pulse-400 hover:bg-pulse-400 hover:text-ink-950 disabled:opacity-30"
+                        className="flex h-9 w-9 items-center justify-center rounded-full border border-edge/10 text-fog-200 transition hover:border-pulse-400 hover:bg-pulse-400 hover:text-ink-950 disabled:opacity-30"
                       >
                         <Plus className="h-4 w-4" />
                       </button>
