@@ -73,24 +73,35 @@ export function LiveDot({ color = "#d0ff4f" }: { color?: string }) {
   );
 }
 
+/** CartPulse mark: a cart whose basket rim is a heartbeat line. */
+export function LogoMark({ className = "", strokeWidth = 34 }: { className?: string; strokeWidth?: number }) {
+  return (
+    <svg viewBox="190 230 650 560" className={className} fill="none" aria-hidden="true">
+      <g stroke="#eef0f5" strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round">
+        <path d="M232 292 L312 312 L338 388" />
+        <path d="M348 420 L410 585 L728 585 L795 402" />
+        <path d="M410 585 C374 590 372 650 410 650 L718 650" />
+      </g>
+      <path
+        d="M338 390 L462 390 L505 300 L565 505 L615 355 L650 445 L683 392 L800 392"
+        stroke="#d0ff4f"
+        strokeWidth={strokeWidth}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <circle cx="452" cy="715" r="32" fill="#d0ff4f" />
+      <circle cx="655" cy="715" r="32" fill="#d0ff4f" />
+    </svg>
+  );
+}
+
 export function Logo({ size = 36 }: { size?: number }) {
   return (
     <div
-      className="relative flex shrink-0 items-center justify-center rounded-xl border border-pulse-400/30 bg-pulse-900"
+      className="relative flex shrink-0 items-center justify-center rounded-xl border border-white/10 bg-[#0b0c10]"
       style={{ width: size, height: size }}
     >
-      <svg viewBox="0 0 32 32" className="h-[62%] w-[62%]" fill="none" aria-hidden="true">
-        <path
-          d="M2 17h6l3-7 5 14 4-10 2 3h8"
-          stroke="#d0ff4f"
-          strokeWidth={2.6}
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      </svg>
-      <span className="absolute -right-0.5 -top-0.5">
-        <LiveDot />
-      </span>
+      <LogoMark className="h-[72%] w-[72%]" />
     </div>
   );
 }
