@@ -398,14 +398,42 @@ function buildDynamicDiscoveryResponse(
   };
 }
 
+/**
+ * Precomputed personas carry product picks matched on noisy cluster keywords (e.g. "WFH Gut
+ * Health Seekers" got earrings). Re-pick from what the persona is about: its name, tagline,
+ * triggers and ad copy. Extra picks must share the best match's category.
+ */
+export function withPersonaProducts(resp: PersonaDiscoveryResponse, catalog: Product[]): PersonaDiscoveryResponse {
+  return {
+    ...resp,
+    personas: resp.personas.map((p) => {
+      const about = `${p.persona_name} ${p.tagline} ${p.buying_triggers.join(" ")} ${p.ad_kit.ad_headlines.join(" ")} ${p.ad_kit.ad_primary_copy}`;
+      const ranked = rankCatalog(catalog, about, null, 6);
+      const top = ranked[0];
+      if (!top || top.score <= 0) return p;
+      const picks = ranked
+        .filter((r) => r === top || (r.product.category === top.product.category && r.score >= 0.4 * top.score))
+        .slice(0, 3)
+        .map((r) => r.product);
+      return { ...p, recommended_skus: picks };
+    }),
+  };
+}
+
+const snapshotCache = new Map<string, PersonaDiscoveryResponse>();
+function snapshotFor(key: string, ctx: CartPulseContext): PersonaDiscoveryResponse | undefined {
+  if (!SNAPSHOTS[key]) return undefined;
+  if (!snapshotCache.has(key)) snapshotCache.set(key, withPersonaProducts(SNAPSHOTS[key], getActiveCatalogForContext(ctx)));
+  return snapshotCache.get(key);
+}
+
 export function getPersonas(ctx: CartPulseContext): PersonaDiscoveryResponse {
   if (ctx.preset === "amazon_public") {
-    return SNAPSHOTS["amazon_public|All|All"] || Object.values(SNAPSHOTS)[0];
+    return snapshotFor("amazon_public|All|All", ctx) || Object.values(SNAPSHOTS)[0];
   }
   const key = `d2c_curated|${ctx.domain || "All"}|${ctx.subNiche || "All"}`;
-  if (!ctx.customPrompt && SNAPSHOTS[key]) {
-    return SNAPSHOTS[key];
-  }
+  const snapshot = ctx.customPrompt ? undefined : snapshotFor(key, ctx);
+  if (snapshot) return snapshot;
 
   let filtered = D2C_SIGNALS;
   if (ctx.domain && ctx.domain !== "All") {
