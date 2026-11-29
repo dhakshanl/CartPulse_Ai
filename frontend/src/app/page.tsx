@@ -224,6 +224,7 @@ export default function HomePage() {
   };
 
   const activeIdx = STAGES.findIndex((s) => s.id === tab);
+  const shopperView = Boolean(landing) && tab === "storefront";
 
   // Guided demo: research → personas → places → pitch → simulated ad click → purchase.
   // The sample posts only cover the sample categories, so use the store's products only with live research.
@@ -448,15 +449,18 @@ export default function HomePage() {
         </header>
 
         <main className="mx-auto w-full max-w-[1280px] flex-1 space-y-6 px-4 py-6 sm:px-8 sm:py-8">
-          <ResearchBar
-            live={researchLive}
-            sources={researchSources}
-            loading={loading}
-            onResearch={runProductResearch}
-            inputRef={researchInputRef}
-          />
+          {/* A shopper arriving from an ad sees the store first, not the seller's research tools. */}
+          {!shopperView && (
+            <ResearchBar
+              live={researchLive}
+              sources={researchSources}
+              loading={loading}
+              onResearch={runProductResearch}
+              inputRef={researchInputRef}
+            />
+          )}
 
-          {data && !data.research_meta && !loading && (
+          {data && !data.research_meta && !loading && !shopperView && (
             <p className="flex items-center gap-2 px-1 text-xs text-fog-500">
               <LiveDot color="#f5b301" />
               Showing sample shoppers. Type your product above to find your own buyers.
