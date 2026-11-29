@@ -28,6 +28,12 @@ const SOURCE_ROWS: { id: string; name: string; what: string; terms: string }[] =
     what: "Sends one persona ad to a person who scans the QR and taps Start. Their chat is not stored.",
     terms: "Telegram bots can only message people who started them",
   },
+  {
+    id: "whatsapp",
+    name: "WhatsApp ad preview",
+    what: "A QR that opens WhatsApp with the ad typed in. You pick the chat and press send.",
+    terms: "Nothing is sent by CartPulse; no WhatsApp account is used",
+  },
 ];
 
 function Section({ icon: Icon, title, children }: { icon: typeof Eye; title: string; children: React.ReactNode }) {
@@ -96,7 +102,7 @@ export default function DataUsePanel({
             </thead>
             <tbody className="divide-y divide-white/[0.05]">
               {SOURCE_ROWS.map((s) => {
-                const onRequest = s.id === "shopify" || s.id === "telegram";
+                const onRequest = s.id === "shopify" || s.id === "telegram" || s.id === "whatsapp";
                 const on = onRequest || sources.includes(s.id);
                 return (
                   <tr key={s.id} className="align-top">
