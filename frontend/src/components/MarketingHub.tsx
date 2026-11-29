@@ -13,10 +13,11 @@ import {
   MessageCircle,
   Send,
   ShoppingBag,
+  Smartphone,
 } from "lucide-react";
 import { api, PersonaCluster, PersonaDiscoveryResponse, TelegramAdPayload } from "@/lib/api";
 import { seriesColor } from "@/lib/palette";
-import TelegramSend from "./TelegramSend";
+import SendToPhone from "./SendToPhone";
 import { SectionHeader, Swatch, formatPrice } from "./ui";
 
 interface Props {
@@ -100,8 +101,8 @@ export default function MarketingHub({ data, onSimulateAdClick, storeName }: Pro
 
   return (
     <div className="space-y-6">
-      {telegramAd && telegramBot && (
-        <TelegramSend ad={telegramAd} botUsername={telegramBot} onClose={() => setTelegramAd(null)} />
+      {telegramAd && (
+        <SendToPhone ad={telegramAd} botUsername={telegramBot} onClose={() => setTelegramAd(null)} />
       )}
       <SectionHeader
         index="03"
@@ -192,12 +193,10 @@ export default function MarketingHub({ data, onSimulateAdClick, storeName }: Pro
               Simulate ad click
               <ArrowRight className="h-4 w-4" />
             </button>
-            {telegramBot && (
-              <button onClick={openTelegram} className="btn-ghost">
-                <Send className="h-4 w-4 text-[#2aabee]" />
-                Send to my phone
-              </button>
-            )}
+            <button onClick={openTelegram} className="btn-ghost">
+              <Smartphone className="h-4 w-4 text-pulse-400" />
+              Send to my phone
+            </button>
             <button onClick={() => copy(`kit-${persona.cluster_id}`, adKitText(persona))} className="btn-ghost">
               {copied === `kit-${persona.cluster_id}` ? <Check className="h-4 w-4 text-good" /> : <Copy className="h-4 w-4" />}
               {copied === `kit-${persona.cluster_id}` ? "Copied" : "Copy kit"}
