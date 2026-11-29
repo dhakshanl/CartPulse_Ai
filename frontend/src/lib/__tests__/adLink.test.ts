@@ -17,7 +17,9 @@ test("shop link carries the persona and the source", () => {
   const url = new URL(adShopUrl(ORIGIN, AD, "whatsapp", 60));
   assert.equal(url.searchParams.get("utm_source"), "whatsapp");
   assert.equal(url.searchParams.get("ad_persona"), "Humid & Serum Seekers");
-  assert.equal(url.searchParams.get("ad_query")!.length, 60);
+  const q = url.searchParams.get("ad_query")!;
+  assert.ok(q.length <= 60 && AD.query.startsWith(q), "shortened from the start");
+  assert.ok(AD.query[q.length] === " ", "cut at a word boundary");
 });
 
 test("WhatsApp message has headline, product and a link that opens the store", () => {

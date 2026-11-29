@@ -11,13 +11,21 @@ export type SharedAd = {
   query: string;
 };
 
+/** Shorten at a word boundary so the shopper's question doesn't end mid-word. */
+function clipWords(text: string, max: number): string {
+  if (text.length <= max) return text;
+  const cut = text.slice(0, max);
+  const lastSpace = cut.lastIndexOf(" ");
+  return lastSpace > max * 0.5 ? cut.slice(0, lastSpace) : cut;
+}
+
 /** Opens CartPulse straight into the copilot for this persona (read by the home page). */
 export function adShopUrl(origin: string, ad: SharedAd, source: string, maxQuery = 160): string {
   const params = new URLSearchParams({
     tab: "storefront",
     ad_persona: ad.personaName,
     ad_headline: ad.headline,
-    ad_query: ad.query.slice(0, maxQuery),
+    ad_query: clipWords(ad.query, maxQuery),
     utm_source: source,
     utm_medium: "message",
     utm_campaign: `persona_${ad.personaId}`,
