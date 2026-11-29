@@ -46,7 +46,51 @@ Seller Selects Domain / Sub-Niche (Healthcare, Education, Skincare, Ethnic Wear,
 
 ---
 
-## Datasets (`data/`)
+## Tech Stack — Currently Implemented
+
+### Frontend &amp; Design System (`frontend/`)
+| Layer | Technology | Usage in CartPulse AI |
+|---|---|---|
+| **Framework** | **Next.js `15.5.29`** (App Router) | Static UI shell + dynamic server-rendered `/api/[...slug]` routes |
+| **Runtime &amp; Language** | **React `19`** + **TypeScript `5.8`** | Strictly typed client workspace, SSE stream reader, `localStorage` catalog/campaign state |
+| **Styling &amp; Fonts** | **Tailwind CSS `v4`** (`@tailwindcss/postcss`), **`next/font/google`**, **`lucide-react` `0.475`** | `Pulse OS` dark tokens (`Inter`, `Space Grotesk`, `JetBrains Mono`) and vector iconography |
+| **Core UX Modules** | Custom React Components | `CommandPalette`, `DemoTour` (`Start demo`), `DataUsePanel` (`How we use data`), `PipelineLoader`, `PersonaExplorer` (2D intent map + table), `SalesAreasPanel` (budget split), `MarketingHub` (Feed/IG Reel/WhatsApp previews), `ShopifyConnect`, `ResearchBar`, `ResearchSources`, `StorefrontCopilot` (SSE + Web Speech voice + ticket receipt) |
+| **Unit Testing** | **`tsx` (`tsx --test`)** | Unit tests for multi-currency budget extraction (`budget.test.ts`) &amp; Shopify import security (`shopify.test.ts`) |
+
+### Vercel Serverless API, Live Research &amp; Shopify Engine (`frontend/src/app/api/` &amp; `frontend/src/lib/`)
+| Layer | Technology | Usage in CartPulse AI |
+|---|---|---|
+| **Hosting &amp; Router** | **Vercel** (`frontend/vercel.json`, Node.js runtime, `maxDuration: 30s`) + **`/api/[...slug]`** | Single-project Vercel deployment serving all APIs when `NEXT_PUBLIC_API_URL` is unset |
+| **Serverless ML Engine** | **`serverPipeline.ts`**, **`precomputed_snapshots.json`**, **`budget.ts`** | Multi-domain UMAP+KMeans+GMM snapshots, cookie context (`cartpulse_ctx`), TF-IDF cosine visitor matching, multi-currency bundle budgeting &amp; SSE streaming |
+| **Live Shopper Research** | **YouTube Data API v3** (`regionCode=IN`), **Reddit Data API (OAuth, opt-in)**, **TypeScript PCA + K-Means + Spherical GMM**, **`gemini-embedding-001` / TF-IDF**, **`gemini-3.5-flash-lite`** | Privacy-scrubbed real-shopper clustering (`clean.ts`, `embed.ts`, `cluster.ts`, `name.ts`, `rateLimit.ts`), capped at 6 runs / 10 min, with demo fallback |
+| **Shopify Integration** | **Shopify `/products.json`**, **Storefront API** (`X-Shopify-Storefront-Access-Token`), **`mock.shop`** | Imports up to 250 real SKUs in store currency with SSRF public-HTTPS host &amp; redirect validation (`shopify.ts`) |
+
+### Python ML &amp; Optional Local Backend (`backend/`)
+| Layer | Technology | Usage in CartPulse AI |
+|---|---|---|
+| **Web API** | **FastAPI `>=0.115`**, **Uvicorn**, **Pydantic `>=2.10`**, **`python-multipart`** | Local Python REST + SSE server mirroring serverless routes |
+| **ML &amp; Embeddings** | **`umap-learn`**, **`scikit-learn`** (`KMeans`, `GaussianMixture`, `TF-IDF`, `TruncatedSVD`), **`numpy>=2.0`**, **`pandas`**, **`scipy`** | 8D UMAP clustering + 2D UMAP projection, Silhouette search (`K = 3..8`), GMM soft membership &amp; multi-currency budgeting (`budget.py`) |
+| **Generative AI &amp; Retrieval** | **`google-genai` `>=2.15`**, **`chromadb>=1.0`** *(optional in-memory)* | `gemini-embedding-001` + `gemini-3.5-flash-lite` structured naming &amp; grounded `products`/`reviews` retrieval with cosine fallback |
+| **Testing &amp; Tooling** | **`pytest` `>=8.3`**, **`httpx`**, **`precompute_cache.py`** | Pipeline, budget, retrieval &amp; OpenAPI endpoint tests (`backend/tests/`) + snapshot exporter |
+
+---
+
+## Tech Stack — Planned / To Be Implemented (Roadmap)
+
+The following capabilities are **not yet implemented** in the hackathon MVP and form the post-hackathon production roadmap:
+
+| Area | Planned Tech Stack | Target Capability |
+|---|---|---|
+| **Authenticated Storefront Webhooks** | **Shopify OAuth App &amp; Webhooks**, **WooCommerce REST API**, **ONDC Seller Hooks** | Automatic inventory sync, live search-log ingestion, cart abandonment events &amp; real order attribution |
+| **Direct Ad &amp; Messaging Push** | **Meta Marketing API**, **Google Ads API**, **WhatsApp Business Cloud API** (Gupshup / Interakt) | Push approved Persona Ad Kits, negative keywords, geo-radius targets &amp; WhatsApp recovery flows in 1 click |
+| **Persistent Storage &amp; Distributed Cache** | **PostgreSQL** + **`pgvector` / Qdrant / Hosted Chroma**, **Redis** | Multi-tenant seller workspaces, durable campaign/ROAS attribution logs &amp; shared distributed rate limiting |
+| **Incremental Online Clustering** | **HDBSCAN / River (online clustering)**, **Background Workers (Inngest / Trigger.dev / Celery)** | Continuous persona updates as new customer reviews arrive without full recomputation |
+| **Live Voice &amp; Visual Commerce** | **Gemini Live API (WebRTC/WebSocket)**, **Multimodal Visual Search** | Low-latency bilingual voice shopping copilot (English/Hindi/regional) &amp; photo-to-bundle SKU matching |
+| **Auth, Billing &amp; Observability** | **Clerk / Auth.js**, **Razorpay / Stripe Billing**, **OpenTelemetry / Langfuse**, **GitHub Actions CI** | Role-based team access, usage metering, LLM grounding/latency tracing &amp; automated CI test/deploy gates |
+
+---
+
+## Datasets (`data/` &amp; `frontend/src/data/`)
 - [catalog.json](data/catalog.json) — **30 curated Indian D2C SKUs** across **Skincare**, **Healthcare**, **Education**, **Ethnic Wear**, and **Jewelry &amp; Gifting** (3 sub-niches per domain).
 - [signals.json](data/signals.json) — **90 region-tagged shopper signals** (`instagram_dm`, `whatsapp_inquiry`, `search_query`, `review`, `cart_exit`).
 - [precomputed_personas.json](data/precomputed_personas.json) — Precomputed startup cache for instant `&lt;50ms` initial load on free hosting.
@@ -67,6 +111,9 @@ Seller Selects Domain / Sub-Niche (Healthcare, Education, Skincare, Ethnic Wear,
 | `POST` | `/api/personas/classify-visitor` | Project live visitor query into 2D UMAP + GMM soft probabilities |
 | `POST` | `/api/copilot/recommend` | Recommend grounded in-stock bundle + optional UTM persona context |
 | `POST` | `/api/copilot/recommend/stream` | SSE streaming version (token-by-token) with evidence in initial event |
+| `GET` | `/api/research/status` | Check whether live YouTube/Reddit research keys are configured |
+| `POST` | `/api/research` | Build personas from live YouTube/Reddit shopper comments (or demo signals) |
+| `POST` | `/api/shopify/import` | Import up to 250 published SKUs from Shopify `/products.json`, Storefront API, or `mock.shop` |
 
 ---
 
