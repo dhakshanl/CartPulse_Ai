@@ -1,27 +1,45 @@
 "use client";
 
 import React, { useState } from "react";
-import { ArrowRight, Radar } from "lucide-react";
+import { ArrowRight, KeyRound, Radar } from "lucide-react";
+import type { LiveSourceId, ResearchSourceSettings, ResearchSourceStatus } from "@/lib/api";
+import { activeSources, isSourceOn, sourceHasKey } from "@/lib/researchSources";
 import { LiveDot } from "./ui";
 
 const EXAMPLES = ["gel sunscreen", "anti tarnish earrings", "probiotic supplement", "kurta set for haldi"];
 
-const SOURCE_NAMES: Record<string, string> = { youtube: "YouTube", reddit: "Reddit" };
-
 export default function ResearchBar({
-  live,
-  sources = [],
+  available,
+  settings,
+  onSettingsChange,
   loading,
   onResearch,
   inputRef,
 }: {
-  live: boolean | null;
-  sources?: string[];
+  /** Live sources the server knows about; null while loading. */
+  available: ResearchSourceStatus[] | null;
+  settings: ResearchSourceSettings;
+  onSettingsChange: (settings: ResearchSourceSettings) => void;
   loading: boolean;
   onResearch: (query: string) => void;
   inputRef?: React.Ref<HTMLInputElement>;
 }) {
   const [query, setQuery] = useState("");
+  const [keysOpen, setKeysOpen] = useState(false);
+  const active = available ? activeSources(available, settings) : [];
+
+  function toggle(source: ResearchSourceStatus) {
+    const on = !isSourceOn(source, settings);
+    onSettingsChange({ ...settings, enabled: { ...settings.enabled, [source.id]: on } });
+    // Switched on without a key: show where to add one.
+    if (on && !sourceHasKey(source, settings)) setKeysOpen(true);
+  }
+
+  function setKey(name: keyof ResearchSourceSettings["keys"], value: string) {
+    onSettingsChange({ ...settings, keys: { ...settings.keys, [name]: value } });
+  }
+
+  const serverHasKey = (id: LiveSourceId) => Boolean(available?.find((x) => x.id === id)?.serverKey);
 
   function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -38,8 +56,8 @@ export default function ResearchBar({
             <span className="eyebrow">Research real shoppers</span>
           </div>
           <p className="mt-1.5 text-sm leading-snug text-fog-400">
-            Type your product. We read public YouTube review comments, remove names and links, and
-            find the buyer groups.
+            Type your product. We read public posts from the sources you switch on, remove names and
+            links, and find the buyer groups.
           </p>
         </div>
 
@@ -63,18 +81,58 @@ export default function ResearchBar({
           </div>
           <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[11.5px]">
             <span className="inline-flex items-center gap-1.5 text-fog-500">
-              {live === null ? (
+              {available === null ? (
                 "Checking sources…"
-              ) : live ? (
+              ) : active.length > 0 ? (
                 <>
-                  <LiveDot /> Live: {sources.map((s) => SOURCE_NAMES[s] ?? s).join(" + ") || "public posts"}
+                  <LiveDot /> Live
                 </>
               ) : (
                 <>
-                  <LiveDot color="#f5b301" /> Demo mode: API keys not set, uses simulated sample data
+                  <LiveDot color="#f5b301" /> Demo mode: simulated sample data
                 </>
               )}
             </span>
+            {available?.map((source) => {
+              const on = isSourceOn(source, settings);
+              const ready = on && sourceHasKey(source, settings);
+              return (
+                <button
+                  key={source.id}
+                  type="button"
+                  role="switch"
+                  aria-checked={on}
+                  disabled={loading}
+                  onClick={() => toggle(source)}
+                  title={source.note}
+                  className={`inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 transition disabled:opacity-40 ${
+                    ready
+                      ? "border-pulse-400/40 bg-pulse-400/10 text-fog-50"
+                      : on
+                        ? "border-[#f5b301]/40 text-[#f5b301]"
+                        : "border-white/[0.08] text-fog-500 hover:text-fog-50"
+                  }`}
+                >
+                  <span
+                    className="h-1.5 w-1.5 rounded-full"
+                    style={{ backgroundColor: ready ? "#d0ff4f" : on ? "#f5b301" : "#5b6472" }}
+                  />
+                  {source.label}
+                  {on && !ready ? " · needs key" : ""}
+                </button>
+              );
+            })}
+            {available && available.length > 0 && (
+              <button
+                type="button"
+                onClick={() => setKeysOpen((o) => !o)}
+                aria-expanded={keysOpen}
+                className="inline-flex items-center gap-1 text-fog-500 hover:text-fog-50"
+              >
+                <KeyRound className="h-3 w-3" />
+                Keys
+              </button>
+            )}
             <span className="text-fog-600">·</span>
             {EXAMPLES.map((ex) => (
               <button
@@ -91,6 +149,64 @@ export default function ResearchBar({
               </button>
             ))}
           </div>
+
+          {keysOpen && available && (
+            <div className="mt-3 rounded-xl border border-white/[0.08] bg-ink-950/50 p-3 text-xs">
+              <p className="leading-relaxed text-fog-500">
+                Use your own keys if the server has none. They stay in this browser and are sent only
+                with your research requests; our server never stores them.
+              </p>
+              <div className="mt-3 grid gap-3 sm:grid-cols-3">
+                <label className="block">
+                  <span className="text-fog-400">
+                    YouTube API key{serverHasKey("youtube") ? " (optional, server has one)" : ""}
+                  </span>
+                  <input
+                    type="password"
+                    value={settings.keys.youtubeKey ?? ""}
+                    onChange={(e) => setKey("youtubeKey", e.target.value)}
+                    placeholder="AIza…"
+                    autoComplete="off"
+                    className="field mt-1.5 font-mono text-xs"
+                  />
+                </label>
+                <label className="block">
+                  <span className="text-fog-400">
+                    Reddit client ID{serverHasKey("reddit") ? " (optional, server has one)" : ""}
+                  </span>
+                  <input
+                    value={settings.keys.redditClientId ?? ""}
+                    onChange={(e) => setKey("redditClientId", e.target.value)}
+                    autoComplete="off"
+                    className="field mt-1.5 font-mono text-xs"
+                  />
+                </label>
+                <label className="block">
+                  <span className="text-fog-400">Reddit client secret</span>
+                  <input
+                    type="password"
+                    value={settings.keys.redditClientSecret ?? ""}
+                    onChange={(e) => setKey("redditClientSecret", e.target.value)}
+                    autoComplete="off"
+                    className="field mt-1.5 font-mono text-xs"
+                  />
+                </label>
+              </div>
+              <p className="mt-2 text-fog-600">
+                YouTube: Google Cloud, APIs &amp; Services, Credentials, with YouTube Data API v3 turned on.
+                Reddit: reddit.com/prefs/apps, create a &ldquo;script&rdquo; app (non-commercial use only).
+              </p>
+              {(settings.keys.youtubeKey || settings.keys.redditClientId || settings.keys.redditClientSecret) && (
+                <button
+                  type="button"
+                  onClick={() => onSettingsChange({ ...settings, keys: {} })}
+                  className="mt-2 text-fog-500 hover:text-bad"
+                >
+                  Forget my keys
+                </button>
+              )}
+            </div>
+          )}
         </form>
       </div>
     </section>

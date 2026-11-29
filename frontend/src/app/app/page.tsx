@@ -18,9 +18,18 @@ import {
   PersonaCluster,
   PersonaDiscoveryResponse,
   Product,
+  ResearchSourceSettings,
+  ResearchSourceStatus,
   ShopifyImport,
   toResearchSnapshot,
 } from "@/lib/api";
+import {
+  EMPTY_SOURCE_SETTINGS,
+  activeSources,
+  loadSourceSettings,
+  saveSourceSettings,
+  sourcesForRequest,
+} from "@/lib/researchSources";
 import PersonaExplorer from "@/components/PersonaExplorer";
 import MarketingHub from "@/components/MarketingHub";
 import StorefrontCopilot, { AdLanding } from "@/components/StorefrontCopilot";
@@ -58,8 +67,9 @@ export default function HomePage() {
   const [loading, setLoading] = useState(true);
   const [loadingLabel, setLoadingLabel] = useState<string | undefined>();
   const [loadingVariant, setLoadingVariant] = useState<"ml" | "research">("ml");
-  const [researchLive, setResearchLive] = useState<boolean | null>(null);
-  const [researchSources, setResearchSources] = useState<string[]>([]);
+  // Live sources the server offers (null while loading) and the seller's runtime choice.
+  const [sourceStatus, setSourceStatus] = useState<ResearchSourceStatus[] | null>(null);
+  const [sourceSettings, setSourceSettings] = useState<ResearchSourceSettings>(EMPTY_SOURCE_SETTINGS);
   const [error, setError] = useState<string | null>(null);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [dataUseOpen, setDataUseOpen] = useState(false);
@@ -89,6 +99,17 @@ export default function HomePage() {
       // storage full or disabled: keep it in memory only
     }
   }
+
+  function changeSourceSettings(next: ResearchSourceSettings) {
+    setSourceSettings(next);
+    saveSourceSettings(next);
+  }
+
+  const researchSources = useMemo(
+    () => activeSources(sourceStatus ?? [], sourceSettings),
+    [sourceStatus, sourceSettings]
+  );
+  const researchLive = sourceStatus === null ? null : researchSources.length > 0;
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
@@ -124,10 +145,10 @@ export default function HomePage() {
     api
       .researchStatus()
       .then((s) => {
-        setResearchLive(s.live);
-        setResearchSources(s.sources);
+        setSourceStatus(s.available);
       })
-      .catch(() => setResearchLive(false));
+      .catch(() => setSourceStatus([]));
+    setSourceSettings(loadSourceSettings());
 
     // Opened from an ad link (e.g. "Shop" in the Telegram message): go straight to the store.
     const params = new URLSearchParams(window.location.search);
@@ -156,7 +177,9 @@ export default function HomePage() {
     setLoadingLabel(`Reading what shoppers say about “${query}”`);
     setError(null);
     try {
-      const res = await api.researchProduct(query, shopify?.products ?? null);
+      // Status not loaded: send no choice, so the server uses its defaults.
+      const sources = sourceStatus?.length ? sourcesForRequest(sourceStatus, sourceSettings) : null;
+      const res = await api.researchProduct(query, shopify?.products ?? null, sources);
       setData(res);
       setActiveAdPersona(null);
       setTab("explorer");
@@ -467,8 +490,9 @@ export default function HomePage() {
           {/* A shopper arriving from an ad sees the store first, not the seller's research tools. */}
           {!shopperView && (
             <ResearchBar
-              live={researchLive}
-              sources={researchSources}
+              available={sourceStatus}
+              settings={sourceSettings}
+              onSettingsChange={changeSourceSettings}
               loading={loading}
               onResearch={runProductResearch}
               inputRef={researchInputRef}

@@ -131,6 +131,32 @@ export interface ResearchMeta {
   fetched_at: string;
 }
 
+export type LiveSourceId = "youtube" | "reddit";
+
+/** One live source as the server reports it. */
+export interface ResearchSourceStatus {
+  id: LiveSourceId;
+  label: string;
+  /** The server has its own key for this source. */
+  serverKey: boolean;
+  /** Runs when the seller has not chosen. */
+  defaultOn: boolean;
+  note: string;
+}
+
+export interface ResearchStatus {
+  live: boolean;
+  /** Sources on by default. */
+  sources: string[];
+  available: ResearchSourceStatus[];
+}
+
+/** The seller's runtime choice: which sources to read, and their own keys (kept in this browser). */
+export interface ResearchSourceSettings {
+  enabled: Partial<Record<LiveSourceId, boolean>>;
+  keys: { youtubeKey?: string; redditClientId?: string; redditClientSecret?: string };
+}
+
 export interface ClassifyVisitorResponse {
   query: string;
   umap_x: number;
@@ -310,11 +336,11 @@ export const api = {
     });
   },
   // Research lives only in the Next.js API routes (not the FastAPI backend), so always call same-origin.
-  researchStatus: async (): Promise<{ live: boolean; sources: string[] }> => {
+  researchStatus: async (): Promise<ResearchStatus> => {
     const res = await fetch("/api/research/status", { cache: "no-store" });
-    if (!res.ok) return { live: false, sources: [] };
-    const body = (await res.json()) as { live: boolean; sources?: string[] };
-    return { live: body.live, sources: body.sources ?? [] };
+    if (!res.ok) return { live: false, sources: [], available: [] };
+    const body = (await res.json()) as Partial<ResearchStatus>;
+    return { live: Boolean(body.live), sources: body.sources ?? [], available: body.available ?? [] };
   },
   // Telegram lives only in the Next.js API routes.
   telegramStatus: async (): Promise<{ enabled: boolean; username: string | null }> => {
@@ -352,11 +378,28 @@ export const api = {
     if (!res.ok) throw new Error(json.detail || `Import failed (${res.status})`);
     return json as ShopifyImport;
   },
-  researchProduct: async (query: string, catalog?: Product[] | null): Promise<PersonaDiscoveryResponse> => {
+  researchProduct: async (
+    query: string,
+    catalog?: Product[] | null,
+    sources?: { enabled: LiveSourceId[]; keys: ResearchSourceSettings["keys"] } | null
+  ): Promise<PersonaDiscoveryResponse> => {
     const res = await fetch("/api/research", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ query, ...(catalog ? { catalog } : {}) }),
+      body: JSON.stringify({
+        query,
+        ...(catalog ? { catalog } : {}),
+        ...(sources
+          ? {
+              sources: sources.enabled,
+              keys: {
+                youtube_key: sources.keys.youtubeKey || undefined,
+                reddit_client_id: sources.keys.redditClientId || undefined,
+                reddit_client_secret: sources.keys.redditClientSecret || undefined,
+              },
+            }
+          : {}),
+      }),
       signal: AbortSignal.timeout(75000),
     });
     const json = (await res.json().catch(() => ({}))) as { detail?: string };

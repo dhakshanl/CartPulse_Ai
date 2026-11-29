@@ -13,7 +13,7 @@ const SOURCE_ROWS: { id: string; name: string; what: string; terms: string }[] =
   {
     id: "reddit",
     name: "Reddit Data API (opt-in)",
-    what: "Public posts in Indian shopping subreddits. Off unless REDDIT_ENABLED=true.",
+    what: "Public posts in Indian shopping subreddits. Off unless you switch it on in the research bar.",
     terms: "Reddit Data API Terms",
   },
   {
