@@ -17,16 +17,17 @@ function makeNonce(): string {
   return btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
 
+/** QR as an SVG data URL: vector, so it stays sharp (and scannable) at any display size. */
 function useQr(text: string): string | null {
   const [qr, setQr] = useState<string | null>(null);
   useEffect(() => {
-    QRCode.toDataURL(text, {
+    QRCode.toString(text, {
+      type: "svg",
       margin: 1,
-      width: 480,
       errorCorrectionLevel: "L",
       color: { dark: "#0b0c10", light: "#ffffff" },
     })
-      .then(setQr)
+      .then((svg) => setQr(`data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`))
       .catch(() => setQr(null));
   }, [text]);
   return qr;
@@ -38,9 +39,9 @@ function QrBox({ qr, alt, overlay }: { qr: string | null; alt: string; overlay?:
       <div className="relative rounded-2xl bg-white p-3">
         {qr ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={qr} alt={alt} className="h-56 w-56" />
+          <img src={qr} alt={alt} className="h-60 w-60" />
         ) : (
-          <div className="skeleton h-56 w-56" />
+          <div className="skeleton h-60 w-60" />
         )}
         {overlay && (
           <div className="absolute inset-0 flex items-center justify-center rounded-2xl bg-white/90">{overlay}</div>
