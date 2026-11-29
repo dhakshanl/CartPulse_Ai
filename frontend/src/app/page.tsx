@@ -1,12 +1,10 @@
 "use client";
 
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowRight,
   Command as CommandIcon,
   Compass,
-  Database,
-  Layers,
   MapPin,
   Play,
   Megaphone,
@@ -14,12 +12,9 @@ import {
   RefreshCw,
   ShieldCheck,
   ShoppingBag,
-  Sparkles,
-  Upload,
 } from "lucide-react";
 import {
   api,
-  DomainInfo,
   PersonaCluster,
   PersonaDiscoveryResponse,
   Product,
@@ -39,17 +34,6 @@ import DemoTour, { TourStep } from "@/components/DemoTour";
 import { Logo, LiveDot, PulseLine } from "@/components/ui";
 
 type Tab = "explorer" | "areas" | "marketing" | "storefront";
-type Preset = "d2c_curated" | "amazon_public";
-
-interface Campaign {
-  id: string;
-  personaId: number;
-  personaName: string;
-  headline: string;
-  utmParams: string;
-  createdAt: string;
-}
-
 const STAGES: {
   id: Tab;
   num: string;
@@ -66,16 +50,10 @@ const STAGES: {
 export default function HomePage() {
   const [mounted, setMounted] = useState(false);
   const [tab, setTab] = useState<Tab>("explorer");
-  const [preset, setPreset] = useState<Preset>("d2c_curated");
-  const [domains, setDomains] = useState<DomainInfo[]>([]);
-  const [selectedDomain, setSelectedDomain] = useState<string>("All");
-  const [selectedSubNiche, setSelectedSubNiche] = useState<string>("All");
-  const [customDomain, setCustomDomain] = useState<string>("");
   const [data, setData] = useState<PersonaDiscoveryResponse | null>(null);
   const [catalog, setCatalog] = useState<Product[]>([]);
   const [activeAdPersona, setActiveAdPersona] = useState<PersonaCluster | null>(null);
   const [activeUtmPersonaId, setActiveUtmPersonaId] = useState<number | null>(null);
-  const [campaigns, setCampaigns] = useState<Campaign[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadingLabel, setLoadingLabel] = useState<string | undefined>();
   const [loadingVariant, setLoadingVariant] = useState<"ml" | "research">("ml");
@@ -87,22 +65,7 @@ export default function HomePage() {
   const [tourStep, setTourStep] = useState<number | null>(null);
   const [shopify, setShopify] = useState<ShopifyImport | null>(null);
   const [shopifyOpen, setShopifyOpen] = useState(false);
-  const fileInputRef = useRef<HTMLInputElement>(null);
-  const nicheInputRef = useRef<HTMLInputElement>(null);
   const researchInputRef = useRef<HTMLInputElement>(null);
-
-  useEffect(() => {
-    try {
-      const stored = localStorage.getItem("cartpulse-campaigns");
-      if (stored) setCampaigns(JSON.parse(stored));
-    } catch {
-      // Ignore parse errors
-    }
-  }, []);
-
-  useEffect(() => {
-    if (mounted) localStorage.setItem("cartpulse-campaigns", JSON.stringify(campaigns));
-  }, [campaigns, mounted]);
 
   // A connected Shopify catalog lives in this browser only.
   useEffect(() => {
@@ -138,24 +101,14 @@ export default function HomePage() {
 
   const researchSnapshot = useMemo(() => toResearchSnapshot(data), [data]);
 
-  const availableSubNiches = useMemo(() => {
-    const match = domains.find((d) => d.domain === selectedDomain);
-    return match ? match.sub_niches.filter((s) => s !== "All") : [];
-  }, [domains, selectedDomain]);
-
   async function loadInitial() {
     setLoading(true);
     setLoadingLabel(undefined);
     setError(null);
     try {
-      const [personasRes, catalogRes, domainsRes] = await Promise.all([
-        api.getPersonas(),
-        api.getCatalog(),
-        api.getDomains(),
-      ]);
+      const [personasRes, catalogRes] = await Promise.all([api.getPersonas(), api.getCatalog()]);
       setData(personasRes);
       setCatalog(catalogRes);
-      setDomains(domainsRes.filter((d) => d.domain !== "All"));
     } catch (err) {
       setError(err instanceof Error ? err.message : "Unable to reach the CartPulse API.");
     } finally {
@@ -183,9 +136,6 @@ export default function HomePage() {
     try {
       const res = await api.researchProduct(query, shopify?.products ?? null);
       setData(res);
-      setPreset("d2c_curated");
-      setSelectedDomain("Research");
-      setSelectedSubNiche("All");
       setActiveAdPersona(null);
       setTab("explorer");
       return true;
@@ -198,107 +148,7 @@ export default function HomePage() {
     }
   }
 
-  const runDomainDiscovery = useCallback(
-    async (domain: string, subNiche: string, customPrompt = "") => {
-      setPreset("d2c_curated");
-      setSelectedDomain(domain);
-      setSelectedSubNiche(subNiche);
-      setLoading(true);
-      setLoadingLabel(
-        domain === "Custom"
-          ? `Reading the market for “${customPrompt}”`
-          : domain === "All"
-            ? "Reading every domain at once"
-            : `Reading the ${subNiche !== "All" ? subNiche : domain} market`
-      );
-      setError(null);
-      try {
-        const personasRes = await api.discoverDomain(domain, subNiche, customPrompt, true);
-        const catalogRes = await api.getCatalog();
-        setData(personasRes);
-        setCatalog(catalogRes);
-        setActiveAdPersona(null);
-      } catch (err) {
-        setError(err instanceof Error ? err.message : "Failed to analyze domain.");
-      } finally {
-        setLoading(false);
-      }
-    },
-    []
-  );
-
-  const handlePresetSwitch = useCallback(async (nextPreset: Preset) => {
-    setPreset(nextPreset);
-    setSelectedDomain("All");
-    setSelectedSubNiche("All");
-    setCustomDomain("");
-    setLoading(true);
-    setLoadingLabel(
-      nextPreset === "amazon_public" ? "Re-running on 120 real Amazon reviews" : undefined
-    );
-    setError(null);
-    try {
-      const personasRes = await api.loadPreset(nextPreset, true);
-      const catalogRes = await api.getCatalog();
-      setData(personasRes);
-      setCatalog(catalogRes);
-      setActiveAdPersona(null);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to switch dataset.");
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  async function handleCustomDomainSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    if (!customDomain.trim()) return;
-    await runDomainDiscovery("Custom", "All", customDomain.trim());
-  }
-
-  async function handleFileUpload(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    setLoading(true);
-    setLoadingLabel(`Clustering ${file.name}`);
-    setError(null);
-    try {
-      const res = await api.uploadSignals(file);
-      setData(res);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "CSV/JSON upload failed.");
-    } finally {
-      setLoading(false);
-      if (fileInputRef.current) fileInputRef.current.value = "";
-    }
-  }
-
   function handleSimulateAdClick(persona: PersonaCluster) {
-    setActiveAdPersona(persona);
-    setActiveUtmPersonaId(persona.cluster_id);
-    setTab("storefront");
-  }
-
-  function handleLaunchCampaign(persona: PersonaCluster) {
-    const utmParams = new URLSearchParams({
-      utm_source: "meta",
-      utm_medium: "social",
-      utm_campaign: `persona_${persona.cluster_id}`,
-      utm_content: (persona.ad_kit.ad_headlines[0] ?? "").replace(/\s+/g, "_").slice(0, 50),
-      utm_term: persona.persona_name.replace(/\s+/g, "_"),
-    }).toString();
-
-    setCampaigns((prev) => [
-      {
-        id: `camp_${Date.now()}`,
-        personaId: persona.cluster_id,
-        personaName: persona.persona_name,
-        headline: persona.ad_kit.ad_headlines[0] ?? "",
-        utmParams,
-        createdAt: new Date().toISOString(),
-      },
-      ...prev,
-    ]);
     setActiveAdPersona(persona);
     setActiveUtmPersonaId(persona.cluster_id);
     setTab("storefront");
@@ -313,60 +163,13 @@ export default function HomePage() {
       icon: s.icon,
       run: () => setTab(s.id),
     }));
-    list.push({
-      id: "domain-all",
-      group: "Domains",
-      label: "All domains",
-      icon: Layers,
-      run: () => runDomainDiscovery("All", "All"),
-    });
-    for (const d of domains) {
-      list.push({
-        id: `domain-${d.domain}`,
-        group: "Domains",
-        label: d.domain,
-        hint: `${d.signal_count} signals`,
-        icon: Layers,
-        run: () => runDomainDiscovery(d.domain, "All"),
-      });
-      for (const sub of d.sub_niches.filter((x) => x !== "All")) {
-        list.push({
-          id: `sub-${d.domain}-${sub}`,
-          group: "Sub-niches",
-          label: `${d.domain} › ${sub}`,
-          icon: Sparkles,
-          run: () => runDomainDiscovery(d.domain, sub),
-        });
-      }
-    }
     list.push(
-      {
-        id: "preset-d2c",
-        group: "Dataset",
-        label: "KartAI multi-domain (curated D2C)",
-        icon: Database,
-        run: () => handlePresetSwitch("d2c_curated"),
-      },
-      {
-        id: "preset-amazon",
-        group: "Dataset",
-        label: "Amazon public data (120 reviews)",
-        icon: Database,
-        run: () => handlePresetSwitch("amazon_public"),
-      },
       {
         id: "research",
         group: "Actions",
         label: "Research a product from real shopper posts…",
         icon: Radar,
         run: () => setTimeout(() => researchInputRef.current?.focus(), 20),
-      },
-      {
-        id: "custom-niche",
-        group: "Actions",
-        label: "Analyze a custom niche…",
-        icon: Sparkles,
-        run: () => setTimeout(() => nicheInputRef.current?.focus(), 20),
       },
       {
         id: "shopify",
@@ -389,16 +192,9 @@ export default function HomePage() {
         icon: Play,
         run: () => setTourStep(0),
       },
-      {
-        id: "upload",
-        group: "Actions",
-        label: "Upload signals CSV / JSON",
-        icon: Upload,
-        run: () => fileInputRef.current?.click(),
-      }
     );
     return list;
-  }, [domains, runDomainDiscovery, handlePresetSwitch]);
+  }, []);
 
   if (!mounted) {
     return <div className="min-h-screen bg-ink-950" />;
@@ -408,9 +204,7 @@ export default function HomePage() {
     explorer: data ? `${data.personas.length} personas · K=${data.best_k}` : null,
     areas: data?.top_sales_areas[0]?.area_name ?? null,
     marketing: data ? `${data.personas.length} ad kits` : null,
-    storefront: campaigns.length
-      ? `${campaigns.length} campaigns live`
-      : `${(shopify?.products ?? catalog).length} SKUs${shopify ? " · Shopify" : ""}`,
+    storefront: `${(shopify?.products ?? catalog).length} SKUs${shopify ? " · Shopify" : ""}`,
   };
 
   const activeIdx = STAGES.findIndex((s) => s.id === tab);
@@ -455,15 +249,7 @@ export default function HomePage() {
       run: () => undefined,
     },
   ];
-  const contextLabel = data?.research_meta
-    ? `Research › ${data.research_meta.query}`
-    : preset === "amazon_public"
-      ? "Amazon public data"
-      : selectedDomain === "Custom"
-        ? customDomain || "Custom niche"
-        : selectedDomain === "All"
-          ? "All domains"
-          : `${selectedDomain}${selectedSubNiche !== "All" ? ` › ${selectedSubNiche}` : ""}`;
+  const contextLabel = data?.research_meta ? `Research › ${data.research_meta.query}` : "Sample shoppers";
 
   return (
     <div className="flex min-h-screen">
@@ -473,14 +259,6 @@ export default function HomePage() {
         <DemoTour steps={tourSteps} step={tourStep} onStep={setTourStep} onClose={() => setTourStep(null)} />
       )}
       <DataUsePanel open={dataUseOpen} onClose={() => setDataUseOpen(false)} sources={researchSources} />
-      <input
-        ref={fileInputRef}
-        type="file"
-        accept=".csv,.json"
-        onChange={handleFileUpload}
-        className="hidden"
-      />
-
       {/* ───────────── Journey rail (desktop) ───────────── */}
       <aside className="sticky top-0 hidden h-screen w-[272px] shrink-0 flex-col border-r border-white/[0.05] bg-ink-900/60 px-5 py-6 backdrop-blur-md lg:flex">
         <div className="flex items-center gap-3">
@@ -541,36 +319,7 @@ export default function HomePage() {
           </ul>
         </nav>
 
-        <div className="mt-9 eyebrow">Dataset</div>
-        <div className="mt-3 grid grid-cols-2 gap-1 rounded-xl border border-white/[0.06] bg-ink-950/60 p-1 text-[11.5px] font-semibold">
-          {(
-            [
-              ["d2c_curated", "KartAI D2C"],
-              ["amazon_public", "Amazon"],
-            ] as [Preset, string][]
-          ).map(([id, label]) => (
-            <button
-              key={id}
-              onClick={() => handlePresetSwitch(id)}
-              disabled={loading}
-              className={`rounded-lg px-2 py-1.5 transition ${
-                preset === id ? "bg-white/[0.08] text-fog-50" : "text-fog-500 hover:text-fog-200"
-              }`}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-        <button
-          onClick={() => fileInputRef.current?.click()}
-          disabled={loading}
-          className="btn-ghost mt-2 w-full text-xs"
-        >
-          <Upload className="h-3.5 w-3.5" />
-          Upload signals
-        </button>
-
-        <div className="mt-6 eyebrow">Your store</div>
+        <div className="mt-9 eyebrow">Your store</div>
         {shopify ? (
           <div className="mt-3 rounded-xl border border-[#95bf47]/25 bg-[#95bf47]/[0.06] p-3">
             <div className="flex items-center gap-2 text-xs font-semibold text-fog-50">
@@ -691,101 +440,11 @@ export default function HomePage() {
             inputRef={researchInputRef}
           />
 
-          {/* ── Market selector ── */}
-          {preset === "d2c_curated" ? (
-            <section className="panel relative overflow-hidden p-5">
-              <div className="pointer-events-none absolute -right-24 -top-24 h-64 w-64 rounded-full bg-pulse-400/[0.06] blur-3xl" />
-              <div className="relative flex flex-col gap-5 xl:flex-row xl:items-center xl:justify-between">
-                <div className="min-w-0">
-                  <div className="eyebrow">Step 0 · Choose your market</div>
-                  <div className="mt-3 flex flex-wrap gap-1.5">
-                    <DomainChip
-                      active={selectedDomain === "All"}
-                      disabled={loading}
-                      onClick={() => {
-                        setCustomDomain("");
-                        runDomainDiscovery("All", "All");
-                      }}
-                    >
-                      All domains
-                    </DomainChip>
-                    {domains.map((d) => (
-                      <DomainChip
-                        key={d.domain}
-                        active={selectedDomain === d.domain}
-                        disabled={loading}
-                        count={d.signal_count}
-                        onClick={() => {
-                          setCustomDomain("");
-                          runDomainDiscovery(d.domain, "All");
-                        }}
-                      >
-                        {d.domain}
-                      </DomainChip>
-                    ))}
-                  </div>
-                  {availableSubNiches.length > 0 && (
-                    <div className="mt-3 flex flex-wrap items-center gap-1.5">
-                      <span className="mr-1 font-mono text-[10.5px] text-fog-600">└ niche</span>
-                      {["All", ...availableSubNiches].map((sub) => (
-                        <button
-                          key={sub}
-                          onClick={() => runDomainDiscovery(selectedDomain, sub)}
-                          disabled={loading}
-                          className={`rounded-md px-2.5 py-1 text-xs font-medium transition ${
-                            selectedSubNiche === sub
-                              ? "bg-white/[0.1] text-fog-50 ring-1 ring-white/15"
-                              : "text-fog-400 hover:bg-white/[0.04] hover:text-fog-200"
-                          }`}
-                        >
-                          {sub === "All" ? `All ${selectedDomain}` : sub}
-                        </button>
-                      ))}
-                    </div>
-                  )}
-                </div>
-
-                <form onSubmit={handleCustomDomainSubmit} className="w-full xl:w-[380px]">
-                  <label className="eyebrow" htmlFor="niche">
-                    Or describe any niche
-                  </label>
-                  <div className="mt-2 flex items-center gap-2 rounded-xl border border-white/[0.08] bg-ink-950/70 p-1.5 pl-3 transition focus-within:border-pulse-400/50 focus-within:ring-4 focus-within:ring-pulse-400/10">
-                    <span className="font-mono text-sm text-pulse-400">›</span>
-                    <input
-                      id="niche"
-                      ref={nicheInputRef}
-                      type="text"
-                      value={customDomain}
-                      onChange={(e) => setCustomDomain(e.target.value)}
-                      placeholder="pet grooming, herbal tea, cricket gear…"
-                      className="min-w-0 flex-1 bg-transparent text-sm text-fog-50 placeholder:text-fog-600 outline-none"
-                    />
-                    <button
-                      type="submit"
-                      disabled={loading || !customDomain.trim()}
-                      className="btn-primary h-8 px-3 text-xs"
-                    >
-                      Analyze
-                      <ArrowRight className="h-3.5 w-3.5" />
-                    </button>
-                  </div>
-                </form>
-              </div>
-            </section>
-          ) : (
-            <section className="panel flex flex-wrap items-center justify-between gap-3 p-5">
-              <div>
-                <div className="eyebrow">Generalization check</div>
-                <p className="mt-1.5 text-sm text-fog-200">
-                  Same pipeline, real data:{" "}
-                  <span className="text-fog-50">120 public Amazon reviews</span> and{" "}
-                  <span className="text-fog-50">80 retail SKUs</span>.
-                </p>
-              </div>
-              <button onClick={() => handlePresetSwitch("d2c_curated")} className="btn-ghost text-xs">
-                Back to KartAI D2C
-              </button>
-            </section>
+          {data && !data.research_meta && !loading && (
+            <p className="flex items-center gap-2 px-1 text-xs text-fog-500">
+              <LiveDot color="#f5b301" />
+              Showing sample shoppers. Type your product above to find your own buyers.
+            </p>
           )}
 
           {error && (
@@ -818,7 +477,6 @@ export default function HomePage() {
                 <MarketingHub
                   data={data}
                   onSimulateAdClick={handleSimulateAdClick}
-                  onLaunchCampaign={handleLaunchCampaign}
                   storeName={shopify?.store}
                 />
               )}
@@ -829,7 +487,6 @@ export default function HomePage() {
                   storeName={shopify?.store}
                   activeAdPersona={activeAdPersona}
                   utmPersonaId={activeUtmPersonaId}
-                  campaigns={campaigns}
                   topAreaName={data.top_sales_areas[0]?.area_name}
                   research={researchSnapshot}
                   researchQuery={data.research_meta?.query}
@@ -858,43 +515,10 @@ export default function HomePage() {
         </main>
 
         <footer className="border-t border-white/[0.05] px-4 py-5 text-[11px] text-fog-600 sm:px-8">
-          Shopper signals, DMs, ad clicks, regional baselines and demo checkouts are simulated for the
-          Code to Cart hackathon. The Amazon preset uses real public reviews.
+          Sample shoppers, ad clicks and checkouts are simulated for the Code to Cart hackathon. Research
+          results come from public posts when live keys are set.
         </footer>
       </div>
     </div>
-  );
-}
-
-function DomainChip({
-  active,
-  disabled,
-  count,
-  onClick,
-  children,
-}: {
-  active: boolean;
-  disabled?: boolean;
-  count?: number;
-  onClick: () => void;
-  children: React.ReactNode;
-}) {
-  return (
-    <button
-      onClick={onClick}
-      disabled={disabled}
-      className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-[13px] font-medium transition disabled:opacity-50 ${
-        active
-          ? "border-pulse-400/60 bg-pulse-400/10 text-pulse-300"
-          : "border-white/[0.07] bg-white/[0.02] text-fog-200 hover:border-white/20 hover:bg-white/[0.05]"
-      }`}
-    >
-      {children}
-      {count !== undefined && (
-        <span className={`font-mono text-[10.5px] ${active ? "text-pulse-400/80" : "text-fog-500"}`}>
-          {count}
-        </span>
-      )}
-    </button>
   );
 }
