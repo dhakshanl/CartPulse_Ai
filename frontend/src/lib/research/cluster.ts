@@ -250,8 +250,14 @@ export function clusterSignals(
   const Z = P.map((p) => p.slice(0, gmmDim));
   const gmm = sphericalGmm(Z, chosen.labels, chosen.k);
 
-  // Final hard labels follow the GMM posterior; drop clusters that end up empty.
-  const raw = gmm.R.map((r) => r.indexOf(Math.max(...r)));
+  // Final hard labels follow the GMM posterior. The GMM can shrink a group below the 5% floor:
+  // fold such groups into each post's next most likely group, and drop empty ones.
+  const argmax = (r: number[], allowed: number[]) => allowed.reduce((b, c) => (r[c] > r[b] ? c : b), allowed[0]);
+  const all = Array.from({ length: chosen.k }, (_, c) => c);
+  let raw = gmm.R.map((r) => argmax(r, all));
+  const counts = all.map((c) => raw.filter((l) => l === c).length);
+  const bigEnough = all.filter((c) => counts[c] >= minSize);
+  if (bigEnough.length >= 2) raw = gmm.R.map((r) => argmax(r, bigEnough));
   const used = [...new Set(raw)].sort((a, b) => a - b);
   const remap = new Map(used.map((c, i) => [c, i]));
   const labels = raw.map((c) => remap.get(c)!);
