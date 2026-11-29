@@ -54,3 +54,13 @@ test("focus ranges increase and the journey path starts at the hero", () => {
   for (let i = 1; i < r.input.length; i++) assert.ok(r.input[i] > r.input[i - 1]);
   assert.ok(journeyPath().startsWith(`M${SCENES[0].cx} ${SCENES[0].cy}`));
 });
+
+test("journey pieces sit in the gaps and draw during each flight", async () => {
+  const { journeySegments, SCENE_HALF } = await import("../../components/intro/camera");
+  const segs = journeySegments();
+  assert.equal(segs.length, SCENES.length - 2, "one piece per gap between content scenes");
+  for (const s of segs) {
+    assert.ok(s.start < s.end);
+    assert.ok(s.w <= 2 * (100 - 2 * SCENE_HALF.x) && s.h <= 2 * (100 - 2 * SCENE_HALF.y), "pieces stay small");
+  }
+});
