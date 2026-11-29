@@ -778,7 +778,11 @@ function selectCopilotBundle(
   // Rank without a price filter so the bundle builder can pick the best combination that fits.
   const ranked = rankCatalog(catalog, query, null, 6);
   const isDemandGap = ranked.length === 0 || ranked[0].score < 0.08;
-  const { bundle, total: runningTotal, closestOverBudget } = buildBudgetedBundle(ranked, budget, 3);
+  // Bundle only clearly related items: a probiotic query shouldn't add a face cream because one
+  // word overlapped. Cross-category bundles still work when both match (kurta + earrings).
+  const topScore = ranked[0]?.score ?? 0;
+  const relevant = ranked.filter((r) => r.score >= Math.max(0.08, 0.35 * topScore));
+  const { bundle, total: runningTotal, closestOverBudget } = buildBudgetedBundle(relevant, budget, 3);
 
   const qTokens = tokenize(query);
   const evidence: EvidenceSnippet[] = [
