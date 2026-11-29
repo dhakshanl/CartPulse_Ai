@@ -201,6 +201,19 @@ export interface ShopifyImport {
   fetched_at: string;
 }
 
+/** A persona's ad, sent to a judge's Telegram (see lib/telegram.ts). */
+export interface TelegramAdPayload {
+  personaId: number;
+  personaName: string;
+  headline: string;
+  copy: string;
+  productName?: string;
+  price?: string;
+  imageUrl?: string;
+  productUrl?: string;
+  query: string;
+}
+
 export function toResearchSnapshot(data: PersonaDiscoveryResponse | null): ResearchSnapshot | null {
   if (!data?.research_meta) return null;
   return {
@@ -302,6 +315,21 @@ export const api = {
     if (!res.ok) return { live: false, sources: [] };
     const body = (await res.json()) as { live: boolean; sources?: string[] };
     return { live: body.live, sources: body.sources ?? [] };
+  },
+  // Telegram lives only in the Next.js API routes.
+  telegramStatus: async (): Promise<{ enabled: boolean; username: string | null }> => {
+    const res = await fetch("/api/telegram/status", { cache: "no-store" }).catch(() => null);
+    if (!res?.ok) return { enabled: false, username: null };
+    return (await res.json()) as { enabled: boolean; username: string | null };
+  },
+  /** Returns true once the ad was sent (the judge tapped Start), false while still waiting. */
+  telegramDeliver: async (nonce: string, ad: TelegramAdPayload): Promise<boolean> => {
+    const body = await requestJson<{ sent: boolean }>(
+      "/api/telegram/deliver",
+      { method: "POST", body: JSON.stringify({ nonce, ad }) },
+      true
+    );
+    return body.sent;
   },
   importShopify: async (opts: {
     store?: string;
