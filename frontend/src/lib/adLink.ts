@@ -39,8 +39,8 @@ export function adShopUrl(origin: string, ad: SharedAd, source: string, maxQuery
  */
 export function whatsappText(ad: SharedAd, origin: string): string {
   const product = ad.productName ? `\n🛍 ${ad.productName}${ad.price ? ` · ${ad.price}` : ""}` : "";
-  const url = adShopUrl(origin, { ...ad, headline: ad.headline.slice(0, 60) }, "whatsapp", 60);
-  return `📣 *${ad.headline}*${product}\n\nShop with the AI copilot: ${url}\n\n(CartPulse AI demo ad for “${ad.personaName}”)`;
+  const url = adShopUrl(origin, { ...ad, headline: clipWords(ad.headline, 40) }, "whatsapp", 50);
+  return `📣 *${ad.headline}*${product}\n\nShop with the AI copilot: ${url}`;
 }
 
 /** wa.me link with the message pre-typed; WhatsApp asks which chat to send it to. */

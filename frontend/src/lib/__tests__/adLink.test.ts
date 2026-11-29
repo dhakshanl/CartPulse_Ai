@@ -14,11 +14,11 @@ const AD = {
 const ORIGIN = "https://cart-pulse-ai.vercel.app";
 
 test("shop link carries the persona and the source", () => {
-  const url = new URL(adShopUrl(ORIGIN, AD, "whatsapp", 60));
+  const url = new URL(adShopUrl(ORIGIN, AD, "whatsapp", 50));
   assert.equal(url.searchParams.get("utm_source"), "whatsapp");
   assert.equal(url.searchParams.get("ad_persona"), "Humid & Serum Seekers");
   const q = url.searchParams.get("ad_query")!;
-  assert.ok(q.length <= 60 && AD.query.startsWith(q), "shortened from the start");
+  assert.ok(q.length <= 50 && AD.query.startsWith(q), "shortened from the start");
   assert.ok(AD.query[q.length] === " ", "cut at a word boundary");
 });
 
@@ -34,5 +34,5 @@ test("wa.me QR stays small enough to scan easily", async () => {
   const link = whatsappLink(AD, ORIGIN);
   assert.ok(link.startsWith("https://wa.me/?text="));
   const qr = QRCode.create(link, { errorCorrectionLevel: "L" });
-  assert.ok(qr.version <= 22, `QR version ${qr.version} is too dense`);
+  assert.ok(qr.version <= 16, `QR version ${qr.version} is too dense`);
 });
