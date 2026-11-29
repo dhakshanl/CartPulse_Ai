@@ -11,10 +11,8 @@ import {
   Heart,
   Instagram,
   MessageCircle,
-  Rocket,
   Send,
   ShoppingBag,
-  X,
 } from "lucide-react";
 import { PersonaCluster, PersonaDiscoveryResponse } from "@/lib/api";
 import { seriesColor } from "@/lib/palette";
@@ -23,7 +21,6 @@ import { SectionHeader, Swatch, formatPrice } from "./ui";
 interface Props {
   data: PersonaDiscoveryResponse;
   onSimulateAdClick: (persona: PersonaCluster) => void;
-  onLaunchCampaign?: (persona: PersonaCluster) => void;
   /** Connected Shopify store, if any. */
   storeName?: string;
 }
@@ -60,10 +57,9 @@ function downloadAdKit(p: PersonaCluster) {
   URL.revokeObjectURL(url);
 }
 
-export default function MarketingHub({ data, onSimulateAdClick, onLaunchCampaign, storeName }: Props) {
+export default function MarketingHub({ data, onSimulateAdClick, storeName }: Props) {
   const [activeId, setActiveId] = useState<number>(data.personas[0]?.cluster_id ?? 0);
   const [headlineIdx, setHeadlineIdx] = useState(0);
-  const [reviewPersona, setReviewPersona] = useState<PersonaCluster | null>(null);
   const { copied, copy } = useCopy();
 
   useEffect(() => {
@@ -80,22 +76,8 @@ export default function MarketingHub({ data, onSimulateAdClick, onLaunchCampaign
   const sampleOverStore = Boolean(storeName) && !data.research_meta;
   const hero = sampleOverStore ? undefined : persona.recommended_skus[0];
 
-  function handleLaunch() {
-    if (!reviewPersona) return;
-    (onLaunchCampaign ?? onSimulateAdClick)(reviewPersona);
-    setReviewPersona(null);
-  }
-
   return (
     <div className="space-y-6">
-      {reviewPersona && (
-        <ReviewModal
-          persona={reviewPersona}
-          onClose={() => setReviewPersona(null)}
-          onLaunch={handleLaunch}
-        />
-      )}
-
       <SectionHeader
         index="03"
         eyebrow="Pitch"
@@ -181,17 +163,17 @@ export default function MarketingHub({ data, onSimulateAdClick, onLaunchCampaign
           )}
 
           <div className="mt-6 flex flex-wrap gap-2 border-t border-white/[0.05] pt-5">
-            <button onClick={() => setReviewPersona(persona)} className="btn-primary">
-              <Rocket className="h-4 w-4" />
-              Review &amp; launch
-            </button>
-            <button onClick={() => onSimulateAdClick(persona)} className="btn-ghost">
+            <button onClick={() => onSimulateAdClick(persona)} className="btn-primary">
               Simulate ad click
               <ArrowRight className="h-4 w-4" />
             </button>
             <button onClick={() => copy(`kit-${persona.cluster_id}`, adKitText(persona))} className="btn-ghost">
               {copied === `kit-${persona.cluster_id}` ? <Check className="h-4 w-4 text-good" /> : <Copy className="h-4 w-4" />}
               {copied === `kit-${persona.cluster_id}` ? "Copied" : "Copy kit"}
+            </button>
+            <button onClick={() => downloadAdKit(persona)} className="btn-ghost">
+              <Download className="h-4 w-4" />
+              Download
             </button>
           </div>
         </div>
@@ -390,103 +372,6 @@ function PreviewLabel({
         {copied ? <Check className="h-3 w-3 text-good" /> : <Copy className="h-3 w-3" />}
         {copied ? "Copied" : "Copy"}
       </button>
-    </div>
-  );
-}
-
-function ReviewModal({
-  persona,
-  onClose,
-  onLaunch,
-}: {
-  persona: PersonaCluster;
-  onClose: () => void;
-  onLaunch: () => void;
-}) {
-  const kit = persona.ad_kit;
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [onClose]);
-
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm" onMouseDown={onClose}>
-      <div
-        role="dialog"
-        aria-label="Review campaign"
-        className="panel max-h-[90vh] w-full max-w-2xl animate-fade-up overflow-y-auto bg-ink-850 p-6"
-        onMouseDown={(e) => e.stopPropagation()}
-      >
-        <div className="flex items-start justify-between">
-          <div>
-            <div className="eyebrow">Review campaign</div>
-            <h3 className="mt-1 font-display text-xl font-semibold text-fog-50">{persona.persona_name}</h3>
-            <p className="text-xs text-fog-500">{persona.share_pct}% of signals</p>
-          </div>
-          <button onClick={onClose} aria-label="Close" className="rounded-lg p-1.5 text-fog-500 hover:bg-white/[0.06] hover:text-fog-50">
-            <X className="h-5 w-5" />
-          </button>
-        </div>
-
-        <div className="mt-5 space-y-5 border-t border-white/[0.05] pt-5 text-sm">
-          <div>
-            <div className="text-xs text-fog-500">Headlines</div>
-            <ol className="mt-1.5 space-y-1">
-              {kit.ad_headlines.map((h, i) => (
-                <li key={i} className="flex gap-2 font-medium text-fog-50">
-                  <span className="font-mono text-xs text-fog-600">{i + 1}</span>
-                  {h}
-                </li>
-              ))}
-            </ol>
-          </div>
-          <div>
-            <div className="text-xs text-fog-500">Primary copy</div>
-            <p className="mt-1.5 leading-relaxed text-fog-200">{kit.ad_primary_copy}</p>
-          </div>
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <div className="rounded-xl border border-white/[0.06] bg-ink-950/50 p-3.5">
-              <div className="flex items-center gap-1.5 text-xs text-fog-500">
-                <Instagram className="h-3.5 w-3.5" /> Reel hook
-              </div>
-              <p className="mt-1.5 text-fog-200">{kit.instagram_reel_hook}</p>
-            </div>
-            <div className="rounded-xl border border-white/[0.06] bg-ink-950/50 p-3.5">
-              <div className="flex items-center gap-1.5 text-xs text-fog-500">
-                <MessageCircle className="h-3.5 w-3.5" /> WhatsApp follow-up
-              </div>
-              <p className="mt-1.5 text-fog-200">{kit.whatsapp_recovery_msg}</p>
-            </div>
-          </div>
-          <div className="flex flex-wrap gap-1.5">
-            {kit.meta_google_keywords.map((kw) => (
-              <span key={kw} className="rounded-md bg-good/[0.08] px-2 py-0.5 text-xs text-fog-50">
-                + {kw}
-              </span>
-            ))}
-            {kit.negative_exclusions.map((kw) => (
-              <span key={kw} className="rounded-md bg-bad/[0.08] px-2 py-0.5 text-xs text-fog-200">
-                − {kw}
-              </span>
-            ))}
-          </div>
-        </div>
-
-        <div className="mt-6 flex flex-wrap items-center justify-end gap-2 border-t border-white/[0.05] pt-5">
-          <button onClick={() => downloadAdKit(persona)} className="btn-ghost text-xs">
-            <Download className="h-3.5 w-3.5" />
-            JSON
-          </button>
-          <button onClick={onClose} className="btn-ghost text-xs">
-            Cancel
-          </button>
-          <button onClick={onLaunch} className="btn-primary text-xs">
-            <Rocket className="h-3.5 w-3.5" />
-            Launch campaign (simulated)
-          </button>
-        </div>
-      </div>
     </div>
   );
 }
